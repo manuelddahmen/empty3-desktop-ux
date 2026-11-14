@@ -29,8 +29,16 @@
 
 package one.empty3.games;
 
+import com.jogamp.opengl.*;
+import com.jogamp.opengl.awt.GLJPanel;
+import com.jogamp.opengl.glu.GLU;
+import com.jogamp.opengl.util.awt.AWTGLReadBufferUtil;
 import one.empty3.NativeLookAndFeelSwing;
 import one.empty3.library.*;
+import one.empty3.library.Polygon;
+import one.empty3.library.core.nurbs.ParametricCurve;
+import one.empty3.library.core.nurbs.ParametricSurface;
+import one.empty3.library.core.tribase.TRIObjetGenerateur;
 import one.empty3.libs.Color;
 import one.empty3.libs.Image;
 
@@ -40,11 +48,14 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -1847,19 +1858,705 @@ public class InteractiveHumanRenderer2 {
     }
 
     // =========================================================================
-    // 8. INTERACTIVE GAME WINDOW (SWING GUI CONTROLLER)
+    // 8. DUAL GAME SCENE RENDERING MODELS:
+    //    MODEL 1: ZBufferImpl + Scene
+    //    MODEL 2: OpenGL (JOGL) + Scene
+    // =========================================================================
+
+    public enum RenderBackendType {
+        ZBUFFER_SCENE("1. ZBufferImpl + Scene"),
+        JOGL_OPENGL_SCENE("2. OpenGL (JOGL) + Scene");
+
+        private final String displayName;
+
+        RenderBackendType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public RenderBackendType next() {
+            return this == ZBUFFER_SCENE ? JOGL_OPENGL_SCENE : ZBUFFER_SCENE;
+        }
+
+        public static RenderBackendType fromString(String value) {
+            if (value == null) return ZBUFFER_SCENE;
+            String clean = value.trim().toLowerCase().replaceAll("[_\\-\\s]", "");
+            switch (clean) {
+                case "2":
+                case "jogl":
+                case "opengl":
+                case "gl":
+                case "joglopengl":
+                case "joglscene":
+                case "model2":
+                    return JOGL_OPENGL_SCENE;
+                case "1":
+                case "zbuffer":
+                case "zbufferimpl":
+                case "zbufferscene":
+                case "model1":
+                default:
+                    return ZBUFFER_SCENE;
+            }
+        }
+    }
+
+    /**
+     * Common rendering contract for Empty3 3D games operating on a {@link Scene}.
+     */
+    public interface GameSceneRenderer {
+        RenderBackendType getBackendType();
+
+        BufferedImage renderScene(Scene scene, Camera camera, int width, int height);
+
+        default Image renderSceneToEmpty3Image(Scene scene, Camera camera, int width, int height) {
+            BufferedImage bi = renderScene(scene, camera, width, height);
+            return bi != null ? new Image(bi) : new Image(width, height);
+        }
+
+        default void dispose() {
+        }
+    }
+
+    /**
+     * MODEL 1: Software 3D Renderer based on {@link ZBufferImpl} and {@link Scene}.
+     * Configured to match camera frustum, eye-space depth testing, and polygon rasterization with JOGL OpenGL.
+     */
+    public static class ZBufferSceneRenderer implements GameSceneRenderer {
+        @Override
+        public RenderBackendType getBackendType() {
+            return RenderBackendType.ZBUFFER_SCENE;
+        }
+
+        @Override
+        public BufferedImage renderScene(Scene scene, Camera camera, int width, int height) {
+            int w = Math.max(1, width);
+            int h = Math.max(1, height);
+            if (scene == null) {
+                return new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            }
+            Camera baseCam = (camera != null) ? camera : scene.cameraActive();
+            if (baseCam == null) {
+                baseCam = new Camera(new Point3D(0.0, 1.5, -3.5), new Point3D(0.0, 0.9, 0.5), Point3D.Y);
+            }
+
+            Point3D eye = baseCam.getEye() != null ? baseCam.getEye() : new Point3D(0.0, 1.5, -3.5);
+            Point3D lookAt = baseCam.getLookat() != null ? baseCam.getLookat() : Point3D.O0;
+            Point3D up = (baseCam.getVerticale() != null && baseCam.getVerticale().norme() > 1e-5)
+                    ? baseCam.getVerticale() : Point3D.Y;
+
+            // Ensure eye-space depth (-z_cam) and aspect-ratio-corrected horizontal FOV match OpenGL
+            Camera alignedCamera = new Camera(eye, lookAt, up) {
+                @Override
+                public double distanceCamera(Point3D x3d) {
+                    if (x3d == null) return Double.NEGATIVE_INFINITY;
+                    return -calculerPointDansRepere(x3d).getZ();
+                }
+
+                @Override
+                public one.empty3.library.Point coordinatesPointScreenPerspective(Point3D x3d, int la, int ha) {
+                    if (x3d == null || x3d.getZ() <= 0) return null;
+                    return super.coordinatesPointScreenPerspective(x3d, la, ha);
+                }
+            };
+            if (baseCam.getAngleY() != null && baseCam.getAngleY() > 1e-4) {
+                alignedCamera.setAngleY(baseCam.getAngleY());
+            }
+            alignedCamera.ratioHorizontalAngle(w, h);
+            alignedCamera.calculerMatrice(up);
+            scene.cameraActive(alignedCamera);
+
+            ZBufferImpl zBuffer = new ZBufferImpl(w, h) {
+                @Override
+                public void draw(Representable r) {
+                    if (r == null) return;
+                    if (r instanceof Scene sc) {
+                        updatePerpective();
+                        List<Representable> copy = new ArrayList<>(sc.getObjets().getData1d());
+                        for (Representable item : copy) {
+                            draw(item);
+                        }
+                        return;
+                    } else if (r instanceof Polygon p) {
+                        setToDrawR(r);
+                        List<Point3D> pts = p.getPoints().getData1d();
+                        int size = pts != null ? pts.size() : 0;
+                        if (size == 4) {
+                            Point3D p1 = p.transformVec(pts.get(0));
+                            Point3D p2 = p.transformVec(pts.get(1));
+                            Point3D p3 = p.transformVec(pts.get(2));
+                            Point3D p4 = p.transformVec(pts.get(3));
+                            if (p1 != null && p2 != null && p3 != null && p4 != null) {
+                                tracerQuad(p1, p2, p3, p4, p.texture(), 0.0, 1.0, 0.0, 1.0, null);
+                            }
+                            return;
+                        } else if (size == 3) {
+                            Point3D p1 = p.transformVec(pts.get(0));
+                            Point3D p2 = p.transformVec(pts.get(1));
+                            Point3D p3 = p.transformVec(pts.get(2));
+                            if (p1 != null && p2 != null && p3 != null) {
+                                tracerQuad(p1, p2, p3, p3, p.texture(), 0.0, 1.0, 0.0, 1.0, null);
+                            }
+                            return;
+                        }
+                    } else if (r instanceof ParametricSurface ps && (scene() == null || scene().lumieres().isEmpty())) {
+                        setToDrawR(r);
+                        if (ps.getIncrU() > 0 && ps.getIncrV() > 0) {
+                            for (double u = ps.getStartU(); u + ps.getIncrU() <= ps.getEndU(); u += ps.getIncrU()) {
+                                for (double v = ps.getStartV(); v + ps.getIncrV() <= ps.getEndV(); v += ps.getIncrV()) {
+                                    double u2 = u + ps.getIncrU();
+                                    double v2 = v + ps.getIncrV();
+                                    if (u2 >= ps.getEndU() - ps.getIncrU() && ps.getTerminalU() != null && ps.getTerminalU().getElem() != null) {
+                                        Point3D pt = ps.getTerminalU().getElem().result(new Point3D(u2, v2, 0.0));
+                                        u2 = pt.get(0);
+                                        v2 = pt.get(1);
+                                    }
+                                    if (v2 >= ps.getEndV() - ps.getIncrV() && ps.getTerminalV() != null && ps.getTerminalV().getElem() != null) {
+                                        Point3D pt = ps.getTerminalV().getElem().result(new Point3D(u2, v2, 0.0));
+                                        u2 = pt.get(0);
+                                        v2 = pt.get(1);
+                                    }
+                                    Point3D p1 = ps.transformVec(ps.calculerPoint3D(u, v));
+                                    Point3D p2 = ps.transformVec(ps.calculerPoint3D(u2, v));
+                                    Point3D p3 = ps.transformVec(ps.calculerPoint3D(u2, v2));
+                                    Point3D p4 = ps.transformVec(ps.calculerPoint3D(u, v2));
+                                    if (p1 != null && p2 != null && p3 != null && p4 != null) {
+                                        tracerQuad(p1, p2, p3, p4, ps.texture(), u, u2, v, v2, null);
+                                    }
+                                }
+                            }
+                        }
+                        return;
+                    }
+                    super.draw(r);
+                }
+            };
+            zBuffer.scene(scene);
+            zBuffer.camera(alignedCamera);
+            zBuffer.draw();
+            return zBuffer.image().getBi();
+        }
+    }
+
+    /**
+     * MODEL 2: Hardware-accelerated OpenGL 3D Renderer via JOGL ({@link GL2} / {@link GLU}) and {@link Scene}.
+     * Can be attached directly to a Swing {@link GLJPanel} / {@link GLAutoDrawable} as a {@link GLEventListener}
+     * OR used offscreen via {@link #renderScene(Scene, Camera, int, int)}.
+     */
+    public static class JoglSceneRenderer implements GameSceneRenderer, GLEventListener {
+        private final GLU glu = new GLU();
+        private volatile Scene activeScene;
+        private volatile Camera activeCamera;
+        private Runnable postDisplayCallback;
+
+        // Lazy offscreen drawable for snapshots/batch exports when rendering to BufferedImage
+        private GLOffscreenAutoDrawable offscreenDrawable;
+        private int offscreenWidth = -1;
+        private int offscreenHeight = -1;
+        private volatile boolean captureRequested = false;
+        private volatile BufferedImage capturedImage = null;
+
+        public JoglSceneRenderer() {
+        }
+
+        @Override
+        public RenderBackendType getBackendType() {
+            return RenderBackendType.JOGL_OPENGL_SCENE;
+        }
+
+        public void setActiveSceneAndCamera(Scene scene, Camera camera) {
+            this.activeScene = scene;
+            this.activeCamera = (camera != null) ? camera : (scene != null ? scene.cameraActive() : null);
+        }
+
+        public Scene getActiveScene() {
+            return activeScene;
+        }
+
+        public Camera getActiveCamera() {
+            return activeCamera;
+        }
+
+        public void setPostDisplayCallback(Runnable callback) {
+            this.postDisplayCallback = callback;
+        }
+
+        public static GLCapabilities createDefaultGLCapabilities() {
+            GLProfile.initSingleton();
+            GLProfile glp = GLProfile.get(GLProfile.GL2);
+            GLCapabilities caps = new GLCapabilities(glp);
+            caps.setRedBits(8);
+            caps.setGreenBits(8);
+            caps.setBlueBits(8);
+            caps.setAlphaBits(8);
+            caps.setDepthBits(24);
+            caps.setDoubleBuffered(true);
+            caps.setHardwareAccelerated(true);
+            return caps;
+        }
+
+        @Override
+        public void init(GLAutoDrawable drawable) {
+            GL2 gl = drawable.getGL().getGL2();
+            gl.glEnable(GL.GL_DEPTH_TEST);
+            gl.glDepthFunc(GL.GL_LEQUAL);
+            gl.glDisable(GL.GL_CULL_FACE);
+            gl.glShadeModel(GL2.GL_FLAT);
+            gl.glHint(GL2.GL_PERSPECTIVE_CORRECTION_HINT, GL.GL_NICEST);
+            gl.glClearColor(0.55f, 0.78f, 0.96f, 1.0f);
+        }
+
+        @Override
+        public void reshape(GLAutoDrawable drawable, int x, int y, int width, int height) {
+            GL2 gl = drawable.getGL().getGL2();
+            if (height <= 0) height = 1;
+            gl.glViewport(0, 0, width, height);
+        }
+
+        @Override
+        public void display(GLAutoDrawable drawable) {
+            GL2 gl = drawable.getGL().getGL2();
+            int w = Math.max(1, drawable.getSurfaceWidth());
+            int h = Math.max(1, drawable.getSurfaceHeight());
+            Scene sceneSnap = this.activeScene;
+            Camera camSnap = this.activeCamera;
+            if (camSnap == null && sceneSnap != null) {
+                camSnap = sceneSnap.cameraActive();
+            }
+            drawSceneOpenGL(gl, glu, sceneSnap, camSnap, w, h);
+
+            if (captureRequested) {
+                gl.glFlush();
+                gl.glFinish();
+                AWTGLReadBufferUtil readBufferUtil = new AWTGLReadBufferUtil(drawable.getGLProfile(), false);
+                capturedImage = readBufferUtil.readPixelsToBufferedImage(gl, true);
+                captureRequested = false;
+            }
+
+            Runnable cb = this.postDisplayCallback;
+            if (cb != null) {
+                cb.run();
+            }
+        }
+
+        @Override
+        public void dispose(GLAutoDrawable drawable) {
+        }
+
+        @Override
+        public synchronized BufferedImage renderScene(Scene scene, Camera camera, int width, int height) {
+            int w = Math.max(1, width);
+            int h = Math.max(1, height);
+            if (scene == null) {
+                return new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            }
+            try {
+                ensureOffscreenDrawable(w, h);
+                setActiveSceneAndCamera(scene, camera);
+                capturedImage = null;
+                captureRequested = true;
+                offscreenDrawable.display();
+                if (capturedImage != null) {
+                    return capturedImage;
+                }
+            } catch (Throwable t) {
+                System.err.println("[JoglSceneRenderer] Offscreen OpenGL fallback to ZBufferImpl: " + t.getMessage());
+            }
+            return new ZBufferSceneRenderer().renderScene(scene, camera, w, h);
+        }
+
+        private void ensureOffscreenDrawable(int width, int height) {
+            if (offscreenDrawable != null && offscreenWidth == width && offscreenHeight == height) {
+                return;
+            }
+            if (offscreenDrawable != null) {
+                try {
+                    offscreenDrawable.destroy();
+                } catch (Exception ignored) {
+                }
+                offscreenDrawable = null;
+            }
+            GLCapabilities caps = createDefaultGLCapabilities();
+            caps.setOnscreen(false);
+            caps.setFBO(true);
+            caps.setDoubleBuffered(false);
+            GLDrawableFactory factory = GLDrawableFactory.getFactory(caps.getGLProfile());
+            offscreenDrawable = factory.createOffscreenAutoDrawable(null, caps, null, Math.max(1, width), Math.max(1, height));
+            offscreenDrawable.addGLEventListener(this);
+            offscreenWidth = width;
+            offscreenHeight = height;
+        }
+
+        @Override
+        public synchronized void dispose() {
+            if (offscreenDrawable != null) {
+                try {
+                    offscreenDrawable.destroy();
+                } catch (Exception ignored) {
+                }
+                offscreenDrawable = null;
+            }
+        }
+
+        /**
+         * Renders an Empty3 {@link Scene} and {@link Camera} using OpenGL {@link GL2}
+         * with the exact same camera projection, frustum angles, and color/lighting rules as {@link ZBufferImpl}.
+         */
+        public static void drawSceneOpenGL(GL2 gl, GLU glu, Scene scene, Camera camera, int width, int height) {
+            if (height <= 0) height = 1;
+            if (width <= 0) width = 1;
+            if (scene != null && scene.texture() != null) {
+                int bgRgb = scene.texture().getColorAt(0.5, 0.5);
+                float r = ((bgRgb >> 16) & 0xFF) / 255.0f;
+                float g = ((bgRgb >> 8) & 0xFF) / 255.0f;
+                float b = (bgRgb & 0xFF) / 255.0f;
+                gl.glClearColor(r, g, b, 1.0f);
+            } else {
+                gl.glClearColor(0.55f, 0.78f, 0.96f, 1.0f);
+            }
+
+            gl.glViewport(0, 0, width, height);
+            gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
+
+            if (scene == null) return;
+
+            Camera cam = (camera != null) ? camera : scene.cameraActive();
+            if (cam == null) {
+                cam = new Camera(new Point3D(0.0, 1.5, -3.5), new Point3D(0.0, 0.9, 0.5), Point3D.Y);
+            }
+
+            // Match Empty3 Camera angleY & aspect ratio (ratioHorizontalAngle)
+            double angleY = (cam.getAngleY() != null && cam.getAngleY() > 1e-4) ? cam.getAngleY() : (Math.PI / 4.0);
+            double angleX = Math.atan(Math.tan(angleY) * width / (double) height);
+            double near = 0.1;
+            double far = 1000.0;
+            double halfW = near * Math.tan(angleX);
+            double halfH = near * Math.tan(angleY);
+
+            gl.glMatrixMode(GL2.GL_PROJECTION);
+            gl.glLoadIdentity();
+            gl.glFrustum(-halfW, halfW, -halfH, halfH, near, far);
+            gl.glScalef(-1.0f, 1.0f, 1.0f);
+
+            gl.glMatrixMode(GL2.GL_MODELVIEW);
+            gl.glLoadIdentity();
+
+            Point3D eye = cam.getEye() != null ? cam.getEye() : new Point3D(0.0, 1.5, -3.5);
+            Point3D lookAt = cam.getLookat() != null ? cam.getLookat() : Point3D.O0;
+            Point3D up = cam.getVerticale() != null ? cam.getVerticale() : Point3D.Y;
+            if (up.norme() < 1e-5) {
+                up = Point3D.Y;
+            }
+
+            glu.gluLookAt(
+                    eye.getX(), eye.getY(), eye.getZ(),
+                    lookAt.getX(), lookAt.getY(), lookAt.getZ(),
+                    up.getX(), up.getY(), up.getZ()
+            );
+
+            List<Representable> objets;
+            try {
+                objets = new ArrayList<>(scene.getObjets().getData1d());
+            } catch (Exception e) {
+                return;
+            }
+
+            for (Representable rep : objets) {
+                drawRepresentable(gl, scene, eye, rep, scene.texture());
+            }
+        }
+
+        private static void drawRepresentable(GL2 gl, Scene scene, Point3D camEye, Representable rep, ITexture fallbackTex) {
+            if (rep == null) return;
+            ITexture tex = rep.texture() != null ? rep.texture() : fallbackTex;
+
+            if (rep instanceof Polygon) {
+                drawPolygon(gl, scene, camEye, (Polygon) rep, tex);
+            } else if (rep instanceof TRI) {
+                drawTri(gl, scene, camEye, (TRI) rep, tex);
+            } else if (rep instanceof TRIObject) {
+                drawTriObject(gl, scene, camEye, (TRIObject) rep, tex);
+            } else if (rep instanceof TRIGenerable) {
+                TRIObject generated = ((TRIGenerable) rep).generate();
+                if (generated != null) {
+                    drawTriObject(gl, scene, camEye, generated, tex);
+                }
+            } else if (rep instanceof TRIObjetGenerateur) {
+                drawTriGenerateur(gl, scene, camEye, (TRIObjetGenerateur) rep, tex);
+            } else if (rep instanceof TRIConteneur) {
+                Iterable<TRI> iterable = ((TRIConteneur) rep).iterable();
+                if (iterable != null) {
+                    for (TRI t : iterable) {
+                        drawTri(gl, scene, camEye, t, tex);
+                    }
+                }
+            } else if (rep instanceof ParametricSurface) {
+                drawParametricSurface(gl, scene, camEye, (ParametricSurface) rep, tex);
+            } else if (rep instanceof LineSegment) {
+                drawLineSegment(gl, scene, camEye, (LineSegment) rep, tex);
+            } else if (rep instanceof ParametricCurve) {
+                drawParametricCurve(gl, scene, camEye, (ParametricCurve) rep, tex);
+            } else if (rep instanceof RepresentableConteneur) {
+                RepresentableConteneur rc = (RepresentableConteneur) rep;
+                try {
+                    for (Representable child : rc.getListRepresentable()) {
+                        drawRepresentable(gl, scene, camEye, child, tex);
+                    }
+                } catch (ConcurrentModificationException ignored) {
+                }
+            }
+        }
+
+        /**
+         * Applies exact Empty3 texture color and optional {@link Scene#lumiereTotaleCouleur} lighting,
+         * matching {@link ZBufferImpl#testDeep}.
+         */
+        private static void applyEmpty3Color(GL2 gl, Scene scene, Point3D camEye, ITexture tex, double u, double v,
+                                             Point3D p0, Point3D p1, Point3D p2) {
+            int cc = (tex != null) ? tex.getColorAt(u, v) : 0xFFCCCCCC;
+            if (scene != null && scene.lumieres() != null && !scene.lumieres().isEmpty() && p0 != null) {
+                Point3D n = null;
+                if (p1 != null && p2 != null) {
+                    n = p2.moins(p0).prodVect(p1.moins(p0)).norme1();
+                }
+                if (n == null || n.norme() == 0) {
+                    n = camEye != null ? p0.moins(camEye) : Point3D.Z;
+                } else if (camEye != null && camEye.norme() > 0 && n.norme1().dot(camEye.norme1()) < 0) {
+                    n = n.mult(-1);
+                }
+                cc = scene.lumiereTotaleCouleur(cc | 0xff000000, p0, n);
+            } else {
+                cc = cc | 0xff000000;
+            }
+
+            float r = ((cc >> 16) & 0xFF) / 255.0f;
+            float g = ((cc >> 8) & 0xFF) / 255.0f;
+            float b = (cc & 0xFF) / 255.0f;
+            gl.glColor3f(r, g, b);
+        }
+
+        private static void drawPolygon(GL2 gl, Scene scene, Point3D camEye, Polygon poly, ITexture fallbackTex) {
+            List<Point3D> pts = poly.getPoints().getData1d();
+            if (pts == null || pts.size() < 3) return;
+            ITexture tex = poly.texture() != null ? poly.texture() : fallbackTex;
+
+            int n = pts.size();
+            if (n == 3) {
+                Point3D p0 = poly.transformVec(pts.get(0));
+                Point3D p1 = poly.transformVec(pts.get(1));
+                Point3D p2 = poly.transformVec(pts.get(2));
+                gl.glBegin(GL2.GL_TRIANGLES);
+                applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, p0, p1, p2);
+                emitVertex(gl, p0);
+                emitVertex(gl, p1);
+                emitVertex(gl, p2);
+                gl.glEnd();
+            } else if (n == 4) {
+                Point3D p0 = poly.transformVec(pts.get(0));
+                Point3D p1 = poly.transformVec(pts.get(1));
+                Point3D p2 = poly.transformVec(pts.get(2));
+                Point3D p3 = poly.transformVec(pts.get(3));
+                gl.glBegin(GL2.GL_TRIANGLES);
+                applyEmpty3Color(gl, scene, camEye, tex, 0.25, 0.25, p0, p1, p2);
+                emitVertex(gl, p0);
+                emitVertex(gl, p1);
+                emitVertex(gl, p2);
+
+                applyEmpty3Color(gl, scene, camEye, tex, 0.75, 0.75, p0, p2, p3);
+                emitVertex(gl, p0);
+                emitVertex(gl, p2);
+                emitVertex(gl, p3);
+                gl.glEnd();
+            } else {
+                Point3D p0 = poly.transformVec(pts.get(0));
+                gl.glBegin(GL2.GL_TRIANGLES);
+                for (int i = 1; i < n - 1; i++) {
+                    Point3D p1 = poly.transformVec(pts.get(i));
+                    Point3D p2 = poly.transformVec(pts.get(i + 1));
+                    applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, p0, p1, p2);
+                    emitVertex(gl, p0);
+                    emitVertex(gl, p1);
+                    emitVertex(gl, p2);
+                }
+                gl.glEnd();
+            }
+        }
+
+        private static void drawParametricSurface(GL2 gl, Scene scene, Point3D camEye, ParametricSurface s, ITexture fallbackTex) {
+            ITexture tex = s.texture() != null ? s.texture() : fallbackTex;
+            double startU = s.getStartU();
+            double endU = s.getEndU();
+            double incrU = s.getIncrU() > 1e-4 ? s.getIncrU() : 0.1;
+            double startV = s.getStartV();
+            double endV = s.getEndV();
+            double incrV = s.getIncrV() > 1e-4 ? s.getIncrV() : 0.1;
+
+            gl.glBegin(GL2.GL_TRIANGLES);
+            for (double u = startU; u + incrU <= endU; u += incrU) {
+                for (double v = startV; v + incrV <= endV; v += incrV) {
+                    double u2 = u + incrU;
+                    double v2 = v + incrV;
+                    if (u2 >= endU - incrU && s.getTerminalU() != null && s.getTerminalU().getElem() != null) {
+                        Point3D pt = s.getTerminalU().getElem().result(new Point3D(u2, v2, 0.0));
+                        u2 = pt.get(0);
+                        v2 = pt.get(1);
+                    }
+                    if (v2 >= endV - incrV && s.getTerminalV() != null && s.getTerminalV().getElem() != null) {
+                        Point3D pt = s.getTerminalV().getElem().result(new Point3D(u2, v2, 0.0));
+                        u2 = pt.get(0);
+                        v2 = pt.get(1);
+                    }
+
+                    Point3D p00 = s.transformVec(s.calculerPoint3D(u, v));
+                    Point3D p10 = s.transformVec(s.calculerPoint3D(u2, v));
+                    Point3D p11 = s.transformVec(s.calculerPoint3D(u2, v2));
+                    Point3D p01 = s.transformVec(s.calculerPoint3D(u, v2));
+
+                    if (p00 == null || p10 == null || p11 == null || p01 == null) continue;
+
+                    double uMid = 0.5 * (u + u2);
+                    double vMid = 0.5 * (v + v2);
+
+                    applyEmpty3Color(gl, scene, camEye, tex, uMid, vMid, p00, p10, p11);
+                    emitVertex(gl, p00);
+                    emitVertex(gl, p10);
+                    emitVertex(gl, p11);
+
+                    applyEmpty3Color(gl, scene, camEye, tex, uMid, vMid, p00, p11, p01);
+                    emitVertex(gl, p00);
+                    emitVertex(gl, p11);
+                    emitVertex(gl, p01);
+                }
+            }
+            gl.glEnd();
+        }
+
+        private static void drawTri(GL2 gl, Scene scene, Point3D camEye, TRI tri, ITexture fallbackTex) {
+            if (tri == null || tri.getSommet() == null) return;
+            List<Point3D> pts = tri.getSommet().getData1d();
+            if (pts == null || pts.size() < 3) return;
+            ITexture tex = tri.texture() != null ? tri.texture() : fallbackTex;
+            Point3D p0 = pts.get(0);
+            Point3D p1 = pts.get(1);
+            Point3D p2 = pts.get(2);
+            gl.glBegin(GL2.GL_TRIANGLES);
+            applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, p0, p1, p2);
+            emitVertex(gl, p0);
+            emitVertex(gl, p1);
+            emitVertex(gl, p2);
+            gl.glEnd();
+        }
+
+        private static void drawTriObject(GL2 gl, Scene scene, Point3D camEye, TRIObject obj, ITexture fallbackTex) {
+            if (obj == null || obj.getTriangles() == null) return;
+            for (TRI t : obj.getTriangles()) {
+                drawTri(gl, scene, camEye, t, fallbackTex);
+            }
+        }
+
+        private static void drawTriGenerateur(GL2 gl, Scene scene, Point3D camEye, TRIObjetGenerateur gen, ITexture fallbackTex) {
+            if (gen == null) return;
+            TRI[] tris = new TRI[2];
+            for (int i = 0; i < gen.getMaxX(); i++) {
+                for (int j = 0; j < gen.getMaxY(); j++) {
+                    tris[0] = new TRI(Point3D.INFINI, Point3D.INFINI, Point3D.INFINI);
+                    tris[1] = new TRI(Point3D.INFINI, Point3D.INFINI, Point3D.INFINI);
+                    gen.getTris(i, j, tris);
+                    drawTri(gl, scene, camEye, tris[0], fallbackTex);
+                    drawTri(gl, scene, camEye, tris[1], fallbackTex);
+                }
+            }
+        }
+
+        private static void drawLineSegment(GL2 gl, Scene scene, Point3D camEye, LineSegment seg, ITexture fallbackTex) {
+            if (seg == null) return;
+            Point3D p1 = seg.getOrigine();
+            Point3D p2 = seg.getExtremite();
+            if (p1 == null || p2 == null) return;
+            ITexture tex = seg.texture() != null ? seg.texture() : fallbackTex;
+            applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, p1, p2, null);
+            gl.glBegin(GL2.GL_LINES);
+            emitVertex(gl, p1);
+            emitVertex(gl, p2);
+            gl.glEnd();
+        }
+
+        private static void drawParametricCurve(GL2 gl, Scene scene, Point3D camEye, ParametricCurve curve, ITexture fallbackTex) {
+            if (curve == null) return;
+            ITexture tex = curve.texture() != null ? curve.texture() : fallbackTex;
+            double start = curve.start();
+            double end = curve.endU();
+            double step = (curve.getIncrU() != null && curve.getIncrU().getElem() != null && curve.getIncrU().getElem() > 1e-4)
+                    ? curve.getIncrU().getElem() : 0.05;
+            applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, null, null, null);
+            gl.glBegin(GL2.GL_LINE_STRIP);
+            for (double t = start; t <= end + 1e-7; t += step) {
+                Point3D p = curve.calculerPoint3D(Math.min(end, t));
+                if (p != null) {
+                    emitVertex(gl, p);
+                }
+            }
+            gl.glEnd();
+        }
+
+        private static void emitVertex(GL2 gl, Point3D p) {
+            if (p != null) {
+                gl.glVertex3d(p.getX(), p.getY(), p.getZ());
+            }
+        }
+    }
+
+    /**
+     * Factory and active renderer holder for batch exports and CLI commands.
+     */
+    private static volatile RenderBackendType activeRenderBackend = RenderBackendType.ZBUFFER_SCENE;
+    private static final ZBufferSceneRenderer zBufferSceneRenderer = new ZBufferSceneRenderer();
+    private static final JoglSceneRenderer joglSceneRenderer = new JoglSceneRenderer();
+
+    public static GameSceneRenderer getRenderer(RenderBackendType type) {
+        return (type == RenderBackendType.JOGL_OPENGL_SCENE) ? joglSceneRenderer : zBufferSceneRenderer;
+    }
+
+    public static GameSceneRenderer getActiveRenderer() {
+        return getRenderer(activeRenderBackend);
+    }
+
+    public static RenderBackendType getActiveRenderBackend() {
+        return activeRenderBackend;
+    }
+
+    public static void setActiveRenderBackend(RenderBackendType backend) {
+        if (backend != null) {
+            activeRenderBackend = backend;
+        }
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE GAME WINDOW (SWING GUI CONTROLLER WITH DUAL RENDERERS)
     // =========================================================================
 
     public static class InteractiveGameWindow extends JFrame {
+        private static final String CARD_ZBUFFER = "ZBUFFER_CARD";
+        private static final String CARD_JOGL = "JOGL_CARD";
+
         private final CharacterController character;
         private final PoseTransitionController animator;
-        private final RenderCanvas canvas;
+        private final CardLayout viewportLayout = new CardLayout();
+        private final JPanel viewportContainer = new JPanel(viewportLayout);
+        private final RenderCanvas zBufferCanvas;
+        private GLJPanel joglPanel;
+        private final JoglSceneRenderer windowJoglRenderer = new JoglSceneRenderer();
+
         private final int renderWidth;
         private final int renderHeight;
         private final AtomicBoolean running = new AtomicBoolean(true);
 
         private final Set<Integer> activeKeys = ConcurrentHashMap.newKeySet();
-        private double fps = 0.0;
+        private volatile double fps = 0.0;
+        private volatile RenderBackendType renderBackend;
 
         // Smooth camera tracking state
         private Point3D smoothCamEye = null;
@@ -1868,15 +2565,29 @@ public class InteractiveHumanRenderer2 {
         private boolean showRoof = true;
 
         public InteractiveGameWindow(CharacterController character, PoseTransitionController animator, int width, int height) {
+            this(character, animator, width, height, getActiveRenderBackend());
+        }
+
+        public InteractiveGameWindow(CharacterController character, PoseTransitionController animator, int width, int height, RenderBackendType initialBackend) {
             super("Empty3 - Interactive Human in House & Garden");
             this.character = character;
             this.animator = animator;
             this.renderWidth = width;
             this.renderHeight = height;
+            this.renderBackend = (initialBackend != null) ? initialBackend : RenderBackendType.ZBUFFER_SCENE;
 
-            this.canvas = new RenderCanvas();
-            this.canvas.setPreferredSize(new Dimension(width, height));
-            this.getContentPane().add(canvas, BorderLayout.CENTER);
+            this.viewportContainer.setPreferredSize(new Dimension(width, height));
+
+            // 1. ZBufferImpl + Scene Canvas
+            this.zBufferCanvas = new RenderCanvas();
+            this.zBufferCanvas.setPreferredSize(new Dimension(width, height));
+            this.viewportContainer.add(zBufferCanvas, CARD_ZBUFFER);
+
+            // 2. OpenGL (JOGL) + Scene GLJPanel
+            initJoglViewport(width, height);
+
+            this.getContentPane().add(viewportContainer, BorderLayout.CENTER);
+            applyRenderBackendView();
 
             this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             this.setResizable(false);
@@ -1884,11 +2595,64 @@ public class InteractiveHumanRenderer2 {
             this.setLocationRelativeTo(null);
 
             setupKeyboard();
+            addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    running.set(false);
+                    joglSceneRenderer.dispose();
+                }
+            });
             startRenderLoop();
         }
 
+        private void initJoglViewport(int width, int height) {
+            try {
+                GLCapabilities caps = JoglSceneRenderer.createDefaultGLCapabilities();
+                joglPanel = new GLJPanel(caps) {
+                    @Override
+                    protected void paintComponent(Graphics g) {
+                        super.paintComponent(g);
+                        drawHudOverlay((Graphics2D) g);
+                    }
+                };
+                joglPanel.setPreferredSize(new Dimension(width, height));
+                joglPanel.setFocusable(false);
+                joglPanel.addGLEventListener(windowJoglRenderer);
+                viewportContainer.add(joglPanel, CARD_JOGL);
+            } catch (Throwable t) {
+                System.err.println("[InteractiveGameWindow] JOGL GLJPanel unavailable, using offscreen/ZBuffer canvas: " + t.getMessage());
+                joglPanel = null;
+            }
+        }
+
+        public synchronized void setRenderBackend(RenderBackendType backend) {
+            if (backend == null) return;
+            this.renderBackend = backend;
+            setActiveRenderBackend(backend);
+            SwingUtilities.invokeLater(this::applyRenderBackendView);
+        }
+
+        public RenderBackendType getRenderBackend() {
+            return renderBackend;
+        }
+
+        public void toggleRenderBackend() {
+            setRenderBackend(renderBackend.next());
+            System.out.println("Switched Render Model to: " + renderBackend.getDisplayName());
+        }
+
+        private void applyRenderBackendView() {
+            if (renderBackend == RenderBackendType.JOGL_OPENGL_SCENE && joglPanel != null) {
+                viewportLayout.show(viewportContainer, CARD_JOGL);
+            } else {
+                viewportLayout.show(viewportContainer, CARD_ZBUFFER);
+            }
+            setTitle("Empty3 - Interactive Human [" + renderBackend.getDisplayName() + "]");
+            requestFocusInWindow();
+        }
+
         private void setupKeyboard() {
-            addKeyListener(new KeyAdapter() {
+            KeyAdapter keyAdapter = new KeyAdapter() {
                 @Override
                 public void keyPressed(KeyEvent e) {
                     activeKeys.add(e.getKeyCode());
@@ -1899,7 +2663,8 @@ public class InteractiveHumanRenderer2 {
                 public void keyReleased(KeyEvent e) {
                     activeKeys.remove(e.getKeyCode());
                 }
-            });
+            };
+            addKeyListener(keyAdapter);
 
             addFocusListener(new FocusAdapter() {
                 @Override
@@ -1964,6 +2729,9 @@ public class InteractiveHumanRenderer2 {
                     break;
                 case KeyEvent.VK_T:
                     showRoof = !showRoof;
+                    break;
+                case KeyEvent.VK_M:
+                    toggleRenderBackend();
                     break;
                 case KeyEvent.VK_R:
                     character.cancelNavigation();
@@ -2101,14 +2869,21 @@ public class InteractiveHumanRenderer2 {
                     Camera camera = computeSmoothCamera(deltaSeconds);
                     scene.cameraActive(camera);
 
-                    // Render scene via ZBufferImpl
-                    ZBufferImpl zBuffer = new ZBufferImpl(renderWidth, renderHeight);
-                    zBuffer.scene(scene);
-                    zBuffer.camera(camera);
-                    zBuffer.draw();
-
-                    BufferedImage frameImage = zBuffer.image().getBi();
-                    canvas.updateImage(frameImage);
+                    // Dispatch to active Rendering Model:
+                    // Model 1: ZBufferImpl + Scene
+                    // Model 2: OpenGL (JOGL) + Scene
+                    if (renderBackend == RenderBackendType.JOGL_OPENGL_SCENE) {
+                        windowJoglRenderer.setActiveSceneAndCamera(scene, camera);
+                        if (joglPanel != null) {
+                            joglPanel.repaint();
+                        } else {
+                            BufferedImage frameImage = joglSceneRenderer.renderScene(scene, camera, renderWidth, renderHeight);
+                            zBufferCanvas.updateImage(frameImage);
+                        }
+                    } else {
+                        BufferedImage frameImage = zBufferSceneRenderer.renderScene(scene, camera, renderWidth, renderHeight);
+                        zBufferCanvas.updateImage(frameImage);
+                    }
 
                     frameCount++;
                     if (System.currentTimeMillis() - fpsTimer >= 1000) {
@@ -2126,6 +2901,36 @@ public class InteractiveHumanRenderer2 {
             }, "HumanRenderer-RenderLoop");
             loopThread.setDaemon(true);
             loopThread.start();
+        }
+
+        private void drawHudOverlay(Graphics2D g2) {
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setColor(new java.awt.Color(0, 0, 0, 170));
+            g2.fillRoundRect(10, 10, 580, 182, 10, 10);
+
+            g2.setColor(new java.awt.Color(100, 220, 255));
+            g2.setFont(new Font("Monospaced", Font.BOLD, 12));
+            g2.drawString(String.format("MODEL: %s  [Press M to switch]", renderBackend.getDisplayName()), 20, 28);
+
+            g2.setColor(new java.awt.Color(120, 255, 140));
+            Point3D pos = character.getPosition();
+            g2.drawString(String.format("FPS: %.1f | ZONE: %s | DOOR: %s",
+                    fps, character.getCurrentZoneName(), character.isDoorOpen() ? "Open" : "Closed"), 20, 46);
+            g2.drawString(String.format("POS: (%.2f, %.2f, %.2f) | YAW: %.1f deg | MODE: %s",
+                    pos.getX(), pos.getY(), pos.getZ(), character.getYawDegrees(),
+                    character.getActiveActivityLabel()), 20, 64);
+            g2.drawString(String.format("POSE: %s", animator.getCurrentPoseName()), 20, 82);
+            if (animator.isTransitioning()) {
+                g2.setColor(java.awt.Color.YELLOW);
+                g2.drawString(String.format("TRANSITION: -> %s (%.0f%%)",
+                        animator.getTargetPoseName(), animator.getTransitionProgress() * 100.0), 160, 82);
+            }
+
+            g2.setColor(java.awt.Color.WHITE);
+            g2.drawString("MOVE: Arrows / WASD (Smooth Walk) | Q/E: Strafe | Shift: Run", 20, 108);
+            g2.drawString("SWEET ACTIONS: H: Enter House | G: Walk to Garden | B: Walk & Sit", 20, 128);
+            g2.drawString("RENDER & CAM: M: ZBuffer/JOGL | O: Door | V: Cam View | T: Roof", 20, 148);
+            g2.drawString("POSES: 1-6: Stand/HandsUp/Sit/Lie/Walk/Run | C: Crouch | R: Reset", 20, 168);
         }
 
         private class RenderCanvas extends JPanel {
@@ -2146,48 +2951,29 @@ public class InteractiveHumanRenderer2 {
                     g2.setColor(java.awt.Color.BLACK);
                     g2.fillRect(0, 0, getWidth(), getHeight());
                 }
-
-                // HUD Overlay
-                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                g2.setColor(new java.awt.Color(0, 0, 0, 165));
-                g2.fillRoundRect(10, 10, 540, 165, 10, 10);
-
-                g2.setColor(new java.awt.Color(120, 255, 140));
-                g2.setFont(new Font("Monospaced", Font.BOLD, 12));
-                Point3D pos = character.getPosition();
-                g2.drawString(String.format("FPS: %.1f | ZONE: %s | DOOR: %s",
-                        fps, character.getCurrentZoneName(), character.isDoorOpen() ? "Open" : "Closed"), 20, 30);
-                g2.drawString(String.format("POS: (%.2f, %.2f, %.2f) | YAW: %.1f deg | MODE: %s",
-                        pos.getX(), pos.getY(), pos.getZ(), character.getYawDegrees(),
-                        character.getActiveActivityLabel()), 20, 48);
-                g2.drawString(String.format("POSE: %s", animator.getCurrentPoseName()), 20, 66);
-                if (animator.isTransitioning()) {
-                    g2.setColor(java.awt.Color.YELLOW);
-                    g2.drawString(String.format("TRANSITION: -> %s (%.0f%%)",
-                            animator.getTargetPoseName(), animator.getTransitionProgress() * 100.0), 160, 66);
-                }
-
-                g2.setColor(java.awt.Color.WHITE);
-                g2.drawString("MOVE: Arrows / WASD (Smooth Walk) | Q/E: Strafe | Shift: Run", 20, 92);
-                g2.drawString("SWEET ACTIONS: H: Enter House | G: Walk to Garden | B: Walk & Sit", 20, 112);
-                g2.drawString("ENV & CAM: O: Open/Close Door | V: Camera View | T: Toggle Roof", 20, 132);
-                g2.drawString("POSES: 1-6: Stand/HandsUp/Sit/Lie/Walk/Run | C: Crouch | R: Reset", 20, 152);
+                drawHudOverlay(g2);
             }
         }
     }
 
     // =========================================================================
-    // 9. COMMAND-LINE INTERFACE (CLI CONTROLLER REPL)
+    // 10. COMMAND-LINE INTERFACE (CLI CONTROLLER REPL)
     // =========================================================================
 
     public static class CommandLineController {
         private final CharacterController character;
         private final PoseTransitionController animator;
+        private final InteractiveGameWindow gameWindow;
         private final AtomicBoolean running = new AtomicBoolean(true);
 
         public CommandLineController(CharacterController character, PoseTransitionController animator) {
+            this(character, animator, null);
+        }
+
+        public CommandLineController(CharacterController character, PoseTransitionController animator, InteractiveGameWindow gameWindow) {
             this.character = character;
             this.animator = animator;
+            this.gameWindow = gameWindow;
         }
 
         public void start() {
@@ -2200,6 +2986,7 @@ public class InteractiveHumanRenderer2 {
             BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
             System.out.println("==========================================================");
             System.out.println("  Empty3 Interactive Human Renderer - House & Garden CLI");
+            System.out.println("  Active Render Model: " + getActiveRenderBackend().getDisplayName());
             System.out.println("  Type 'help' for command list or 'exit' to terminate.");
             System.out.println("==========================================================");
 
@@ -2226,6 +3013,23 @@ public class InteractiveHumanRenderer2 {
                 switch (cmd) {
                     case "help":
                         printHelp();
+                        break;
+                    case "renderer":
+                    case "model":
+                        if (parts.length < 2) {
+                            RenderBackendType next = getActiveRenderBackend().next();
+                            setActiveRenderBackend(next);
+                            if (gameWindow != null) {
+                                gameWindow.setRenderBackend(next);
+                            }
+                        } else {
+                            RenderBackendType selected = RenderBackendType.fromString(parts[1]);
+                            setActiveRenderBackend(selected);
+                            if (gameWindow != null) {
+                                gameWindow.setRenderBackend(selected);
+                            }
+                        }
+                        System.out.println("Active Render Model: " + getActiveRenderBackend().getDisplayName());
                         break;
                     case "pose":
                         if (parts.length < 2) {
@@ -2326,7 +3130,8 @@ public class InteractiveHumanRenderer2 {
                         break;
                     case "status":
                         Point3D p = character.getPosition();
-                        System.out.printf("Status: Pos=(%.2f, %.2f, %.2f) | Zone=%s | Yaw=%.1f deg | Pose=%s | Door=%s%n",
+                        System.out.printf("Status: Model=%s | Pos=(%.2f, %.2f, %.2f) | Zone=%s | Yaw=%.1f deg | Pose=%s | Door=%s%n",
+                                getActiveRenderBackend().getDisplayName(),
                                 p.getX(), p.getY(), p.getZ(), character.getCurrentZoneName(),
                                 character.getYawDegrees(), animator.getCurrentPoseName(),
                                 character.isDoorOpen() ? "Open" : "Closed");
@@ -2354,6 +3159,7 @@ public class InteractiveHumanRenderer2 {
                     case "exit":
                     case "quit":
                         System.out.println("Terminating session.");
+                        joglSceneRenderer.dispose();
                         System.exit(0);
                         break;
                     default:
@@ -2366,6 +3172,7 @@ public class InteractiveHumanRenderer2 {
 
         private void printHelp() {
             System.out.println("Available Commands:");
+            System.out.println("  renderer <zbuffer|jogl|1|2>        - Switch between 1. ZBufferImpl+Scene and 2. OpenGL(JOGL)+Scene");
             System.out.println("  enter / house                      - Smoothly walk along the garden path into the house");
             System.out.println("  garden                             - Smoothly walk out into the garden");
             System.out.println("  bench / sofa                       - Walk to nearest bench/sofa and sit down");
@@ -2376,14 +3183,15 @@ public class InteractiveHumanRenderer2 {
             System.out.println("  turn <degrees>                     - Rotate character heading by delta degrees");
             System.out.println("  pos <x> <y> <z>                    - Set absolute world coordinates");
             System.out.println("  yaw <degrees>                      - Set absolute facing heading in degrees");
-            System.out.println("  status                             - Display position, zone, heading, and animation state");
-            System.out.println("  snapshot [filename]                - Render and export current scene to PNG");
+            System.out.println("  status                             - Display render model, position, zone, heading, and animation state");
+            System.out.println("  snapshot [filename]                - Render and export current scene to PNG using active model");
             System.out.println("  export [outputDir]                 - Batch render standard pose catalog in house & garden");
             System.out.println("  sequence <p1> <p2> <dur> <fps> <pre>- Batch render multi-frame transition sequence");
             System.out.println("  help                               - Show this help summary");
             System.out.println("  exit / quit                        - Exit application");
             System.out.println();
             System.out.println("GUI Controls (Game Window):");
+            System.out.println("  M             : Toggle Render Model (1. ZBufferImpl + Scene <-> 2. OpenGL JOGL + Scene)");
             System.out.println("  Arrows / WASD : Smooth walk forward/backward & turn left/right (Q/E to strafe)");
             System.out.println("  Shift + Move  : Sprint (run pose)");
             System.out.println("  H / G / B     : Enter House / Walk to Garden / Walk & Sit on Bench or Sofa");
@@ -2392,7 +3200,7 @@ public class InteractiveHumanRenderer2 {
         }
 
         /**
-         * Renders character scene to image file with camera
+         * Renders character scene to image file with camera using active {@link GameSceneRenderer}.
          */
         private void takeSnapshot(String filename, int width, int height) {
             Scene scene = new Scene();
@@ -2414,16 +3222,12 @@ public class InteractiveHumanRenderer2 {
             Camera camera = new Camera(camEye, camLookAt, Point3D.Y);
             scene.cameraActive(camera);
 
-            ZBufferImpl zBuffer = new ZBufferImpl(width, height);
-            zBuffer.scene(scene);
-            zBuffer.camera(camera);
-            zBuffer.draw();
-
+            GameSceneRenderer renderer = getActiveRenderer();
             try {
-                Image image = zBuffer.image();
+                Image image = renderer.renderSceneToEmpty3Image(scene, camera, width, height);
                 File file = new File(filename);
                 image.saveFile(file);
-                System.out.println("  [✔] Snapshot saved: " + file.getAbsolutePath());
+                System.out.println("  [✔] Snapshot saved (" + renderer.getBackendType().getDisplayName() + "): " + file.getAbsolutePath());
             } catch (Exception e) {
                 System.err.println("  [❌] Failed to save snapshot: " + e.getMessage());
             }
@@ -2431,10 +3235,14 @@ public class InteractiveHumanRenderer2 {
     }
 
     // =========================================================================
-    // 10. BATCH EXPORT & TRANSITION SEQUENCE PIPELINE
+    // 11. BATCH EXPORT & TRANSITION SEQUENCE PIPELINE
     // =========================================================================
 
     public static void exportCatalog(String outputDir, int width, int height) {
+        exportCatalog(outputDir, width, height, getActiveRenderBackend());
+    }
+
+    public static void exportCatalog(String outputDir, int width, int height, RenderBackendType backendType) {
         String[] poseNames = {
                 "pose_1_debout.png",
                 "pose_2_mains_en_lair.png",
@@ -2449,7 +3257,8 @@ public class InteractiveHumanRenderer2 {
             dir.mkdirs();
         }
 
-        System.out.println("Starting anatomical pose catalog export in House & Garden...");
+        GameSceneRenderer renderer = getRenderer(backendType);
+        System.out.println("Starting anatomical pose catalog export in House & Garden [" + renderer.getBackendType().getDisplayName() + "]...");
 
         for (int i = 0; i < poseNames.length; i++) {
             Scene scene = new Scene();
@@ -2505,13 +3314,8 @@ public class InteractiveHumanRenderer2 {
             Camera camera = new Camera(cameraEye, cameraLookAt, Point3D.Y);
             scene.cameraActive(camera);
 
-            ZBufferImpl zBuffer = new ZBufferImpl(width, height);
-            zBuffer.scene(scene);
-            zBuffer.camera(camera);
-            zBuffer.draw();
-
             try {
-                Image image = zBuffer.image();
+                Image image = renderer.renderSceneToEmpty3Image(scene, camera, width, height);
                 File file = new File(dir, poseNames[i]);
                 image.saveFile(file);
                 System.out.println("  [✔] Generated catalog image: " + file.getName());
@@ -2524,12 +3328,18 @@ public class InteractiveHumanRenderer2 {
     }
 
     public static void exportTransitionSequence(String poseFrom, String poseTo, double duration, int fps, String outputPrefix) {
+        exportTransitionSequence(poseFrom, poseTo, duration, fps, outputPrefix, getActiveRenderBackend());
+    }
+
+    public static void exportTransitionSequence(String poseFrom, String poseTo, double duration, int fps, String outputPrefix, RenderBackendType backendType) {
         PoseState start = PoseLibrary.getPose(poseFrom);
         PoseState end = PoseLibrary.getPose(poseTo);
         int totalFrames = (int) Math.round(duration * fps);
         if (totalFrames < 1) totalFrames = 1;
 
-        System.out.printf("Exporting transition sequence '%s' -> '%s' (%d frames)...%n", poseFrom, poseTo, totalFrames);
+        GameSceneRenderer renderer = getRenderer(backendType);
+        System.out.printf("Exporting transition sequence '%s' -> '%s' (%d frames) [%s]...%n",
+                poseFrom, poseTo, totalFrames, renderer.getBackendType().getDisplayName());
 
         for (int frame = 0; frame <= totalFrames; frame++) {
             double t = (double) frame / totalFrames;
@@ -2544,13 +3354,8 @@ public class InteractiveHumanRenderer2 {
             Camera camera = new Camera(new Point3D(0.6, 1.3, -3.1), new Point3D(0.0, 0.95, 0.5), Point3D.Y);
             scene.cameraActive(camera);
 
-            ZBufferImpl zBuffer = new ZBufferImpl(640, 800);
-            zBuffer.scene(scene);
-            zBuffer.camera(camera);
-            zBuffer.draw();
-
             try {
-                Image image = zBuffer.image();
+                Image image = renderer.renderSceneToEmpty3Image(scene, camera, 640, 800);
                 String filename = String.format("%s_%04d.png", outputPrefix, frame);
                 File file = new File(filename);
                 image.saveFile(file);
@@ -2562,31 +3367,42 @@ public class InteractiveHumanRenderer2 {
     }
 
     // =========================================================================
-    // 11. MAIN ENTRY POINT
+    // 12. MAIN ENTRY POINT
     // =========================================================================
 
     public static void main(String[] args) {
         boolean launchGui = true;
         boolean launchCli = false;
         boolean batchExport = false;
+        String exportDir = ".";
+        RenderBackendType selectedBackend = RenderBackendType.ZBUFFER_SCENE;
 
-
-
-        for (String arg : args) {
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
             String lower = arg.toLowerCase();
             if (lower.equals("--gui") || lower.equals("--game") || lower.equals("-g")) {
                 launchGui = true;
+            } else if (lower.equals("--no-gui") || lower.equals("--headless")) {
+                launchGui = false;
             } else if (lower.equals("--cli") || lower.equals("-c")) {
                 launchCli = true;
             } else if (lower.equals("--batch") || lower.equals("--catalog") || lower.equals("-b")) {
                 batchExport = true;
+            } else if (lower.equals("--export-dir") && i + 1 < args.length) {
+                exportDir = args[++i];
+                batchExport = true;
+            } else if (lower.equals("--jogl") || lower.equals("--opengl") || lower.equals("--gl") || lower.equals("--model2")) {
+                selectedBackend = RenderBackendType.JOGL_OPENGL_SCENE;
+            } else if (lower.equals("--zbuffer") || lower.equals("--model1")) {
+                selectedBackend = RenderBackendType.ZBUFFER_SCENE;
             }
         }
 
-        if(launchGui) {
+        setActiveRenderBackend(selectedBackend);
+
+        if (launchGui) {
             NativeLookAndFeelSwing laf = new NativeLookAndFeelSwing();
         }
-
 
         // If no flags provided, default to batch catalog rendering (preserving backward compatibility)
         if (!launchGui && !launchCli && !batchExport) {
@@ -2594,21 +3410,28 @@ public class InteractiveHumanRenderer2 {
         }
 
         if (batchExport) {
-            exportCatalog(".", 800, 1000);
+            exportCatalog(exportDir, 800, 1000, selectedBackend);
+            if (!launchGui && !launchCli) {
+                joglSceneRenderer.dispose();
+            }
         }
 
         if (launchGui || launchCli) {
             CharacterController character = new CharacterController();
             PoseTransitionController animator = new PoseTransitionController();
+            final RenderBackendType initialBackend = selectedBackend;
+            final boolean finalLaunchCli = launchCli;
 
             if (launchGui) {
                 SwingUtilities.invokeLater(() -> {
-                    InteractiveGameWindow window = new InteractiveGameWindow(character, animator, 640, 480);
+                    InteractiveGameWindow window = new InteractiveGameWindow(character, animator, 640, 480, initialBackend);
                     window.setVisible(true);
+                    if (finalLaunchCli) {
+                        CommandLineController cli = new CommandLineController(character, animator, window);
+                        cli.start();
+                    }
                 });
-            }
-
-            if (launchCli) {
+            } else {
                 CommandLineController cli = new CommandLineController(character, animator);
                 cli.start();
             }
