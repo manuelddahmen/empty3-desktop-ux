@@ -21,9 +21,7 @@
  *  *
  *
  *
- *
- *  * Created by $user $date
- *
+
  *
  */
 
@@ -33,6 +31,19 @@ import com.jogamp.opengl.*;
 import com.jogamp.opengl.awt.GLJPanel;
 import com.jogamp.opengl.glu.GLU;
 import com.jogamp.opengl.util.awt.AWTGLReadBufferUtil;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.PointerBuffer;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VK10;
+import org.lwjgl.vulkan.VkApplicationInfo;
+import org.lwjgl.vulkan.VkInstance;
+import org.lwjgl.vulkan.VkInstanceCreateInfo;
+import org.lwjgl.vulkan.VkPhysicalDevice;
+import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 import one.empty3.NativeLookAndFeelSwing;
 import one.empty3.library.*;
 import one.empty3.library.Polygon;
@@ -61,8 +72,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Interactive 3D Human Animation and Rendering System.
- * Supports modular anatomical joint tracking, smooth pose transitions with easing,
- * 3D character displacement ands yaw orientation, real-time GUI game controller,
+ * Supports modular anatomical joint tracking, smooth pose transitions with
+ * easing,
+ * 3D character displacement ands yaw orientation, real-time GUI game
+ * controller,
  * and command-line automation REPL.
  */
 public class InteractiveHumanRenderer2 {
@@ -137,14 +150,16 @@ public class InteractiveHumanRenderer2 {
         }
 
         public static Point3D lerp(Point3D a, Point3D b, double t) {
-            if (a == null && b == null) return Point3D.O0;
-            if (a == null) return copyPoint(b);
-            if (b == null) return copyPoint(a);
+            if (a == null && b == null)
+                return Point3D.O0;
+            if (a == null)
+                return copyPoint(b);
+            if (b == null)
+                return copyPoint(a);
             return new Point3D(
                     a.getX() + (b.getX() - a.getX()) * t,
                     a.getY() + (b.getY() - a.getY()) * t,
-                    a.getZ() + (b.getZ() - a.getZ()) * t
-            );
+                    a.getZ() + (b.getZ() - a.getZ()) * t);
         }
 
         private static Point3D copyPoint(Point3D p) {
@@ -152,7 +167,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public PoseState interpolate(PoseState target, double t) {
-            if (target == null) return copy();
+            if (target == null)
+                return copy();
             PoseState result = new PoseState();
             for (JointType jt : JointType.values()) {
                 Point3D p1 = this.get(jt);
@@ -338,7 +354,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         /**
-         * Sweet, natural human walking gait with pelvic sway, double-frequency vertical bobbing,
+         * Sweet, natural human walking gait with pelvic sway, double-frequency vertical
+         * bobbing,
          * counter-rotating shoulders, smooth knee flexion, and foot swing clearance.
          */
         public static PoseState walk(double t) {
@@ -362,8 +379,10 @@ public class InteractiveHumanRenderer2 {
 
             // Shoulders counter-rotate gently opposite to hips
             double shoulderTwist = 0.032 * sinT;
-            pose.set(JointType.SHOULDER_L, new Point3D(-0.18 + swayX * 0.7, 1.36 + bob - 0.008 * sinT, -shoulderTwist + forwardLean * 0.6));
-            pose.set(JointType.SHOULDER_R, new Point3D(0.18 + swayX * 0.7, 1.36 + bob + 0.008 * sinT, shoulderTwist + forwardLean * 0.6));
+            pose.set(JointType.SHOULDER_L,
+                    new Point3D(-0.18 + swayX * 0.7, 1.36 + bob - 0.008 * sinT, -shoulderTwist + forwardLean * 0.6));
+            pose.set(JointType.SHOULDER_R,
+                    new Point3D(0.18 + swayX * 0.7, 1.36 + bob + 0.008 * sinT, shoulderTwist + forwardLean * 0.6));
 
             // Pelvis / Hips rotate with the advancing leg
             double hipTwist = 0.025 * sinT;
@@ -396,14 +415,18 @@ public class InteractiveHumanRenderer2 {
             double armSwingL = 0.18 * sinOpp;
             double elbowBendL = Math.max(0.0, sinOpp) * 0.07;
             pose.set(JointType.ELBOW_L, new Point3D(-0.24 + swayX * 0.5, 1.08 + bob, armSwingL * 0.75 - 0.01));
-            pose.set(JointType.WRIST_L, new Point3D(-0.25 + swayX * 0.4, 0.88 + bob + elbowBendL * 0.6, armSwingL * 1.35 + elbowBendL + 0.03));
-            pose.set(JointType.HAND_L, new Point3D(-0.26 + swayX * 0.4, 0.78 + bob + elbowBendL * 0.7, armSwingL * 1.50 + elbowBendL + 0.05));
+            pose.set(JointType.WRIST_L, new Point3D(-0.25 + swayX * 0.4, 0.88 + bob + elbowBendL * 0.6,
+                    armSwingL * 1.35 + elbowBendL + 0.03));
+            pose.set(JointType.HAND_L, new Point3D(-0.26 + swayX * 0.4, 0.78 + bob + elbowBendL * 0.7,
+                    armSwingL * 1.50 + elbowBendL + 0.05));
 
             double armSwingR = 0.18 * sinT;
             double elbowBendR = Math.max(0.0, sinT) * 0.07;
             pose.set(JointType.ELBOW_R, new Point3D(0.24 + swayX * 0.5, 1.08 + bob, armSwingR * 0.75 - 0.01));
-            pose.set(JointType.WRIST_R, new Point3D(0.25 + swayX * 0.4, 0.88 + bob + elbowBendR * 0.6, armSwingR * 1.35 + elbowBendR + 0.03));
-            pose.set(JointType.HAND_R, new Point3D(0.26 + swayX * 0.4, 0.78 + bob + elbowBendR * 0.7, armSwingR * 1.50 + elbowBendR + 0.05));
+            pose.set(JointType.WRIST_R, new Point3D(0.25 + swayX * 0.4, 0.88 + bob + elbowBendR * 0.6,
+                    armSwingR * 1.35 + elbowBendR + 0.03));
+            pose.set(JointType.HAND_R, new Point3D(0.26 + swayX * 0.4, 0.78 + bob + elbowBendR * 0.7,
+                    armSwingR * 1.50 + elbowBendR + 0.05));
 
             return pose;
         }
@@ -427,8 +450,10 @@ public class InteractiveHumanRenderer2 {
             pose.set(JointType.NECK, stand.get(JointType.NECK).plus(new Point3D(swayX * 0.6, bounce, lean + 0.03)));
 
             double shoulderTwist = 0.05 * sinT;
-            pose.set(JointType.SHOULDER_L, stand.get(JointType.SHOULDER_L).plus(new Point3D(swayX * 0.7, bounce, lean - shoulderTwist)));
-            pose.set(JointType.SHOULDER_R, stand.get(JointType.SHOULDER_R).plus(new Point3D(swayX * 0.7, bounce, lean + shoulderTwist)));
+            pose.set(JointType.SHOULDER_L,
+                    stand.get(JointType.SHOULDER_L).plus(new Point3D(swayX * 0.7, bounce, lean - shoulderTwist)));
+            pose.set(JointType.SHOULDER_R,
+                    stand.get(JointType.SHOULDER_R).plus(new Point3D(swayX * 0.7, bounce, lean + shoulderTwist)));
 
             double swing = 0.38 * sinT;
             double swingOpp = 0.38 * sinOpp;
@@ -438,25 +463,37 @@ public class InteractiveHumanRenderer2 {
 
             double kneeLiftL = Math.max(0.0, cosT) * 0.10 + Math.max(0.0, sinT) * 0.05;
             double heelKickL = Math.max(0.0, -sinT) * 0.16 + Math.max(0.0, cosT) * 0.08;
-            pose.set(JointType.KNEE_L, new Point3D(-0.09 + swayX * 0.5, 0.48 + bounce + kneeLiftL, swing * 0.85 + lean));
-            pose.set(JointType.ANKLE_L, new Point3D(-0.09 + swayX * 0.3, 0.13 + bounce + heelKickL, swing - heelKickL * 0.45));
-            pose.set(JointType.FOOT_L_START, new Point3D(-0.09 + swayX * 0.3, 0.07 + bounce + heelKickL, swing - heelKickL * 0.45 - 0.05));
-            pose.set(JointType.FOOT_L_END, new Point3D(-0.09 + swayX * 0.3, 0.05 + bounce + heelKickL, swing - heelKickL * 0.45 + 0.15));
+            pose.set(JointType.KNEE_L,
+                    new Point3D(-0.09 + swayX * 0.5, 0.48 + bounce + kneeLiftL, swing * 0.85 + lean));
+            pose.set(JointType.ANKLE_L,
+                    new Point3D(-0.09 + swayX * 0.3, 0.13 + bounce + heelKickL, swing - heelKickL * 0.45));
+            pose.set(JointType.FOOT_L_START,
+                    new Point3D(-0.09 + swayX * 0.3, 0.07 + bounce + heelKickL, swing - heelKickL * 0.45 - 0.05));
+            pose.set(JointType.FOOT_L_END,
+                    new Point3D(-0.09 + swayX * 0.3, 0.05 + bounce + heelKickL, swing - heelKickL * 0.45 + 0.15));
 
             double kneeLiftR = Math.max(0.0, cosOpp) * 0.10 + Math.max(0.0, sinOpp) * 0.05;
             double heelKickR = Math.max(0.0, -sinOpp) * 0.16 + Math.max(0.0, cosOpp) * 0.08;
-            pose.set(JointType.KNEE_R, new Point3D(0.09 + swayX * 0.5, 0.48 + bounce + kneeLiftR, swingOpp * 0.85 + lean));
-            pose.set(JointType.ANKLE_R, new Point3D(0.09 + swayX * 0.3, 0.13 + bounce + heelKickR, swingOpp - heelKickR * 0.45));
-            pose.set(JointType.FOOT_R_START, new Point3D(0.09 + swayX * 0.3, 0.07 + bounce + heelKickR, swingOpp - heelKickR * 0.45 - 0.05));
-            pose.set(JointType.FOOT_R_END, new Point3D(0.09 + swayX * 0.3, 0.05 + bounce + heelKickR, swingOpp - heelKickR * 0.45 + 0.15));
+            pose.set(JointType.KNEE_R,
+                    new Point3D(0.09 + swayX * 0.5, 0.48 + bounce + kneeLiftR, swingOpp * 0.85 + lean));
+            pose.set(JointType.ANKLE_R,
+                    new Point3D(0.09 + swayX * 0.3, 0.13 + bounce + heelKickR, swingOpp - heelKickR * 0.45));
+            pose.set(JointType.FOOT_R_START,
+                    new Point3D(0.09 + swayX * 0.3, 0.07 + bounce + heelKickR, swingOpp - heelKickR * 0.45 - 0.05));
+            pose.set(JointType.FOOT_R_END,
+                    new Point3D(0.09 + swayX * 0.3, 0.05 + bounce + heelKickR, swingOpp - heelKickR * 0.45 + 0.15));
 
             pose.set(JointType.ELBOW_L, new Point3D(-0.24 + swayX * 0.5, 1.13 + bounce, swingOpp * 0.75 + lean));
-            pose.set(JointType.WRIST_L, new Point3D(-0.22 + swayX * 0.4, 1.22 + bounce + 0.04 * sinOpp, swingOpp * 0.78 + lean + 0.18));
-            pose.set(JointType.HAND_L, new Point3D(-0.20 + swayX * 0.4, 1.24 + bounce + 0.05 * sinOpp, swingOpp * 0.80 + lean + 0.24));
+            pose.set(JointType.WRIST_L,
+                    new Point3D(-0.22 + swayX * 0.4, 1.22 + bounce + 0.04 * sinOpp, swingOpp * 0.78 + lean + 0.18));
+            pose.set(JointType.HAND_L,
+                    new Point3D(-0.20 + swayX * 0.4, 1.24 + bounce + 0.05 * sinOpp, swingOpp * 0.80 + lean + 0.24));
 
             pose.set(JointType.ELBOW_R, new Point3D(0.24 + swayX * 0.5, 1.13 + bounce, swing * 0.75 + lean));
-            pose.set(JointType.WRIST_R, new Point3D(0.22 + swayX * 0.4, 1.22 + bounce + 0.04 * sinT, swing * 0.78 + lean + 0.18));
-            pose.set(JointType.HAND_R, new Point3D(0.20 + swayX * 0.4, 1.24 + bounce + 0.05 * sinT, swing * 0.80 + lean + 0.24));
+            pose.set(JointType.WRIST_R,
+                    new Point3D(0.22 + swayX * 0.4, 1.22 + bounce + 0.04 * sinT, swing * 0.78 + lean + 0.18));
+            pose.set(JointType.HAND_R,
+                    new Point3D(0.20 + swayX * 0.4, 1.24 + bounce + 0.05 * sinT, swing * 0.80 + lean + 0.24));
 
             return pose;
         }
@@ -466,7 +503,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public static PoseState getPose(String name, double cycleTime) {
-            if (name == null) return stand(cycleTime * 0.4);
+            if (name == null)
+                return stand(cycleTime * 0.4);
             String clean = name.trim().toLowerCase().replaceAll("[_\\-\\s]", "");
             switch (clean) {
                 case "stand":
@@ -502,7 +540,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public static boolean isCyclic(String name) {
-            if (name == null) return false;
+            if (name == null)
+                return false;
             String clean = name.trim().toLowerCase().replaceAll("[_\\-\\s]", "");
             return clean.equals("walk") || clean.equals("marche") || clean.equals("5")
                     || clean.equals("run") || clean.equals("course") || clean.equals("6")
@@ -550,7 +589,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public synchronized void transitionTo(PoseState target, double durationSeconds, Runnable onComplete) {
-            if (target == null) return;
+            if (target == null)
+                return;
             this.sourcePose = this.currentPose.copy();
             this.targetPose = target.copy();
             this.transitionDuration = Math.max(0.001, durationSeconds);
@@ -564,7 +604,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public synchronized void transitionTo(String poseName, double durationSeconds, Runnable onComplete) {
-            if (poseName == null) return;
+            if (poseName == null)
+                return;
             if (isTransitioning && poseName.equalsIgnoreCase(targetPoseName)) {
                 return;
             }
@@ -626,7 +667,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public synchronized double getTransitionProgress() {
-            if (!isTransitioning || transitionDuration <= 0.0) return 1.0;
+            if (!isTransitioning || transitionDuration <= 0.0)
+                return 1.0;
             return Math.min(1.0, transitionElapsed / transitionDuration);
         }
 
@@ -667,7 +709,8 @@ public class InteractiveHumanRenderer2 {
         private boolean doorOpen = true;
         private double doorOpenAngle = Math.toRadians(82.0); // Target open angle
 
-        // Autonomous Waypoint Navigation (for "enter house", "walk to garden", "sit", etc.)
+        // Autonomous Waypoint Navigation (for "enter house", "walk to garden", "sit",
+        // etc.)
         private final Queue<Point3D> navWaypoints = new ArrayDeque<>();
         private Double navTargetYaw = null;
         private String navCompletionPose = null;
@@ -677,7 +720,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public CharacterController(Point3D position, double yaw) {
-            if (position != null) this.position = position;
+            if (position != null)
+                this.position = position;
             this.yaw = yaw;
         }
 
@@ -747,7 +791,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         /**
-         * Updates character motion smoothly with inertia/damping and optional autonomous navigation.
+         * Updates character motion smoothly with inertia/damping and optional
+         * autonomous navigation.
          *
          * @return current horizontal speed magnitude (units/sec)
          */
@@ -800,9 +845,12 @@ public class InteractiveHumanRenderer2 {
             currentStrafeSpeed += (desiredStrafe - currentStrafeSpeed) * velBlend;
             currentTurnSpeed += (desiredTurn - currentTurnSpeed) * turnBlend;
 
-            if (Math.abs(currentForwardSpeed) < 0.01) currentForwardSpeed = 0.0;
-            if (Math.abs(currentStrafeSpeed) < 0.01) currentStrafeSpeed = 0.0;
-            if (Math.abs(currentTurnSpeed) < 0.005) currentTurnSpeed = 0.0;
+            if (Math.abs(currentForwardSpeed) < 0.01)
+                currentForwardSpeed = 0.0;
+            if (Math.abs(currentStrafeSpeed) < 0.01)
+                currentStrafeSpeed = 0.0;
+            if (Math.abs(currentTurnSpeed) < 0.005)
+                currentTurnSpeed = 0.0;
 
             if (Math.abs(currentTurnSpeed) > 0.0) {
                 turn(currentTurnSpeed * dt);
@@ -819,7 +867,8 @@ public class InteractiveHumanRenderer2 {
 
         private double updateAutoNavigation(double dt, PoseTransitionController animator) {
             Point3D target = navWaypoints.peek();
-            if (target == null) return 0.0;
+            if (target == null)
+                return 0.0;
 
             double dx = target.getX() - position.getX();
             double dz = target.getZ() - position.getZ();
@@ -923,7 +972,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         /**
-         * Walks to either the living room sofa (if inside) or garden bench (if outside) and sits down.
+         * Walks to either the living room sofa (if inside) or garden bench (if outside)
+         * and sits down.
          */
         public synchronized void walkAndSit() {
             navWaypoints.clear();
@@ -934,6 +984,12 @@ public class InteractiveHumanRenderer2 {
                 navWaypoints.add(new Point3D(1.85, 0.0, 6.2));
                 navTargetYaw = -Math.PI * 0.5; // Face left into living room from sofa
                 navCompletionPose = "sit";
+            } else if (isInsideHotel()) {
+                activeActivityLabel = "Sitting in Hotel Lobby";
+                navWaypoints.add(new Point3D(0.0, 0.0, -48.5));
+                navWaypoints.add(new Point3D(5.2, 0.0, -49.0));
+                navTargetYaw = -Math.PI * 0.5;
+                navCompletionPose = "sit";
             } else {
                 activeActivityLabel = "Sitting on Garden Bench";
                 navWaypoints.add(new Point3D(0.0, 0.0, 0.5));
@@ -943,8 +999,61 @@ public class InteractiveHumanRenderer2 {
             }
         }
 
+        /**
+         * Smoothly guides the character out to the Village Main Street sidewalk.
+         */
+        public synchronized void walkToVillage() {
+            navWaypoints.clear();
+            doorOpen = true;
+            activeActivityLabel = "Walking to Village Sidewalk";
+            if (isInsideHouse()) {
+                navWaypoints.add(new Point3D(0.0, 0.0, 4.3));
+                navWaypoints.add(new Point3D(0.0, 0.0, 2.0));
+            } else if (position.getZ() < -10.0) {
+                navWaypoints.add(new Point3D(2.8, 0.0, -43.0));
+                navWaypoints.add(new Point3D(2.8, 0.0, -9.0));
+            }
+            navWaypoints.add(new Point3D(0.0, 0.0, -4.4));
+            navWaypoints.add(new Point3D(-6.5, 0.0, -4.4));
+            navTargetYaw = Math.PI;
+            navCompletionPose = "stand";
+        }
+
+        /**
+         * Smoothly guides the character along the sidewalk and down the long Hotel
+         * Avenue
+         * into the Grand Hotel lobby where people work.
+         */
+        public synchronized void walkToHotel() {
+            navWaypoints.clear();
+            doorOpen = true;
+            activeActivityLabel = "Commuting to Grand Hotel";
+            if (isInsideHouse()) {
+                navWaypoints.add(new Point3D(0.0, 0.0, 4.3));
+                navWaypoints.add(new Point3D(0.0, 0.0, 1.5));
+            }
+            if (position.getZ() > -4.4) {
+                navWaypoints.add(new Point3D(0.0, 0.0, -4.4));
+            }
+            if (position.getZ() > -9.0) {
+                navWaypoints.add(new Point3D(2.8, 0.0, -8.8));
+            }
+            if (position.getZ() > -43.0) {
+                navWaypoints.add(new Point3D(2.8, 0.0, -26.0));
+                navWaypoints.add(new Point3D(2.8, 0.0, -43.2));
+            }
+            navWaypoints.add(new Point3D(0.0, 0.0, -43.5));
+            navWaypoints.add(new Point3D(0.0, 0.0, -49.5));
+            navTargetYaw = Math.PI; // Face reception desk inside Grand Hotel
+            navCompletionPose = "stand";
+        }
+
         public synchronized boolean isInsideHouse() {
             return HouseAndGardenGeometry.isInsideHouse(position.getX(), position.getZ());
+        }
+
+        public synchronized boolean isInsideHotel() {
+            return HouseAndGardenGeometry.isInsideHotel(position.getX(), position.getZ());
         }
 
         public synchronized String getCurrentZoneName() {
@@ -984,7 +1093,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public synchronized PoseState getWorldPose(PoseState localPose) {
-            if (localPose == null) return new PoseState();
+            if (localPose == null)
+                return new PoseState();
             return localPose.transform(position, yaw);
         }
 
@@ -1013,8 +1123,10 @@ public class InteractiveHumanRenderer2 {
         }
 
         private static double normalizeAngle(double angle) {
-            while (angle > Math.PI) angle -= Math.PI * 2.0;
-            while (angle < -Math.PI) angle += Math.PI * 2.0;
+            while (angle > Math.PI)
+                angle -= Math.PI * 2.0;
+            while (angle < -Math.PI)
+                angle += Math.PI * 2.0;
             return angle;
         }
     }
@@ -1022,6 +1134,23 @@ public class InteractiveHumanRenderer2 {
     // =========================================================================
     // 6. GEOMETRY BUILDER & SCENE RENDERER (HUMAN + HOUSE & GARDEN)
     // =========================================================================
+
+    public static class HumanAppearance {
+        public final ColorTexture skin;
+        public final ColorTexture hair;
+        public final ColorTexture shirt;
+        public final ColorTexture pants;
+        public final ColorTexture shoes;
+
+        public HumanAppearance(ColorTexture skin, ColorTexture hair, ColorTexture shirt, ColorTexture pants,
+                ColorTexture shoes) {
+            this.skin = skin;
+            this.hair = hair;
+            this.shirt = shirt;
+            this.pants = pants;
+            this.shoes = shoes;
+        }
+    }
 
     public static class HumanBodyGeometry {
         public static final ColorTexture skinTex = new ColorTexture(Color.newCol(0.92f, 0.76f, 0.65f));
@@ -1032,8 +1161,22 @@ public class InteractiveHumanRenderer2 {
         public static final ColorTexture pantsTex = new ColorTexture(Color.newCol(0.12f, 0.25f, 0.45f));
         public static final ColorTexture shoeTex = new ColorTexture(Color.newCol(0.15f, 0.15f, 0.15f));
 
+        public static final HumanAppearance DEFAULT_APPEARANCE = new HumanAppearance(
+                skinTex, hairTex, shirtTex, pantsTex, shoeTex);
+
         public static void drawToScene(Scene scene, PoseState pose) {
-            if (scene == null || pose == null) return;
+            drawToScene(scene, pose, DEFAULT_APPEARANCE);
+        }
+
+        public static void drawToScene(Scene scene, PoseState pose, HumanAppearance app) {
+            if (scene == null || pose == null)
+                return;
+            HumanAppearance a = (app != null) ? app : DEFAULT_APPEARANCE;
+            ColorTexture cSkin = a.skin != null ? a.skin : skinTex;
+            ColorTexture cHair = a.hair != null ? a.hair : hairTex;
+            ColorTexture cShirt = a.shirt != null ? a.shirt : shirtTex;
+            ColorTexture cPants = a.pants != null ? a.pants : pantsTex;
+            ColorTexture cShoe = a.shoes != null ? a.shoes : shoeTex;
 
             Point3D head = pose.get(JointType.HEAD);
             Point3D jaw = pose.get(JointType.JAW);
@@ -1081,15 +1224,15 @@ public class InteractiveHumanRenderer2 {
             }
 
             // Head & Jaw & Nose
-            addSphere(scene, head, 0.10, skinTex);
-            addSphere(scene, jaw, 0.08, skinTex);
-            addSphere(scene, nose, 0.015, skinTex);
+            addSphere(scene, head, 0.10, cSkin);
+            addSphere(scene, jaw, 0.08, cSkin);
+            addSphere(scene, nose, 0.015, cSkin);
 
             // Hair (oriented with head)
-            addSphere(scene, head.plus(up.mult(0.08)).plus(fwd.mult(-0.02)), 0.085, hairTex);
-            addSphere(scene, head.plus(right.mult(-0.06)).plus(up.mult(0.04)).plus(fwd.mult(-0.05)), 0.07, hairTex);
-            addSphere(scene, head.plus(right.mult(0.06)).plus(up.mult(0.04)).plus(fwd.mult(-0.05)), 0.07, hairTex);
-            addSphere(scene, head.plus(fwd.mult(-0.08)), 0.08, hairTex);
+            addSphere(scene, head.plus(up.mult(0.08)).plus(fwd.mult(-0.02)), 0.085, cHair);
+            addSphere(scene, head.plus(right.mult(-0.06)).plus(up.mult(0.04)).plus(fwd.mult(-0.05)), 0.07, cHair);
+            addSphere(scene, head.plus(right.mult(0.06)).plus(up.mult(0.04)).plus(fwd.mult(-0.05)), 0.07, cHair);
+            addSphere(scene, head.plus(fwd.mult(-0.08)), 0.08, cHair);
 
             // Eyes
             Point3D eyeL = jaw.plus(right.mult(-0.035)).plus(up.mult(0.03)).plus(fwd.mult(0.06));
@@ -1103,57 +1246,57 @@ public class InteractiveHumanRenderer2 {
             addSphere(scene, irisR, 0.007, irisTex);
 
             // Neck & Torso
-            addCylinder(scene, head.plus(up.mult(-0.12)), neck, 0.05, skinTex);
+            addCylinder(scene, head.plus(up.mult(-0.12)), neck, 0.05, cSkin);
 
             Point3D chestCenter = neck.plus(up.mult(-0.15));
-            addSphere(scene, chestCenter, 0.18, shirtTex);
-            addSphere(scene, neck.plus(right.mult(-0.07)).plus(up.mult(-0.13)).plus(fwd.mult(0.11)), 0.08, shirtTex);
-            addSphere(scene, neck.plus(right.mult(0.07)).plus(up.mult(-0.13)).plus(fwd.mult(0.11)), 0.08, shirtTex);
-            addSphere(scene, shoulderL, 0.075, shirtTex);
-            addSphere(scene, shoulderR, 0.075, shirtTex);
+            addSphere(scene, chestCenter, 0.18, cShirt);
+            addSphere(scene, neck.plus(right.mult(-0.07)).plus(up.mult(-0.13)).plus(fwd.mult(0.11)), 0.08, cShirt);
+            addSphere(scene, neck.plus(right.mult(0.07)).plus(up.mult(-0.13)).plus(fwd.mult(0.11)), 0.08, cShirt);
+            addSphere(scene, shoulderL, 0.075, cShirt);
+            addSphere(scene, shoulderR, 0.075, cShirt);
 
             Point3D pelvisCenter = hipL.plus(hipR).mult(0.5);
             Point3D bellyCenter = pelvisCenter.plus(up.mult(0.18)).plus(fwd.mult(-0.01));
-            addSphere(scene, bellyCenter, 0.16, shirtTex);
-            addSphere(scene, pelvisCenter, 0.17, pantsTex);
+            addSphere(scene, bellyCenter, 0.16, cShirt);
+            addSphere(scene, pelvisCenter, 0.17, cPants);
 
             // Left Arm
             Point3D armDirL = elbowL.moins(shoulderL);
             Point3D armMidL = shoulderL.plus(armDirL.mult(0.4));
-            addCylinder(scene, shoulderL, armMidL, 0.05, shirtTex);
-            addCylinder(scene, armMidL, elbowL, 0.04, skinTex);
-            addSphere(scene, shoulderL.plus(armDirL.mult(0.5)), 0.045, skinTex);
-            addSphere(scene, elbowL, 0.042, skinTex);
-            addCylinder(scene, elbowL, wristL, 0.035, skinTex);
-            addSphere(scene, handL, 0.04, skinTex);
+            addCylinder(scene, shoulderL, armMidL, 0.05, cShirt);
+            addCylinder(scene, armMidL, elbowL, 0.04, cSkin);
+            addSphere(scene, shoulderL.plus(armDirL.mult(0.5)), 0.045, cSkin);
+            addSphere(scene, elbowL, 0.042, cSkin);
+            addCylinder(scene, elbowL, wristL, 0.035, cSkin);
+            addSphere(scene, handL, 0.04, cSkin);
 
             // Right Arm
             Point3D armDirR = elbowR.moins(shoulderR);
             Point3D armMidR = shoulderR.plus(armDirR.mult(0.4));
-            addCylinder(scene, shoulderR, armMidR, 0.05, shirtTex);
-            addCylinder(scene, armMidR, elbowR, 0.04, skinTex);
-            addSphere(scene, shoulderR.plus(armDirR.mult(0.5)), 0.045, skinTex);
-            addSphere(scene, elbowR, 0.042, skinTex);
-            addCylinder(scene, elbowR, wristR, 0.035, skinTex);
-            addSphere(scene, handR, 0.04, skinTex);
+            addCylinder(scene, shoulderR, armMidR, 0.05, cShirt);
+            addCylinder(scene, armMidR, elbowR, 0.04, cSkin);
+            addSphere(scene, shoulderR.plus(armDirR.mult(0.5)), 0.045, cSkin);
+            addSphere(scene, elbowR, 0.042, cSkin);
+            addCylinder(scene, elbowR, wristR, 0.035, cSkin);
+            addSphere(scene, handR, 0.04, cSkin);
 
             // Left Leg
-            addCylinder(scene, hipL, kneeL, 0.085, pantsTex);
-            addSphere(scene, kneeL, 0.065, skinTex);
-            addCylinder(scene, kneeL, ankleL, 0.055, skinTex);
-            addSphere(scene, kneeL.plus(ankleL.moins(kneeL).mult(0.3)).plus(fwd.mult(-0.02)), 0.065, skinTex);
-            addSphere(scene, ankleL, 0.045, skinTex);
+            addCylinder(scene, hipL, kneeL, 0.085, cPants);
+            addSphere(scene, kneeL, 0.065, cSkin);
+            addCylinder(scene, kneeL, ankleL, 0.055, cSkin);
+            addSphere(scene, kneeL.plus(ankleL.moins(kneeL).mult(0.3)).plus(fwd.mult(-0.02)), 0.065, cSkin);
+            addSphere(scene, ankleL, 0.045, cSkin);
 
             // Right Leg
-            addCylinder(scene, hipR, kneeR, 0.085, pantsTex);
-            addSphere(scene, kneeR, 0.065, skinTex);
-            addCylinder(scene, kneeR, ankleR, 0.055, skinTex);
-            addSphere(scene, kneeR.plus(ankleR.moins(kneeR).mult(0.3)).plus(fwd.mult(-0.02)), 0.065, skinTex);
-            addSphere(scene, ankleR, 0.045, skinTex);
+            addCylinder(scene, hipR, kneeR, 0.085, cPants);
+            addSphere(scene, kneeR, 0.065, cSkin);
+            addCylinder(scene, kneeR, ankleR, 0.055, cSkin);
+            addSphere(scene, kneeR.plus(ankleR.moins(kneeR).mult(0.3)).plus(fwd.mult(-0.02)), 0.065, cSkin);
+            addSphere(scene, ankleR, 0.045, cSkin);
 
             // Shoes
-            addCylinder(scene, footLStart, footLEnd, 0.05, shoeTex);
-            addCylinder(scene, footRStart, footREnd, 0.05, shoeTex);
+            addCylinder(scene, footLStart, footLEnd, 0.05, cShoe);
+            addCylinder(scene, footRStart, footREnd, 0.05, cShoe);
         }
 
         private static void addSphere(Scene s, Point3D pos, double radius, ColorTexture tex) {
@@ -1223,36 +1366,98 @@ public class InteractiveHumanRenderer2 {
         public static final ColorTexture bedSheetTex = new ColorTexture(Color.newCol(0.88f, 0.35f, 0.38f));
         public static final ColorTexture pillowTex = new ColorTexture(Color.newCol(0.96f, 0.96f, 0.98f));
 
+        // Village Roads, Sidewalks, Houses, Cars & Grand Hotel Textures
+        public static final ColorTexture asphaltTex = new ColorTexture(Color.newCol(0.22f, 0.23f, 0.26f));
+        public static final ColorTexture roadLineTex = new ColorTexture(Color.newCol(0.95f, 0.95f, 0.92f));
+        public static final ColorTexture roadYellowTex = new ColorTexture(Color.newCol(0.95f, 0.78f, 0.18f));
+        public static final ColorTexture sidewalkTex = new ColorTexture(Color.newCol(0.75f, 0.75f, 0.73f));
+        public static final ColorTexture curbTex = new ColorTexture(Color.newCol(0.58f, 0.58f, 0.56f));
+        public static final ColorTexture lampPostTex = new ColorTexture(Color.newCol(0.18f, 0.20f, 0.22f));
+        public static final ColorTexture lampGlowTex = new ColorTexture(Color.newCol(1.00f, 0.94f, 0.68f));
+
+        // Neighboring cottage & Grand Hotel palette
+        public static final ColorTexture cottagePeachTex = new ColorTexture(Color.newCol(0.95f, 0.80f, 0.68f));
+        public static final ColorTexture cottageSageTex = new ColorTexture(Color.newCol(0.78f, 0.88f, 0.78f));
+        public static final ColorTexture cottageOchreTex = new ColorTexture(Color.newCol(0.94f, 0.85f, 0.62f));
+        public static final ColorTexture cottageCreamTex = new ColorTexture(Color.newCol(0.96f, 0.93f, 0.84f));
+        public static final ColorTexture roofSlateTex = new ColorTexture(Color.newCol(0.28f, 0.36f, 0.48f));
+        public static final ColorTexture roofBrownTex = new ColorTexture(Color.newCol(0.45f, 0.26f, 0.16f));
+        public static final ColorTexture roofBurgundyTex = new ColorTexture(Color.newCol(0.58f, 0.16f, 0.22f));
+
+        // Grand Hotel constants & palette
+        public static final double HOTEL_X_MIN = -9.0;
+        public static final double HOTEL_X_MAX = 9.0;
+        public static final double HOTEL_Z_FRONT = -44.5; // Front facade facing +Z toward the avenue
+        public static final double HOTEL_Z_BACK = -55.0;
+        public static final double HOTEL_HEIGHT = 6.0;
+        public static final double HOTEL_DOOR_HALF_W = 1.25;
+
+        public static final ColorTexture hotelFacadeTex = new ColorTexture(Color.newCol(0.93f, 0.90f, 0.84f));
+        public static final ColorTexture hotelTrimTex = new ColorTexture(Color.newCol(0.76f, 0.68f, 0.54f));
+        public static final ColorTexture hotelRoofTex = new ColorTexture(Color.newCol(0.24f, 0.30f, 0.38f));
+        public static final ColorTexture hotelCarpetTex = new ColorTexture(Color.newCol(0.72f, 0.12f, 0.16f));
+        public static final ColorTexture hotelFloorTex = new ColorTexture(Color.newCol(0.86f, 0.84f, 0.80f));
+        public static final ColorTexture hotelGlassTex = new ColorTexture(Color.newCol(0.52f, 0.76f, 0.92f));
+        public static final ColorTexture hotelGoldTex = new ColorTexture(Color.newCol(0.92f, 0.76f, 0.22f));
+        public static final ColorTexture monitorDarkTex = new ColorTexture(Color.newCol(0.14f, 0.16f, 0.20f));
+        public static final ColorTexture monitorScreenTex = new ColorTexture(Color.newCol(0.30f, 0.72f, 0.95f));
+
         public static boolean isInsideHouse(double x, double z) {
             return x > HOUSE_X_MIN + 0.15 && x < HOUSE_X_MAX - 0.15
                     && z > HOUSE_Z_MIN + 0.10 && z < HOUSE_Z_MAX - 0.15;
+        }
+
+        public static boolean isInsideHotel(double x, double z) {
+            return x > HOTEL_X_MIN + 0.20 && x < HOTEL_X_MAX - 0.20
+                    && z < HOTEL_Z_FRONT - 0.10 && z > HOTEL_Z_BACK + 0.20;
         }
 
         public static String getZoneName(double x, double z) {
             if (isInsideHouse(x, z)) {
                 return "Inside House";
             }
+            if (isInsideHotel(x, z)) {
+                return "Grand Hotel Lobby (Workplace)";
+            }
+            if (Math.abs(x) <= 3.0 && z <= -41.5 && z >= HOTEL_Z_FRONT - 0.2) {
+                return "Grand Hotel Forecourt";
+            }
             if (Math.abs(x) <= 1.3 && z >= 2.3 && z <= HOUSE_Z_MIN + 0.2) {
                 return "Front Porch / Doorway";
             }
-            if (Math.abs(x) <= 0.9 && z >= -4.2 && z < 2.3) {
+            if (Math.abs(x) <= 0.9 && z >= -3.9 && z < 2.3) {
                 return "Garden Path";
             }
-            return "Garden";
+            if (z >= -5.0 && z <= -3.9 || (z >= -9.3 && z <= -8.2 && Math.abs(x) >= 2.2)) {
+                return "Village Sidewalk";
+            }
+            if (z > -8.2 && z < -5.0) {
+                return "Village Main Street";
+            }
+            if (z < -9.3 && z > HOTEL_Z_FRONT) {
+                if (Math.abs(x) >= 2.2 && Math.abs(x) <= 3.6) {
+                    return "Hotel Avenue Sidewalk";
+                }
+                if (Math.abs(x) < 2.2) {
+                    return "Grand Hotel Avenue";
+                }
+            }
+            return "Village & Garden";
         }
 
         /**
-         * Collision check against house walls, perimeter fence, and major obstacles.
+         * Collision check against house walls, village cottages, and Grand Hotel walls.
          */
         public static boolean isBlocked(double x, double z, boolean doorOpen) {
             double r = 0.26; // Character collision radius
 
-            // Garden outer boundary
-            if (x < -10.5 || x > 10.5 || z < -8.5 || z > 12.5) {
+            // Expanded Village & Hotel World outer boundary
+            if (x < -27.5 || x > 27.5 || z < HOTEL_Z_BACK + 0.3 || z > 12.5) {
                 return true;
             }
 
-            // Front Wall (Z = HOUSE_Z_MIN = 3.5) with doorway at X in [-0.65, 0.65]
+            // Main House Front Wall (Z = HOUSE_Z_MIN = 3.5) with doorway at X in [-0.65,
+            // 0.65]
             if (Math.abs(z - HOUSE_Z_MIN) < r && x >= HOUSE_X_MIN - r && x <= HOUSE_X_MAX + r) {
                 boolean inDoorway = Math.abs(x) < (DOOR_HALF_WIDTH - 0.15);
                 if (!inDoorway || !doorOpen) {
@@ -1260,7 +1465,8 @@ public class InteractiveHumanRenderer2 {
                 }
             }
 
-            // Back Wall (Z = HOUSE_Z_MAX = 9.8) with back doorway at X in [-0.65, 0.65]
+            // Main House Back Wall (Z = HOUSE_Z_MAX = 9.8) with back doorway at X in
+            // [-0.65, 0.65]
             if (Math.abs(z - HOUSE_Z_MAX) < r && x >= HOUSE_X_MIN - r && x <= HOUSE_X_MAX + r) {
                 boolean inBackDoorway = Math.abs(x) < (DOOR_HALF_WIDTH - 0.15);
                 if (!inBackDoorway) {
@@ -1268,18 +1474,57 @@ public class InteractiveHumanRenderer2 {
                 }
             }
 
-            // Left Wall (X = HOUSE_X_MIN = -3.8)
+            // Main House Left & Right Walls
             if (Math.abs(x - HOUSE_X_MIN) < r && z >= HOUSE_Z_MIN - r && z <= HOUSE_Z_MAX + r) {
                 return true;
             }
-
-            // Right Wall (X = HOUSE_X_MAX = 3.8)
             if (Math.abs(x - HOUSE_X_MAX) < r && z >= HOUSE_Z_MIN - r && z <= HOUSE_Z_MAX + r) {
                 return true;
             }
 
-            // Dining table obstacle inside house (left side)
+            // Dining table obstacle inside main house (left side)
             if (x > -2.85 && x < -1.55 && z > 5.55 && z < 6.85) {
+                return true;
+            }
+
+            // Neighboring Village Cottages (solid exterior footprints)
+            // West Cottage 1: X in [-13.6, -7.8], Z in [3.5, 9.0]
+            if (x > -13.6 - r && x < -7.8 + r && z > 3.5 - r && z < 9.0 + r) {
+                return true;
+            }
+            // East Cottage 2: X in [7.8, 13.6], Z in [3.5, 9.0]
+            if (x > 7.8 - r && x < 13.6 + r && z > 3.5 - r && z < 9.0 + r) {
+                return true;
+            }
+            // South-West Cottage 3: X in [-13.6, -7.8], Z in [-16.0, -10.8]
+            if (x > -13.6 - r && x < -7.8 + r && z > -16.0 - r && z < -10.8 + r) {
+                return true;
+            }
+            // South-East Bakery House 4: X in [7.8, 13.6], Z in [-16.0, -10.8]
+            if (x > 7.8 - r && x < 13.6 + r && z > -16.0 - r && z < -10.8 + r) {
+                return true;
+            }
+
+            // Grand Hotel Front Wall (Z = HOTEL_Z_FRONT = -44.5) with wide double entrance
+            // at X in [-1.25, 1.25]
+            if (Math.abs(z - HOTEL_Z_FRONT) < r && x >= HOTEL_X_MIN - r && x <= HOTEL_X_MAX + r) {
+                boolean inHotelDoor = Math.abs(x) < (HOTEL_DOOR_HALF_W - 0.15);
+                if (!inHotelDoor) {
+                    return true;
+                }
+            }
+            // Grand Hotel Back & Side Walls
+            if (Math.abs(z - HOTEL_Z_BACK) < r && x >= HOTEL_X_MIN - r && x <= HOTEL_X_MAX + r) {
+                return true;
+            }
+            if (Math.abs(x - HOTEL_X_MIN) < r && z >= HOTEL_Z_BACK - r && z <= HOTEL_Z_FRONT + r) {
+                return true;
+            }
+            if (Math.abs(x - HOTEL_X_MAX) < r && z >= HOTEL_Z_BACK - r && z <= HOTEL_Z_FRONT + r) {
+                return true;
+            }
+            // Grand Hotel Reception Desk obstacle (X in [-2.4, 2.4], Z in [-52.0, -51.0])
+            if (x > -2.5 && x < 2.5 && z > -52.1 && z < -50.9) {
                 return true;
             }
 
@@ -1291,26 +1536,40 @@ public class InteractiveHumanRenderer2 {
         }
 
         public static void drawToScene(Scene scene, double doorOpenAngleRadians, boolean drawRoof) {
-            if (scene == null) return;
+            if (scene == null)
+                return;
             scene.texture(skyTex);
 
             // 1. Garden Lawn & Paths
             drawGardenGround(scene);
 
-            // 2. Garden Trees, Bushes, Flower Beds, Bench, Pond & Fence
+            // 2. Village Roads, Sidewalks, Streetlamps & Long Avenue to the Grand Hotel
+            drawVillageRoadsAndSidewalks(scene);
+
+            // 3. Garden Trees, Bushes, Flower Beds, Bench, Pond & Fence
             drawGardenProps(scene);
 
-            // 3. House Floor, Porch, Walls, Windows & Animated Door
+            // 4. Main House Floor, Porch, Walls, Windows & Animated Door
             drawHouseStructure(scene, doorOpenAngleRadians, drawRoof);
 
-            // 4. Interior Furniture (Table, Chairs, Sofa, Rug, Bed)
+            // 5. Main House Interior Furniture (Table, Chairs, Sofa, Rug, Bed)
             drawHouseFurniture(scene);
+
+            // 6. Neighboring Village Houses along the Village Main Street
+            drawVillageHouses(scene, drawRoof);
+
+            // 7. The Grand Hotel & Workplace Lobby at the end of the Hotel Avenue
+            drawGrandHotel(scene, drawRoof);
+
+            // 8. Living Village Population (NPC Villagers & Hotel Workers) and Road Traffic
+            // (Cars)
+            VillagePopulationAndTraffic.INSTANCE.drawToScene(scene);
         }
 
         private static void drawGardenGround(Scene scene) {
             // Tiled lawn quads for crisp perspective and frustum clipping
-            double[] xs = {-10.0, -4.0, 4.0, 10.0};
-            double[] zs = {-8.0, -2.0, 3.5, 10.0, 13.0};
+            double[] xs = { -10.0, -4.0, 4.0, 10.0 };
+            double[] zs = { -8.0, -2.0, 3.5, 10.0, 13.0 };
             for (int i = 0; i < xs.length - 1; i++) {
                 for (int j = 0; j < zs.length - 1; j++) {
                     ColorTexture tex = ((i + j) % 2 == 0) ? grassTex : grassBorderTex;
@@ -1377,7 +1636,8 @@ public class InteractiveHumanRenderer2 {
             // Decorative Garden Pond on the right lawn (X = 2.5, Z = 0.5)
             drawGardenPond(scene, 2.5, 0.5);
 
-            // Low wooden garden fence along front (Z = -4.0) with open gate at X in [-1.0, 1.0]
+            // Low wooden garden fence along front (Z = -4.0) with open gate at X in [-1.0,
+            // 1.0]
             drawFenceSegment(scene, -6.0, -4.0, -1.0, -4.0, 5);
             drawFenceSegment(scene, 1.0, -4.0, 6.0, -4.0, 5);
         }
@@ -1388,8 +1648,10 @@ public class InteractiveHumanRenderer2 {
                     new Point3D(x, trunkHeight * 0.72, z),
                     0.16 * canopyScale, trunkTex);
             addSphere(scene, new Point3D(x, trunkHeight, z), 0.72 * canopyScale, leavesDarkTex);
-            addSphere(scene, new Point3D(x - 0.35 * canopyScale, trunkHeight - 0.15, z + 0.25 * canopyScale), 0.52 * canopyScale, leavesBrightTex);
-            addSphere(scene, new Point3D(x + 0.35 * canopyScale, trunkHeight - 0.12, z - 0.20 * canopyScale), 0.52 * canopyScale, leavesBrightTex);
+            addSphere(scene, new Point3D(x - 0.35 * canopyScale, trunkHeight - 0.15, z + 0.25 * canopyScale),
+                    0.52 * canopyScale, leavesBrightTex);
+            addSphere(scene, new Point3D(x + 0.35 * canopyScale, trunkHeight - 0.12, z - 0.20 * canopyScale),
+                    0.52 * canopyScale, leavesBrightTex);
             addSphere(scene, new Point3D(x, trunkHeight + 0.45 * canopyScale, z), 0.48 * canopyScale, leavesBrightTex);
         }
 
@@ -1422,10 +1684,14 @@ public class InteractiveHumanRenderer2 {
                     new Point3D(cx - halfDepth, seatY, cz + halfLen),
                     woodDarkTex, 1.0);
             // 4 legs
-            addCylinder(scene, new Point3D(cx - 0.18, 0.0, cz - 0.55), new Point3D(cx - 0.18, seatY + 0.42, cz - 0.55), 0.04, woodDarkTex);
-            addCylinder(scene, new Point3D(cx - 0.18, 0.0, cz + 0.55), new Point3D(cx - 0.18, seatY + 0.42, cz + 0.55), 0.04, woodDarkTex);
-            addCylinder(scene, new Point3D(cx + 0.18, 0.0, cz - 0.55), new Point3D(cx + 0.18, seatY, cz - 0.55), 0.04, woodDarkTex);
-            addCylinder(scene, new Point3D(cx + 0.18, 0.0, cz + 0.55), new Point3D(cx + 0.18, seatY, cz + 0.55), 0.04, woodDarkTex);
+            addCylinder(scene, new Point3D(cx - 0.18, 0.0, cz - 0.55), new Point3D(cx - 0.18, seatY + 0.42, cz - 0.55),
+                    0.04, woodDarkTex);
+            addCylinder(scene, new Point3D(cx - 0.18, 0.0, cz + 0.55), new Point3D(cx - 0.18, seatY + 0.42, cz + 0.55),
+                    0.04, woodDarkTex);
+            addCylinder(scene, new Point3D(cx + 0.18, 0.0, cz - 0.55), new Point3D(cx + 0.18, seatY, cz - 0.55), 0.04,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx + 0.18, 0.0, cz + 0.55), new Point3D(cx + 0.18, seatY, cz + 0.55), 0.04,
+                    woodDarkTex);
         }
 
         private static void drawGardenPond(Scene scene, double cx, double cz) {
@@ -1496,9 +1762,12 @@ public class InteractiveHumanRenderer2 {
             addWallZ(scene, 2.8, HOUSE_X_MAX, 0.0, WALL_HEIGHT, HOUSE_Z_MIN, wallExtTex);
 
             // Front Door Frame & Swinging Wooden Door (hinged at X = -0.65, Z = 3.5)
-            addCylinder(scene, new Point3D(-DOOR_HALF_WIDTH, 0.0, HOUSE_Z_MIN), new Point3D(-DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), 0.045, woodDarkTex);
-            addCylinder(scene, new Point3D(DOOR_HALF_WIDTH, 0.0, HOUSE_Z_MIN), new Point3D(DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), 0.045, woodDarkTex);
-            addCylinder(scene, new Point3D(-DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), new Point3D(DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), 0.045, woodDarkTex);
+            addCylinder(scene, new Point3D(-DOOR_HALF_WIDTH, 0.0, HOUSE_Z_MIN),
+                    new Point3D(-DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), 0.045, woodDarkTex);
+            addCylinder(scene, new Point3D(DOOR_HALF_WIDTH, 0.0, HOUSE_Z_MIN),
+                    new Point3D(DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), 0.045, woodDarkTex);
+            addCylinder(scene, new Point3D(-DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN),
+                    new Point3D(DOOR_HALF_WIDTH, DOOR_HEIGHT, HOUSE_Z_MIN), 0.045, woodDarkTex);
 
             double doorWidth = DOOR_HALF_WIDTH * 2.0 - 0.04;
             double doorEndX = -DOOR_HALF_WIDTH + doorWidth * Math.cos(doorOpenAngle);
@@ -1542,10 +1811,14 @@ public class InteractiveHumanRenderer2 {
             addWallX(scene, HOUSE_X_MAX, 7.6, HOUSE_Z_MAX, 0.0, WALL_HEIGHT, wallExtTex);
 
             // Corner pillars for crisp architectural definition
-            addCylinder(scene, new Point3D(HOUSE_X_MIN, 0.0, HOUSE_Z_MIN), new Point3D(HOUSE_X_MIN, WALL_HEIGHT, HOUSE_Z_MIN), 0.06, wallBaseTex);
-            addCylinder(scene, new Point3D(HOUSE_X_MAX, 0.0, HOUSE_Z_MIN), new Point3D(HOUSE_X_MAX, WALL_HEIGHT, HOUSE_Z_MIN), 0.06, wallBaseTex);
-            addCylinder(scene, new Point3D(HOUSE_X_MIN, 0.0, HOUSE_Z_MAX), new Point3D(HOUSE_X_MIN, WALL_HEIGHT, HOUSE_Z_MAX), 0.06, wallBaseTex);
-            addCylinder(scene, new Point3D(HOUSE_X_MAX, 0.0, HOUSE_Z_MAX), new Point3D(HOUSE_X_MAX, WALL_HEIGHT, HOUSE_Z_MAX), 0.06, wallBaseTex);
+            addCylinder(scene, new Point3D(HOUSE_X_MIN, 0.0, HOUSE_Z_MIN),
+                    new Point3D(HOUSE_X_MIN, WALL_HEIGHT, HOUSE_Z_MIN), 0.06, wallBaseTex);
+            addCylinder(scene, new Point3D(HOUSE_X_MAX, 0.0, HOUSE_Z_MIN),
+                    new Point3D(HOUSE_X_MAX, WALL_HEIGHT, HOUSE_Z_MIN), 0.06, wallBaseTex);
+            addCylinder(scene, new Point3D(HOUSE_X_MIN, 0.0, HOUSE_Z_MAX),
+                    new Point3D(HOUSE_X_MIN, WALL_HEIGHT, HOUSE_Z_MAX), 0.06, wallBaseTex);
+            addCylinder(scene, new Point3D(HOUSE_X_MAX, 0.0, HOUSE_Z_MAX),
+                    new Point3D(HOUSE_X_MAX, WALL_HEIGHT, HOUSE_Z_MAX), 0.06, wallBaseTex);
 
             // ---- PITCHED ROOF & GABLES ----
             if (drawRoof) {
@@ -1579,7 +1852,8 @@ public class InteractiveHumanRenderer2 {
                         new Point3D(0.0, ROOF_PEAK_Y, HOUSE_Z_MAX),
                         gableTex, 1.0);
                 // Chimney
-                addCylinder(scene, new Point3D(2.1, WALL_HEIGHT + 0.3, 7.8), new Point3D(2.1, ROOF_PEAK_Y + 0.45, 7.8), 0.24, chimneyTex);
+                addCylinder(scene, new Point3D(2.1, WALL_HEIGHT + 0.3, 7.8), new Point3D(2.1, ROOF_PEAK_Y + 0.45, 7.8),
+                        0.24, chimneyTex);
             }
         }
 
@@ -1594,10 +1868,14 @@ public class InteractiveHumanRenderer2 {
                     new Point3D(tx + 0.55, tableY, tz + 0.55),
                     new Point3D(tx - 0.55, tableY, tz + 0.55),
                     woodWarmTex, 1.0);
-            addCylinder(scene, new Point3D(tx - 0.45, 0.02, tz - 0.45), new Point3D(tx - 0.45, tableY, tz - 0.45), 0.035, woodDarkTex);
-            addCylinder(scene, new Point3D(tx + 0.45, 0.02, tz - 0.45), new Point3D(tx + 0.45, tableY, tz - 0.45), 0.035, woodDarkTex);
-            addCylinder(scene, new Point3D(tx - 0.45, 0.02, tz + 0.45), new Point3D(tx - 0.45, tableY, tz + 0.45), 0.035, woodDarkTex);
-            addCylinder(scene, new Point3D(tx + 0.45, 0.02, tz + 0.45), new Point3D(tx + 0.45, tableY, tz + 0.45), 0.035, woodDarkTex);
+            addCylinder(scene, new Point3D(tx - 0.45, 0.02, tz - 0.45), new Point3D(tx - 0.45, tableY, tz - 0.45),
+                    0.035, woodDarkTex);
+            addCylinder(scene, new Point3D(tx + 0.45, 0.02, tz - 0.45), new Point3D(tx + 0.45, tableY, tz - 0.45),
+                    0.035, woodDarkTex);
+            addCylinder(scene, new Point3D(tx - 0.45, 0.02, tz + 0.45), new Point3D(tx - 0.45, tableY, tz + 0.45),
+                    0.035, woodDarkTex);
+            addCylinder(scene, new Point3D(tx + 0.45, 0.02, tz + 0.45), new Point3D(tx + 0.45, tableY, tz + 0.45),
+                    0.035, woodDarkTex);
 
             // Chair next to dining table
             drawChair(scene, tx + 0.85, tz, true);
@@ -1635,8 +1913,10 @@ public class InteractiveHumanRenderer2 {
                     new Point3D(sx + 0.32, sofaSeatY, sz + 0.85),
                     sofaTex, 1.0);
             // Sofa armrests
-            addCylinder(scene, new Point3D(sx - 0.42, sofaSeatY + 0.14, sz - 0.85), new Point3D(sx + 0.32, sofaSeatY + 0.14, sz - 0.85), 0.11, sofaTex);
-            addCylinder(scene, new Point3D(sx - 0.42, sofaSeatY + 0.14, sz + 0.85), new Point3D(sx + 0.32, sofaSeatY + 0.14, sz + 0.85), 0.11, sofaTex);
+            addCylinder(scene, new Point3D(sx - 0.42, sofaSeatY + 0.14, sz - 0.85),
+                    new Point3D(sx + 0.32, sofaSeatY + 0.14, sz - 0.85), 0.11, sofaTex);
+            addCylinder(scene, new Point3D(sx - 0.42, sofaSeatY + 0.14, sz + 0.85),
+                    new Point3D(sx + 0.32, sofaSeatY + 0.14, sz + 0.85), 0.11, sofaTex);
 
             // 3. Cozy Bed in Back-Left Corner (X = -2.3, Z = 8.4)
             double bx = -2.3;
@@ -1649,7 +1929,8 @@ public class InteractiveHumanRenderer2 {
                     new Point3D(bx - 0.95, bedY, bz + 0.55),
                     bedSheetTex, 1.0);
             // Pillow
-            addCylinder(scene, new Point3D(bx - 0.72, bedY + 0.08, bz - 0.35), new Point3D(bx - 0.72, bedY + 0.08, bz + 0.35), 0.12, pillowTex);
+            addCylinder(scene, new Point3D(bx - 0.72, bedY + 0.08, bz - 0.35),
+                    new Point3D(bx - 0.72, bedY + 0.08, bz + 0.35), 0.12, pillowTex);
         }
 
         private static void drawChair(Scene scene, double cx, double cz, boolean faceLeft) {
@@ -1668,13 +1949,18 @@ public class InteractiveHumanRenderer2 {
                     new Point3D(backX, seatY + 0.42, cz + s),
                     new Point3D(backX, seatY, cz + s),
                     woodDarkTex, 1.0);
-            addCylinder(scene, new Point3D(cx - s, 0.02, cz - s), new Point3D(cx - s, seatY, cz - s), 0.025, woodDarkTex);
-            addCylinder(scene, new Point3D(cx + s, 0.02, cz - s), new Point3D(cx + s, seatY, cz - s), 0.025, woodDarkTex);
-            addCylinder(scene, new Point3D(cx - s, 0.02, cz + s), new Point3D(cx - s, seatY, cz + s), 0.025, woodDarkTex);
-            addCylinder(scene, new Point3D(cx + s, 0.02, cz + s), new Point3D(cx + s, seatY, cz + s), 0.025, woodDarkTex);
+            addCylinder(scene, new Point3D(cx - s, 0.02, cz - s), new Point3D(cx - s, seatY, cz - s), 0.025,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx + s, 0.02, cz - s), new Point3D(cx + s, seatY, cz - s), 0.025,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx - s, 0.02, cz + s), new Point3D(cx - s, seatY, cz + s), 0.025,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx + s, 0.02, cz + s), new Point3D(cx + s, seatY, cz + s), 0.025,
+                    woodDarkTex);
         }
 
-        private static void addWallZ(Scene scene, double x1, double x2, double y1, double y2, double z, ColorTexture tex) {
+        private static void addWallZ(Scene scene, double x1, double x2, double y1, double y2, double z,
+                ColorTexture tex) {
             addQuad(scene,
                     new Point3D(x1, y1, z),
                     new Point3D(x2, y1, z),
@@ -1683,7 +1969,8 @@ public class InteractiveHumanRenderer2 {
                     tex, 0.5);
         }
 
-        private static void addWallX(Scene scene, double x, double z1, double z2, double y1, double y2, ColorTexture tex) {
+        private static void addWallX(Scene scene, double x, double z1, double z2, double y1, double y2,
+                ColorTexture tex) {
             addQuad(scene,
                     new Point3D(x, y1, z1),
                     new Point3D(x, y1, z2),
@@ -1717,8 +2004,356 @@ public class InteractiveHumanRenderer2 {
             addCylinder(scene, new Point3D(x, ym, z1), new Point3D(x, ym, z2), r * 0.6, woodWarmTex);
         }
 
-        private static void addQuad(Scene s, Point3D p1, Point3D p2, Point3D p3, Point3D p4, ColorTexture tex, double incr) {
-            one.empty3.library.Polygon poly = new one.empty3.library.Polygon(new Point3D[]{p1, p2, p3, p4}, tex);
+        private static void drawVillageRoadsAndSidewalks(Scene scene) {
+            // Extended village grass grounds (West, East, and South along the Hotel Avenue)
+            addQuad(scene, new Point3D(-28.0, -0.005, -20.0), new Point3D(-10.0, -0.005, -20.0),
+                    new Point3D(-10.0, -0.005, 13.0), new Point3D(-28.0, -0.005, 13.0), grassBorderTex, 1.0);
+            addQuad(scene, new Point3D(10.0, -0.005, -20.0), new Point3D(28.0, -0.005, -20.0),
+                    new Point3D(28.0, -0.005, 13.0), new Point3D(10.0, -0.005, 13.0), grassBorderTex, 1.0);
+            addQuad(scene, new Point3D(-18.0, -0.005, -57.0), new Point3D(18.0, -0.005, -57.0),
+                    new Point3D(18.0, -0.005, -8.0), new Point3D(-18.0, -0.005, -8.0), grassTex, 1.0);
+
+            // 1. EAST-WEST VILLAGE MAIN STREET (Z in [-8.2, -5.0], X in [-27.0, 27.0])
+            double roadY = 0.014;
+            double[] rx = { -27.0, -14.0, -4.0, 4.0, 14.0, 27.0 };
+            for (int i = 0; i < rx.length - 1; i++) {
+                addQuad(scene,
+                        new Point3D(rx[i], roadY, -8.2),
+                        new Point3D(rx[i + 1], roadY, -8.2),
+                        new Point3D(rx[i + 1], roadY, -5.0),
+                        new Point3D(rx[i], roadY, -5.0),
+                        asphaltTex, 1.0);
+            }
+
+            // Dashed center lane lines along Village Main Street (Z = -6.6)
+            for (double x = -25.5; x <= 24.5; x += 3.0) {
+                if (Math.abs(x) < 2.2)
+                    continue; // Leave intersection clear
+                addQuad(scene,
+                        new Point3D(x, roadY + 0.004, -6.66),
+                        new Point3D(x + 1.4, roadY + 0.004, -6.66),
+                        new Point3D(x + 1.4, roadY + 0.004, -6.54),
+                        new Point3D(x, roadY + 0.004, -6.54),
+                        roadLineTex, 1.0);
+            }
+
+            // Pedestrian Zebra Crosswalk in front of the main garden gate (X in [-0.8,
+            // 0.8], Z in [-8.0, -5.2])
+            for (double z = -7.9; z <= -5.4; z += 0.52) {
+                addQuad(scene,
+                        new Point3D(-0.85, roadY + 0.005, z),
+                        new Point3D(0.85, roadY + 0.005, z),
+                        new Point3D(0.85, roadY + 0.005, z + 0.28),
+                        new Point3D(-0.85, roadY + 0.005, z + 0.28),
+                        roadLineTex, 1.0);
+            }
+
+            // 2. NORTH & SOUTH VILLAGE SIDEWALKS (Z in [-5.0, -3.9] and Z in [-9.3, -8.2])
+            double swY = 0.036;
+            for (int i = 0; i < rx.length - 1; i++) {
+                // North sidewalk
+                addQuad(scene,
+                        new Point3D(rx[i], swY, -5.0),
+                        new Point3D(rx[i + 1], swY, -5.0),
+                        new Point3D(rx[i + 1], swY, -3.9),
+                        new Point3D(rx[i], swY, -3.9),
+                        sidewalkTex, 1.0);
+                // Curb edge
+                addQuad(scene,
+                        new Point3D(rx[i], 0.01, -5.0),
+                        new Point3D(rx[i + 1], 0.01, -5.0),
+                        new Point3D(rx[i + 1], swY, -5.0),
+                        new Point3D(rx[i], swY, -5.0),
+                        curbTex, 1.0);
+            }
+            // South sidewalk (West of Hotel Avenue: X in [-27.0, -2.2], East of Hotel
+            // Avenue: X in [2.2, 27.0])
+            addQuad(scene, new Point3D(-27.0, swY, -9.3), new Point3D(-2.2, swY, -9.3),
+                    new Point3D(-2.2, swY, -8.2), new Point3D(-27.0, swY, -8.2), sidewalkTex, 1.0);
+            addQuad(scene, new Point3D(2.2, swY, -9.3), new Point3D(27.0, swY, -9.3),
+                    new Point3D(27.0, swY, -8.2), new Point3D(2.2, swY, -8.2), sidewalkTex, 1.0);
+
+            // 3. LONG ROAD TO THE GRAND HOTEL (Hotel Avenue: X in [-2.2, 2.2], Z in [-44.5,
+            // -8.2])
+            double[] az = { -44.5, -35.0, -26.0, -17.0, -8.2 };
+            for (int j = 0; j < az.length - 1; j++) {
+                // Asphalt roadway
+                addQuad(scene,
+                        new Point3D(-2.2, roadY, az[j]),
+                        new Point3D(2.2, roadY, az[j]),
+                        new Point3D(2.2, roadY, az[j + 1]),
+                        new Point3D(-2.2, roadY, az[j + 1]),
+                        asphaltTex, 1.0);
+                // West Avenue Sidewalk (X in [-3.4, -2.2])
+                addQuad(scene,
+                        new Point3D(-3.4, swY, az[j]),
+                        new Point3D(-2.2, swY, az[j]),
+                        new Point3D(-2.2, swY, az[j + 1]),
+                        new Point3D(-3.4, swY, az[j + 1]),
+                        sidewalkTex, 1.0);
+                // East Avenue Sidewalk (X in [2.2, 3.4])
+                addQuad(scene,
+                        new Point3D(2.2, swY, az[j]),
+                        new Point3D(3.4, swY, az[j]),
+                        new Point3D(3.4, swY, az[j + 1]),
+                        new Point3D(2.2, swY, az[j + 1]),
+                        sidewalkTex, 1.0);
+            }
+
+            // Hotel Forecourt / Drop-Off Plaza in front of Grand Hotel (X in [-6.8, 6.8], Z
+            // in [-44.5, -40.5])
+            addQuad(scene,
+                    new Point3D(-6.8, roadY + 0.002, -44.5),
+                    new Point3D(6.8, roadY + 0.002, -44.5),
+                    new Point3D(6.8, roadY + 0.002, -40.5),
+                    new Point3D(-6.8, roadY + 0.002, -40.5),
+                    asphaltTex, 1.0);
+
+            // Dashed yellow/white center line along the long Hotel Avenue (X = 0.0, Z in
+            // [-40.0, -9.5])
+            for (double z = -39.5; z <= -10.5; z += 3.2) {
+                addQuad(scene,
+                        new Point3D(-0.07, roadY + 0.004, z),
+                        new Point3D(0.07, roadY + 0.004, z),
+                        new Point3D(0.07, roadY + 0.004, z + 1.6),
+                        new Point3D(-0.07, roadY + 0.004, z + 1.6),
+                        roadYellowTex, 1.0);
+            }
+
+            // Zebra Crosswalk at the Grand Hotel Entrance (Z in [-43.8, -42.6], X in [-2.0,
+            // 2.0])
+            for (double x = -1.8; x <= 1.5; x += 0.55) {
+                addQuad(scene,
+                        new Point3D(x, roadY + 0.006, -43.8),
+                        new Point3D(x + 0.30, roadY + 0.006, -43.8),
+                        new Point3D(x + 0.30, roadY + 0.006, -42.6),
+                        new Point3D(x, roadY + 0.006, -42.6),
+                        roadLineTex, 1.0);
+            }
+
+            // Ornamental Streetlamps & Avenue Trees along Village Street and Hotel Avenue
+            double[] streetLampXs = { -15.0, -7.2, 7.2, 15.0 };
+            for (double lx : streetLampXs) {
+                drawStreetLamp(scene, lx, -4.15);
+                drawStreetLamp(scene, lx, -9.05);
+            }
+            for (double lz = -13.5; lz >= -38.5; lz -= 8.0) {
+                drawStreetLamp(scene, -3.2, lz);
+                drawStreetLamp(scene, 3.2, lz);
+                drawTree(scene, -4.6, lz - 3.5, 2.35, 0.92);
+                drawTree(scene, 4.6, lz - 3.5, 2.35, 0.92);
+            }
+        }
+
+        private static void drawStreetLamp(Scene scene, double x, double z) {
+            addCylinder(scene, new Point3D(x, 0.0, z), new Point3D(x, 2.45, z), 0.045, lampPostTex);
+            addSphere(scene, new Point3D(x, 2.55, z), 0.14, lampGlowTex);
+        }
+
+        private static void drawVillageHouses(Scene scene, boolean drawRoof) {
+            // 1. West Cottage (X in [-13.6, -7.8], Z in [3.5, 9.0], facing South toward Z =
+            // 3.5)
+            drawNeighborCottage(scene, -13.6, -7.8, 3.5, 9.0, true, cottagePeachTex, roofSlateTex, drawRoof);
+            // Path from West Cottage front door (X = -10.7, Z = 3.5) to North Sidewalk (Z =
+            // -3.9)
+            addQuad(scene, new Point3D(-11.2, 0.012, -3.9), new Point3D(-10.2, 0.012, -3.9),
+                    new Point3D(-10.2, 0.012, 3.5), new Point3D(-11.2, 0.012, 3.5), pathStoneTex, 1.0);
+
+            // 2. East Cottage (X in [7.8, 13.6], Z in [3.5, 9.0], facing South toward Z =
+            // 3.5)
+            drawNeighborCottage(scene, 7.8, 13.6, 3.5, 9.0, true, cottageSageTex, roofBrownTex, drawRoof);
+            // Path from East Cottage front door (X = 10.7, Z = 3.5) to North Sidewalk (Z =
+            // -3.9)
+            addQuad(scene, new Point3D(10.2, 0.012, -3.9), new Point3D(11.2, 0.012, -3.9),
+                    new Point3D(11.2, 0.012, 3.5), new Point3D(10.2, 0.012, 3.5), pathStoneTex, 1.0);
+
+            // 3. South-West Village House (X in [-13.6, -7.8], Z in [-16.0, -10.8], facing
+            // North toward Z = -10.8)
+            drawNeighborCottage(scene, -13.6, -7.8, -16.0, -10.8, false, cottageOchreTex, roofTex, drawRoof);
+            addQuad(scene, new Point3D(-11.2, 0.012, -10.8), new Point3D(-10.2, 0.012, -10.8),
+                    new Point3D(-10.2, 0.012, -9.3), new Point3D(-11.2, 0.012, -9.3), pathStoneTex, 1.0);
+
+            // 4. South-East Village Bakery / House (X in [7.8, 13.6], Z in [-16.0, -10.8],
+            // facing North toward Z = -10.8)
+            drawNeighborCottage(scene, 7.8, 13.6, -16.0, -10.8, false, cottageCreamTex, roofBurgundyTex, drawRoof);
+            addQuad(scene, new Point3D(10.2, 0.012, -10.8), new Point3D(11.2, 0.012, -10.8),
+                    new Point3D(11.2, 0.012, -9.3), new Point3D(10.2, 0.012, -9.3), pathStoneTex, 1.0);
+        }
+
+        private static void drawNeighborCottage(Scene scene, double xMin, double xMax, double zMin, double zMax,
+                boolean doorOnSouthWall, ColorTexture wallTex, ColorTexture rTex,
+                boolean drawRoof) {
+            double h = 2.55;
+            double peakY = 3.70;
+            double xMid = 0.5 * (xMin + xMax);
+            double zDoor = doorOnSouthWall ? zMin : zMax;
+            double zBack = doorOnSouthWall ? zMax : zMin;
+            double dir = doorOnSouthWall ? -0.02 : 0.02;
+
+            // Front, Back, Left, Right Walls
+            addWallZ(scene, xMin, xMax, 0.0, h, zMin, wallTex);
+            addWallZ(scene, xMin, xMax, 0.0, h, zMax, wallTex);
+            addWallX(scene, xMin, zMin, zMax, 0.0, h, wallTex);
+            addWallX(scene, xMax, zMin, zMax, 0.0, h, wallTex);
+
+            // Wooden Door & 2 Front Windows on facade
+            addWallZ(scene, xMid - 0.52, xMid + 0.52, 0.02, 2.05, zDoor + dir, woodWarmTex);
+            addSphere(scene, new Point3D(xMid + 0.36, 1.0, zDoor + dir * 2.0), 0.035, doorBrassTex);
+
+            addWallZ(scene, xMin + 0.65, xMin + 1.65, 0.90, 1.75, zDoor + dir, hotelGlassTex);
+            drawWindowFrameZ(scene, xMin + 0.65, xMin + 1.65, 0.90, 1.75, zDoor + dir * 1.5);
+            addWallZ(scene, xMax - 1.65, xMax - 0.65, 0.90, 1.75, zDoor + dir, hotelGlassTex);
+            drawWindowFrameZ(scene, xMax - 1.65, xMax - 0.65, 0.90, 1.75, zDoor + dir * 1.5);
+
+            if (drawRoof) {
+                double eave = 0.24;
+                addQuad(scene,
+                        new Point3D(xMin - eave, h - 0.04, zMin - eave),
+                        new Point3D(xMid, peakY, zMin - eave),
+                        new Point3D(xMid, peakY, zMax + eave),
+                        new Point3D(xMin - eave, h - 0.04, zMax + eave),
+                        rTex, 1.0);
+                addQuad(scene,
+                        new Point3D(xMid, peakY, zMin - eave),
+                        new Point3D(xMax + eave, h - 0.04, zMin - eave),
+                        new Point3D(xMax + eave, h - 0.04, zMax + eave),
+                        new Point3D(xMid, peakY, zMax + eave),
+                        rTex, 1.0);
+                addQuad(scene, new Point3D(xMin, h, zDoor), new Point3D(xMax, h, zDoor),
+                        new Point3D(xMid, peakY, zDoor), new Point3D(xMid, peakY, zDoor), gableTex, 1.0);
+                addQuad(scene, new Point3D(xMin, h, zBack), new Point3D(xMax, h, zBack),
+                        new Point3D(xMid, peakY, zBack), new Point3D(xMid, peakY, zBack), gableTex, 1.0);
+                addCylinder(scene, new Point3D(xMid + 1.4, h + 0.2, 0.5 * (zMin + zMax)),
+                        new Point3D(xMid + 1.4, peakY + 0.35, 0.5 * (zMin + zMax)), 0.20, chimneyTex);
+            }
+        }
+
+        private static void drawGrandHotel(Scene scene, boolean drawRoof) {
+            // 1. Hotel Lobby Marble Floor & Red Carpet Entrance Runner
+            addQuad(scene,
+                    new Point3D(HOTEL_X_MIN, 0.02, HOTEL_Z_BACK),
+                    new Point3D(HOTEL_X_MAX, 0.02, HOTEL_Z_BACK),
+                    new Point3D(HOTEL_X_MAX, 0.02, HOTEL_Z_FRONT),
+                    new Point3D(HOTEL_X_MIN, 0.02, HOTEL_Z_FRONT),
+                    hotelFloorTex, 1.0);
+            addQuad(scene,
+                    new Point3D(-1.35, 0.032, -51.2),
+                    new Point3D(1.35, 0.032, -51.2),
+                    new Point3D(1.35, 0.032, -42.0),
+                    new Point3D(-1.35, 0.032, -42.0),
+                    hotelCarpetTex, 1.0);
+
+            // 2. Grand Hotel Front Facade (Z = HOTEL_Z_FRONT = -44.5) with open Double
+            // Entrance at X in [-1.25, 1.25]
+            addWallZ(scene, HOTEL_X_MIN, -HOTEL_DOOR_HALF_W, 0.0, HOTEL_HEIGHT, HOTEL_Z_FRONT, hotelFacadeTex);
+            addWallZ(scene, HOTEL_DOOR_HALF_W, HOTEL_X_MAX, 0.0, HOTEL_HEIGHT, HOTEL_Z_FRONT, hotelFacadeTex);
+            addWallZ(scene, -HOTEL_DOOR_HALF_W, HOTEL_DOOR_HALF_W, 2.65, HOTEL_HEIGHT, HOTEL_Z_FRONT, hotelFacadeTex);
+
+            // Horizontal architectural cornice bands between the 3 stories
+            addWallZ(scene, HOTEL_X_MIN - 0.08, HOTEL_X_MAX + 0.08, 2.05, 2.20, HOTEL_Z_FRONT + 0.03, hotelTrimTex);
+            addWallZ(scene, HOTEL_X_MIN - 0.08, HOTEL_X_MAX + 0.08, 4.00, 4.15, HOTEL_Z_FRONT + 0.03, hotelTrimTex);
+            addWallZ(scene, HOTEL_X_MIN - 0.12, HOTEL_X_MAX + 0.12, HOTEL_HEIGHT - 0.25, HOTEL_HEIGHT + 0.15,
+                    HOTEL_Z_FRONT + 0.04, hotelTrimTex);
+
+            // Golden "GRAND HOTEL" Sign Banner above the 3rd floor
+            addWallZ(scene, -3.6, 3.6, HOTEL_HEIGHT + 0.15, HOTEL_HEIGHT + 0.95, HOTEL_Z_FRONT + 0.05, roofBurgundyTex);
+            addWallZ(scene, -3.3, 3.3, HOTEL_HEIGHT + 0.30, HOTEL_HEIGHT + 0.80, HOTEL_Z_FRONT + 0.08, hotelGoldTex);
+
+            // Multi-story Windows across the Grand Hotel Front Facade
+            double[] winXs = { -7.6, -5.2, -2.9, 1.7, 4.0, 6.4 };
+            double[] floorYs = { 0.75, 2.55, 4.45 };
+            for (double fy : floorYs) {
+                for (double wx : winXs) {
+                    addWallZ(scene, wx, wx + 1.2, fy, fy + 1.05, HOTEL_Z_FRONT + 0.025, hotelGlassTex);
+                    drawWindowFrameZ(scene, wx, wx + 1.2, fy, fy + 1.05, HOTEL_Z_FRONT + 0.04);
+                }
+            }
+            // Center upper-floor balcony windows above main entrance
+            addWallZ(scene, -0.95, 0.95, 2.85, 3.80, HOTEL_Z_FRONT + 0.025, hotelGlassTex);
+            addWallZ(scene, -0.95, 0.95, 4.45, 5.45, HOTEL_Z_FRONT + 0.025, hotelGlassTex);
+
+            // Grand Entrance Porte-Cochère Canopy (X in [-2.6, 2.6], Z in [-44.5, -41.6], Y
+            // = 2.75)
+            addQuad(scene,
+                    new Point3D(-2.6, 2.75, HOTEL_Z_FRONT),
+                    new Point3D(2.6, 2.75, HOTEL_Z_FRONT),
+                    new Point3D(2.6, 2.75, -41.6),
+                    new Point3D(-2.6, 2.75, -41.6),
+                    roofBurgundyTex, 1.0);
+            addCylinder(scene, new Point3D(-2.35, 0.0, -41.85), new Point3D(-2.35, 2.75, -41.85), 0.11, hotelTrimTex);
+            addCylinder(scene, new Point3D(2.35, 0.0, -41.85), new Point3D(2.35, 2.75, -41.85), 0.11, hotelTrimTex);
+
+            // 3. Hotel Back & Side Walls + Optional Roof
+            addWallZ(scene, HOTEL_X_MIN, HOTEL_X_MAX, 0.0, HOTEL_HEIGHT, HOTEL_Z_BACK, hotelFacadeTex);
+            addWallX(scene, HOTEL_X_MIN, HOTEL_Z_BACK, HOTEL_Z_FRONT, 0.0, HOTEL_HEIGHT, hotelFacadeTex);
+            addWallX(scene, HOTEL_X_MAX, HOTEL_Z_BACK, HOTEL_Z_FRONT, 0.0, HOTEL_HEIGHT, hotelFacadeTex);
+            if (drawRoof) {
+                addQuad(scene,
+                        new Point3D(HOTEL_X_MIN - 0.2, HOTEL_HEIGHT, HOTEL_Z_BACK - 0.2),
+                        new Point3D(HOTEL_X_MAX + 0.2, HOTEL_HEIGHT, HOTEL_Z_BACK - 0.2),
+                        new Point3D(HOTEL_X_MAX + 0.2, HOTEL_HEIGHT, HOTEL_Z_FRONT + 0.2),
+                        new Point3D(HOTEL_X_MIN - 0.2, HOTEL_HEIGHT, HOTEL_Z_FRONT + 0.2),
+                        hotelRoofTex, 1.0);
+            }
+
+            // 4. Grand Hotel Interior Workplace Furniture (Reception Desk, Computers,
+            // Office Desks & Lounge)
+            // Central Reception Counter (X in [-2.4, 2.4], Z in [-51.8, -51.1], Y = 0.95)
+            addWallZ(scene, -2.4, 2.4, 0.02, 0.95, -51.1, woodDarkTex);
+            addQuad(scene,
+                    new Point3D(-2.45, 0.96, -51.85),
+                    new Point3D(2.45, 0.96, -51.85),
+                    new Point3D(2.45, 0.96, -51.05),
+                    new Point3D(-2.45, 0.96, -51.05),
+                    hotelTrimTex, 1.0);
+            // Reception Computer Monitors
+            drawComputerMonitor(scene, -1.1, 0.96, -51.45);
+            drawComputerMonitor(scene, 1.1, 0.96, -51.45);
+
+            // Employee Office Workstations on West Side of Lobby (X = -5.6, Z = -48.5 and Z
+            // = -51.5)
+            drawOfficeWorkstation(scene, -5.6, -48.5);
+            drawOfficeWorkstation(scene, -5.6, -51.5);
+
+            // Lobby Lounge Sofa on East Side (X = 5.8, Z = -49.0)
+            addQuad(scene,
+                    new Point3D(5.1, 0.44, -50.2),
+                    new Point3D(6.1, 0.44, -50.2),
+                    new Point3D(6.1, 0.44, -47.8),
+                    new Point3D(5.1, 0.44, -47.8),
+                    sofaTex, 1.0);
+            addWallX(scene, 6.1, -50.2, -47.8, 0.02, 0.92, sofaTex);
+        }
+
+        private static void drawOfficeWorkstation(Scene scene, double cx, double cz) {
+            double deskY = 0.75;
+            addQuad(scene,
+                    new Point3D(cx - 0.85, deskY, cz - 0.45),
+                    new Point3D(cx + 0.85, deskY, cz - 0.45),
+                    new Point3D(cx + 0.85, deskY, cz + 0.45),
+                    new Point3D(cx - 0.85, deskY, cz + 0.45),
+                    woodWarmTex, 1.0);
+            addCylinder(scene, new Point3D(cx - 0.75, 0.02, cz - 0.38), new Point3D(cx - 0.75, deskY, cz - 0.38), 0.035,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx + 0.75, 0.02, cz - 0.38), new Point3D(cx + 0.75, deskY, cz - 0.38), 0.035,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx - 0.75, 0.02, cz + 0.38), new Point3D(cx - 0.75, deskY, cz + 0.38), 0.035,
+                    woodDarkTex);
+            addCylinder(scene, new Point3D(cx + 0.75, 0.02, cz + 0.38), new Point3D(cx + 0.75, deskY, cz + 0.38), 0.035,
+                    woodDarkTex);
+            drawComputerMonitor(scene, cx, deskY, cz - 0.10);
+            drawChair(scene, cx, cz + 0.65, false);
+        }
+
+        private static void drawComputerMonitor(Scene scene, double x, double deskY, double z) {
+            addCylinder(scene, new Point3D(x, deskY, z), new Point3D(x, deskY + 0.14, z), 0.03, monitorDarkTex);
+            addWallZ(scene, x - 0.26, x + 0.26, deskY + 0.12, deskY + 0.44, z, monitorDarkTex);
+            addWallZ(scene, x - 0.23, x + 0.23, deskY + 0.15, deskY + 0.41, z + 0.015, monitorScreenTex);
+        }
+
+        private static void addQuad(Scene s, Point3D p1, Point3D p2, Point3D p3, Point3D p4, ColorTexture tex,
+                double incr) {
+            one.empty3.library.Polygon poly = new one.empty3.library.Polygon(new Point3D[] { p1, p2, p3, p4 }, tex);
             poly.setIncrU(incr);
             poly.setIncrV(incr);
             s.add(poly);
@@ -1738,6 +2373,427 @@ public class InteractiveHumanRenderer2 {
             cylinder.setIncrV(0.15);
             cylinder.texture(tex);
             s.add(cylinder);
+        }
+    }
+
+    // =========================================================================
+    // 6C. VILLAGE POPULATION (OTHER PEOPLE / WORKERS) & ROAD TRAFFIC (CARS)
+    // =========================================================================
+
+    public static class VillagePopulationAndTraffic {
+        // Car textures (declared before INSTANCE so static initialization populates
+        // them first)
+        private static final ColorTexture carRedTex = new ColorTexture(Color.newCol(0.84f, 0.16f, 0.18f));
+        private static final ColorTexture carBlueTex = new ColorTexture(Color.newCol(0.16f, 0.42f, 0.78f));
+        private static final ColorTexture carTaxiYellowTex = new ColorTexture(Color.newCol(0.95f, 0.78f, 0.14f));
+        private static final ColorTexture carSilverTex = new ColorTexture(Color.newCol(0.76f, 0.79f, 0.82f));
+        private static final ColorTexture carEmeraldTex = new ColorTexture(Color.newCol(0.14f, 0.52f, 0.36f));
+        private static final ColorTexture carGlassTex = new ColorTexture(Color.newCol(0.55f, 0.78f, 0.92f));
+        private static final ColorTexture tireDarkTex = new ColorTexture(Color.newCol(0.14f, 0.14f, 0.15f));
+        private static final ColorTexture headlightTex = new ColorTexture(Color.newCol(1.00f, 0.98f, 0.80f));
+        private static final ColorTexture taillightTex = new ColorTexture(Color.newCol(0.92f, 0.12f, 0.12f));
+
+        public static final VillagePopulationAndTraffic INSTANCE = new VillagePopulationAndTraffic();
+
+        public static class NpcPerson {
+            public final String name;
+            public final String role;
+            public final HumanAppearance appearance;
+            public final Point3D[] waypoints;
+            public final String destinationPose;
+            public final double pauseAtEndSeconds;
+            public final double walkSpeed;
+
+            private int currentWaypointIndex = 0;
+            private boolean forwardDirection = true;
+            private Point3D position;
+            private double yaw;
+            private double cyclePhase;
+            private double pauseTimer = 0.0;
+            private String activePose = "walk";
+
+            public NpcPerson(String name, String role, HumanAppearance appearance,
+                    Point3D[] waypoints, double initialYaw, double walkSpeed,
+                    String destinationPose, double pauseAtEndSeconds, double phaseOffset) {
+                this.name = name;
+                this.role = role;
+                this.appearance = appearance;
+                this.waypoints = waypoints;
+                this.position = waypoints[0];
+                this.yaw = initialYaw;
+                this.walkSpeed = walkSpeed;
+                this.destinationPose = destinationPose;
+                this.pauseAtEndSeconds = pauseAtEndSeconds;
+                this.cyclePhase = phaseOffset;
+                if (waypoints.length == 1) {
+                    this.activePose = destinationPose;
+                }
+            }
+
+            public void update(double dt) {
+                cyclePhase += dt * 4.4;
+                if (waypoints.length <= 1) {
+                    activePose = destinationPose;
+                    return;
+                }
+                if (pauseTimer > 0.0) {
+                    pauseTimer -= dt;
+                    activePose = destinationPose;
+                    return;
+                }
+
+                int nextIdx = forwardDirection ? (currentWaypointIndex + 1) : (currentWaypointIndex - 1);
+                if (nextIdx < 0 || nextIdx >= waypoints.length) {
+                    forwardDirection = !forwardDirection;
+                    pauseTimer = pauseAtEndSeconds;
+                    activePose = destinationPose;
+                    return;
+                }
+
+                Point3D target = waypoints[nextIdx];
+                double dx = target.getX() - position.getX();
+                double dz = target.getZ() - position.getZ();
+                double dist = Math.hypot(dx, dz);
+
+                if (dist < 0.15) {
+                    position = target;
+                    currentWaypointIndex = nextIdx;
+                    if (currentWaypointIndex == waypoints.length - 1 || currentWaypointIndex == 0) {
+                        forwardDirection = !forwardDirection;
+                        pauseTimer = pauseAtEndSeconds;
+                        activePose = destinationPose;
+                    }
+                    return;
+                }
+
+                activePose = "walk";
+                yaw = Math.atan2(dx, dz);
+                double step = Math.min(dist, walkSpeed * dt);
+                position = new Point3D(
+                        position.getX() + (dx / dist) * step,
+                        position.getY(),
+                        position.getZ() + (dz / dist) * step);
+            }
+
+            public void drawToScene(Scene scene) {
+                PoseState localPose;
+                if ("sit".equalsIgnoreCase(activePose)) {
+                    localPose = PoseLibrary.sit();
+                } else if ("hands_up".equalsIgnoreCase(activePose)) {
+                    localPose = PoseLibrary.handsUp();
+                } else if ("stand".equalsIgnoreCase(activePose)) {
+                    localPose = PoseLibrary.stand(cyclePhase * 0.4);
+                } else {
+                    localPose = PoseLibrary.walk(cyclePhase);
+                }
+                PoseState worldPose = localPose.transform(position, yaw);
+                HumanBodyGeometry.drawToScene(scene, worldPose, appearance);
+            }
+        }
+
+        public static class CarVehicle {
+            public final String label;
+            public final ColorTexture bodyTex;
+            public final Point3D[] route;
+            public final double speed;
+            private int routeIdx = 0;
+            private Point3D position;
+            private double yaw;
+
+            public CarVehicle(String label, ColorTexture bodyTex, Point3D[] route, double speed, int startIdx) {
+                this.label = label;
+                this.bodyTex = bodyTex;
+                this.route = route;
+                this.speed = speed;
+                this.routeIdx = Math.max(0, Math.min(route.length - 1, startIdx));
+                this.position = route[this.routeIdx];
+                if (route.length > 1) {
+                    Point3D next = route[(this.routeIdx + 1) % route.length];
+                    this.yaw = Math.atan2(next.getX() - position.getX(), next.getZ() - position.getZ());
+                }
+            }
+
+            public void update(double dt) {
+                if (route.length <= 1 || speed <= 0.0)
+                    return;
+                int nextIdx = (routeIdx + 1) % route.length;
+                Point3D target = route[nextIdx];
+                double dx = target.getX() - position.getX();
+                double dz = target.getZ() - position.getZ();
+                double dist = Math.hypot(dx, dz);
+
+                if (dist < 0.25) {
+                    position = target;
+                    routeIdx = nextIdx;
+                    // Teleport cleanly when wrapping end-to-end on straight road segments
+                    if (routeIdx == route.length - 1 && route.length == 2) {
+                        routeIdx = 0;
+                        position = route[0];
+                    }
+                    return;
+                }
+
+                yaw = Math.atan2(dx, dz);
+                double step = Math.min(dist, speed * dt);
+                position = new Point3D(
+                        position.getX() + (dx / dist) * step,
+                        position.getY(),
+                        position.getZ() + (dz / dist) * step);
+            }
+
+            public void drawToScene(Scene scene) {
+                drawCarModel(scene, position, yaw, bodyTex);
+            }
+        }
+
+        private final List<NpcPerson> npcs = new ArrayList<>();
+        private final List<CarVehicle> cars = new ArrayList<>();
+
+        public VillagePopulationAndTraffic() {
+            initPopulationAndTraffic();
+        }
+
+        private void initPopulationAndTraffic() {
+            ColorTexture skinLight = new ColorTexture(Color.newCol(0.94f, 0.79f, 0.68f));
+            ColorTexture skinWarm = new ColorTexture(Color.newCol(0.84f, 0.64f, 0.48f));
+            ColorTexture skinTan = new ColorTexture(Color.newCol(0.72f, 0.52f, 0.38f));
+
+            ColorTexture hairBlonde = new ColorTexture(Color.newCol(0.85f, 0.68f, 0.28f));
+            ColorTexture hairBlack = new ColorTexture(Color.newCol(0.12f, 0.12f, 0.14f));
+            ColorTexture hairAuburn = new ColorTexture(Color.newCol(0.52f, 0.22f, 0.14f));
+            ColorTexture hairBrown = new ColorTexture(Color.newCol(0.28f, 0.18f, 0.11f));
+
+            ColorTexture suitNavy = new ColorTexture(Color.newCol(0.14f, 0.22f, 0.42f));
+            ColorTexture shirtWhite = new ColorTexture(Color.newCol(0.94f, 0.95f, 0.97f));
+            ColorTexture jacketEmerald = new ColorTexture(Color.newCol(0.16f, 0.58f, 0.38f));
+            ColorTexture sweaterGold = new ColorTexture(Color.newCol(0.88f, 0.64f, 0.16f));
+            ColorTexture topViolet = new ColorTexture(Color.newCol(0.58f, 0.26f, 0.68f));
+            ColorTexture shirtTeal = new ColorTexture(Color.newCol(0.18f, 0.56f, 0.66f));
+            ColorTexture pantsCharcoal = new ColorTexture(Color.newCol(0.20f, 0.22f, 0.25f));
+            ColorTexture pantsKhaki = new ColorTexture(Color.newCol(0.68f, 0.60f, 0.44f));
+
+            // 1. Clara — Grand Hotel Receptionist (working behind the hotel reception desk)
+            npcs.add(new NpcPerson(
+                    "Clara", "Hotel Receptionist",
+                    new HumanAppearance(skinLight, hairBlonde, suitNavy, pantsCharcoal, HumanBodyGeometry.shoeTex),
+                    new Point3D[] {
+                            new Point3D(-0.8, 0.0, -52.3),
+                            new Point3D(0.8, 0.0, -52.3)
+                    },
+                    0.0, 0.85, "stand", 4.0, 0.5));
+
+            // 2. Marc — Hotel Office Specialist (seated/working at the Grand Hotel
+            // workstation)
+            npcs.add(new NpcPerson(
+                    "Marc", "Hotel Operations Manager",
+                    new HumanAppearance(skinWarm, hairBlack, shirtWhite, pantsCharcoal, HumanBodyGeometry.shoeTex),
+                    new Point3D[] {
+                            new Point3D(-5.6, 0.0, -47.85),
+                            new Point3D(-5.6, 0.0, -50.85)
+                    },
+                    Math.PI, 1.15, "sit", 5.5, 1.3));
+
+            // 3. Sophie — Commuter walking from East Village Cottage down the long Hotel
+            // Avenue to work at the Hotel
+            npcs.add(new NpcPerson(
+                    "Sophie", "Hotel Commuter",
+                    new HumanAppearance(skinLight, hairAuburn, jacketEmerald, pantsCharcoal, HumanBodyGeometry.shoeTex),
+                    new Point3D[] {
+                            new Point3D(3.0, 0.0, -4.4),
+                            new Point3D(2.8, 0.0, -9.0),
+                            new Point3D(2.8, 0.0, -25.0),
+                            new Point3D(2.8, 0.0, -43.2),
+                            new Point3D(0.8, 0.0, -43.2),
+                            new Point3D(0.8, 0.0, -49.5)
+                    },
+                    Math.PI, 1.55, "stand", 3.5, 2.1));
+
+            // 4. Lucas — Commuter walking along West Hotel Avenue Sidewalk between Village
+            // & Hotel Forecourt
+            npcs.add(new NpcPerson(
+                    "Lucas", "Hotel Concierge",
+                    new HumanAppearance(skinTan, hairBlack, sweaterGold, HumanBodyGeometry.pantsTex,
+                            HumanBodyGeometry.shoeTex),
+                    new Point3D[] {
+                            new Point3D(-2.8, 0.0, -14.0),
+                            new Point3D(-2.8, 0.0, -42.5),
+                            new Point3D(-1.2, 0.0, -43.2),
+                            new Point3D(-1.2, 0.0, -48.5)
+                    },
+                    Math.PI, 1.48, "stand", 3.0, 0.9));
+
+            // 5. Emma — Village Resident strolling along the North Sidewalk in front of the
+            // houses
+            npcs.add(new NpcPerson(
+                    "Emma", "Village Resident",
+                    new HumanAppearance(skinLight, hairBrown, topViolet, pantsKhaki, HumanBodyGeometry.shoeTex),
+                    new Point3D[] {
+                            new Point3D(-3.2, 0.0, -4.4),
+                            new Point3D(9.5, 0.0, -4.4),
+                            new Point3D(-10.5, 0.0, -4.4)
+                    },
+                    Math.PI * 0.5, 1.32, "stand", 2.5, 1.7));
+
+            // 6. Antoine — Neighbor walking along the South Sidewalk & Village Bakery
+            npcs.add(new NpcPerson(
+                    "Antoine", "Village Baker",
+                    new HumanAppearance(skinWarm, hairBrown, shirtTeal, pantsCharcoal, HumanBodyGeometry.shoeTex),
+                    new Point3D[] {
+                            new Point3D(4.2, 0.0, -8.75),
+                            new Point3D(11.5, 0.0, -8.75),
+                            new Point3D(10.7, 0.0, -10.4)
+                    },
+                    -Math.PI * 0.5, 1.25, "stand", 3.0, 2.8));
+
+            // Cars on the Village Main Street & Grand Hotel Avenue
+            // Car 1: Red Sedan driving Eastbound on Village Main Street (Z = -5.8)
+            cars.add(new CarVehicle(
+                    "Village Red Sedan", carRedTex,
+                    new Point3D[] {
+                            new Point3D(-24.0, 0.0, -5.8),
+                            new Point3D(24.0, 0.0, -5.8)
+                    },
+                    4.2, 0));
+
+            // Car 2: Blue Compact driving Westbound on Village Main Street (Z = -7.4)
+            cars.add(new CarVehicle(
+                    "Village Blue Compact", carBlueTex,
+                    new Point3D[] {
+                            new Point3D(24.0, 0.0, -7.4),
+                            new Point3D(-24.0, 0.0, -7.4)
+                    },
+                    3.8, 0));
+
+            // Car 3: Yellow Hotel Taxi looping along the long Grand Hotel Avenue between
+            // Village and Grand Hotel
+            cars.add(new CarVehicle(
+                    "Grand Hotel Taxi", carTaxiYellowTex,
+                    new Point3D[] {
+                            new Point3D(-1.1, 0.0, -9.5),
+                            new Point3D(-1.1, 0.0, -41.5),
+                            new Point3D(1.1, 0.0, -41.5),
+                            new Point3D(1.1, 0.0, -9.5)
+                    },
+                    4.6, 0));
+
+            // Car 4: Silver Executive Car commuting on the Hotel Avenue (opposite phase)
+            cars.add(new CarVehicle(
+                    "Hotel Commuter Sedan", carSilverTex,
+                    new Point3D[] {
+                            new Point3D(-1.1, 0.0, -9.5),
+                            new Point3D(-1.1, 0.0, -41.5),
+                            new Point3D(1.1, 0.0, -41.5),
+                            new Point3D(1.1, 0.0, -9.5)
+                    },
+                    4.6, 2));
+
+            // Car 5: Parked Emerald Green Hotel VIP Car in the Grand Hotel Forecourt
+            cars.add(new CarVehicle(
+                    "Hotel VIP Car", carEmeraldTex,
+                    new Point3D[] {
+                            new Point3D(4.8, 0.0, -42.4)
+                    },
+                    0.0, 0));
+        }
+
+        public synchronized void update(double dt) {
+            for (NpcPerson npc : npcs) {
+                npc.update(dt);
+            }
+            for (CarVehicle car : cars) {
+                car.update(dt);
+            }
+        }
+
+        public synchronized void drawToScene(Scene scene) {
+            for (NpcPerson npc : npcs) {
+                npc.drawToScene(scene);
+            }
+            for (CarVehicle car : cars) {
+                car.drawToScene(scene);
+            }
+        }
+
+        private static Point3D localToWorld(Point3D origin, double cosYaw, double sinYaw, double lx, double ly,
+                double lz) {
+            double wx = origin.getX() + lx * cosYaw + lz * sinYaw;
+            double wy = origin.getY() + ly;
+            double wz = origin.getZ() - lx * sinYaw + lz * cosYaw;
+            return new Point3D(wx, wy, wz);
+        }
+
+        private static void drawCarModel(Scene scene, Point3D pos, double yaw, ColorTexture bodyTex) {
+            double cos = Math.cos(yaw);
+            double sin = Math.sin(yaw);
+
+            double hw = 0.68; // Half width
+            double hl = 1.45; // Half length
+            double yBot = 0.18;
+            double yMid = 0.62;
+            double yTop = 1.05;
+
+            // Lower Chassis Box (p0..p3 bottom, p4..p7 beltline)
+            Point3D bFL = localToWorld(pos, cos, sin, -hw, yBot, hl);
+            Point3D bFR = localToWorld(pos, cos, sin, hw, yBot, hl);
+            Point3D bBR = localToWorld(pos, cos, sin, hw, yBot, -hl);
+            Point3D bBL = localToWorld(pos, cos, sin, -hw, yBot, -hl);
+
+            Point3D mFL = localToWorld(pos, cos, sin, -hw, yMid, hl);
+            Point3D mFR = localToWorld(pos, cos, sin, hw, yMid, hl);
+            Point3D mBR = localToWorld(pos, cos, sin, hw, yMid, -hl);
+            Point3D mBL = localToWorld(pos, cos, sin, -hw, yMid, -hl);
+
+            HouseAndGardenGeometry.addQuad(scene, bFL, mFL, mBL, bBL, bodyTex, 1.0); // Left side
+            HouseAndGardenGeometry.addQuad(scene, bFR, bBR, mBR, mFR, bodyTex, 1.0); // Right side
+            HouseAndGardenGeometry.addQuad(scene, bFL, bFR, mFR, mFL, bodyTex, 1.0); // Front bumper/grille
+            HouseAndGardenGeometry.addQuad(scene, bBL, bBR, mBR, mBL, bodyTex, 1.0); // Rear bumper
+            HouseAndGardenGeometry.addQuad(scene, mFL, mFR, mBR, mBL, bodyTex, 1.0); // Hood & trunk deck
+
+            // Cabin / Greenhouse (windshield, side windows, roof)
+            double cw = 0.58;
+            Point3D cBaseFL = localToWorld(pos, cos, sin, -cw, yMid, 0.55);
+            Point3D cBaseFR = localToWorld(pos, cos, sin, cw, yMid, 0.55);
+            Point3D cBaseBR = localToWorld(pos, cos, sin, cw, yMid, -0.75);
+            Point3D cBaseBL = localToWorld(pos, cos, sin, -cw, yMid, -0.75);
+
+            Point3D cTopFL = localToWorld(pos, cos, sin, -cw * 0.9, yTop, 0.25);
+            Point3D cTopFR = localToWorld(pos, cos, sin, cw * 0.9, yTop, 0.25);
+            Point3D cTopBR = localToWorld(pos, cos, sin, cw * 0.9, yTop, -0.55);
+            Point3D cTopBL = localToWorld(pos, cos, sin, -cw * 0.9, yTop, -0.55);
+
+            HouseAndGardenGeometry.addQuad(scene, cTopFL, cTopFR, cTopBR, cTopBL, bodyTex, 1.0); // Roof
+            HouseAndGardenGeometry.addQuad(scene, cBaseFL, cBaseFR, cTopFR, cTopFL, carGlassTex, 1.0); // Front
+                                                                                                       // windshield
+            HouseAndGardenGeometry.addQuad(scene, cBaseBL, cBaseBR, cTopBR, cTopBL, carGlassTex, 1.0); // Rear window
+            HouseAndGardenGeometry.addQuad(scene, cBaseFL, cTopFL, cTopBL, cBaseBL, carGlassTex, 1.0); // Left windows
+            HouseAndGardenGeometry.addQuad(scene, cBaseFR, cBaseBR, cTopBR, cTopFR, carGlassTex, 1.0); // Right windows
+
+            // 4 Wheels
+            double wheelZFront = 0.88;
+            double wheelZBack = -0.88;
+            double wheelY = 0.22;
+            HouseAndGardenGeometry.addCylinder(scene,
+                    localToWorld(pos, cos, sin, -hw - 0.06, wheelY, wheelZFront),
+                    localToWorld(pos, cos, sin, -hw + 0.08, wheelY, wheelZFront), 0.22, tireDarkTex);
+            HouseAndGardenGeometry.addCylinder(scene,
+                    localToWorld(pos, cos, sin, hw - 0.08, wheelY, wheelZFront),
+                    localToWorld(pos, cos, sin, hw + 0.06, wheelY, wheelZFront), 0.22, tireDarkTex);
+            HouseAndGardenGeometry.addCylinder(scene,
+                    localToWorld(pos, cos, sin, -hw - 0.06, wheelY, wheelZBack),
+                    localToWorld(pos, cos, sin, -hw + 0.08, wheelY, wheelZBack), 0.22, tireDarkTex);
+            HouseAndGardenGeometry.addCylinder(scene,
+                    localToWorld(pos, cos, sin, hw - 0.08, wheelY, wheelZBack),
+                    localToWorld(pos, cos, sin, hw + 0.06, wheelY, wheelZBack), 0.22, tireDarkTex);
+
+            // Headlights & Taillights
+            HouseAndGardenGeometry.addSphere(scene, localToWorld(pos, cos, sin, -0.46, 0.44, hl + 0.02), 0.075,
+                    headlightTex);
+            HouseAndGardenGeometry.addSphere(scene, localToWorld(pos, cos, sin, 0.46, 0.44, hl + 0.02), 0.075,
+                    headlightTex);
+            HouseAndGardenGeometry.addSphere(scene, localToWorld(pos, cos, sin, -0.46, 0.44, -hl - 0.02), 0.075,
+                    taillightTex);
+            HouseAndGardenGeometry.addSphere(scene, localToWorld(pos, cos, sin, 0.46, 0.44, -hl - 0.02), 0.075,
+                    taillightTex);
         }
     }
 
@@ -1825,7 +2881,8 @@ public class InteractiveHumanRenderer2 {
         }
 
         public void applyPose(PoseState pose) {
-            if (pose == null) return;
+            if (pose == null)
+                return;
             head = pose.get(JointType.HEAD);
             jaw = pose.get(JointType.JAW);
             nose = pose.get(JointType.NOSE);
@@ -1858,14 +2915,16 @@ public class InteractiveHumanRenderer2 {
     }
 
     // =========================================================================
-    // 8. DUAL GAME SCENE RENDERING MODELS:
-    //    MODEL 1: ZBufferImpl + Scene
-    //    MODEL 2: OpenGL (JOGL) + Scene
+    // 8. TRIPLE GAME SCENE RENDERING MODELS:
+    // MODEL 1: ZBufferImpl + Scene (Empty3 Software Rasterizer)
+    // MODEL 2: OpenGL (JOGL) + Scene (JOGL Hardware GL2/GLU)
+    // MODEL 3: LWJGL (OpenGL / Vulkan) + Scene (LWJGL 3 GLFW/GL30 + Vulkan GPU)
     // =========================================================================
 
     public enum RenderBackendType {
         ZBUFFER_SCENE("1. ZBufferImpl + Scene"),
-        JOGL_OPENGL_SCENE("2. OpenGL (JOGL) + Scene");
+        JOGL_OPENGL_SCENE("2. OpenGL (JOGL) + Scene"),
+        LWJGL_SCENE("3. LWJGL (OpenGL / Vulkan) + Scene");
 
         private final String displayName;
 
@@ -1878,13 +2937,32 @@ public class InteractiveHumanRenderer2 {
         }
 
         public RenderBackendType next() {
-            return this == ZBUFFER_SCENE ? JOGL_OPENGL_SCENE : ZBUFFER_SCENE;
+            switch (this) {
+                case ZBUFFER_SCENE:
+                    return JOGL_OPENGL_SCENE;
+                case JOGL_OPENGL_SCENE:
+                    return LWJGL_SCENE;
+                case LWJGL_SCENE:
+                default:
+                    return ZBUFFER_SCENE;
+            }
         }
 
         public static RenderBackendType fromString(String value) {
-            if (value == null) return ZBUFFER_SCENE;
+            if (value == null)
+                return ZBUFFER_SCENE;
             String clean = value.trim().toLowerCase().replaceAll("[_\\-\\s]", "");
             switch (clean) {
+                case "3":
+                case "lwjgl":
+                case "lwjgl3":
+                case "vulkan":
+                case "vk":
+                case "lwjglvulkan":
+                case "lwjglopengl":
+                case "lwjglscene":
+                case "model3":
+                    return LWJGL_SCENE;
                 case "2":
                 case "jogl":
                 case "opengl":
@@ -1923,7 +3001,8 @@ public class InteractiveHumanRenderer2 {
 
     /**
      * MODEL 1: Software 3D Renderer based on {@link ZBufferImpl} and {@link Scene}.
-     * Configured to match camera frustum, eye-space depth testing, and polygon rasterization with JOGL OpenGL.
+     * Configured to match camera frustum, eye-space depth testing, and polygon
+     * rasterization with JOGL OpenGL.
      */
     public static class ZBufferSceneRenderer implements GameSceneRenderer {
         @Override
@@ -1946,19 +3025,23 @@ public class InteractiveHumanRenderer2 {
             Point3D eye = baseCam.getEye() != null ? baseCam.getEye() : new Point3D(0.0, 1.5, -3.5);
             Point3D lookAt = baseCam.getLookat() != null ? baseCam.getLookat() : Point3D.O0;
             Point3D up = (baseCam.getVerticale() != null && baseCam.getVerticale().norme() > 1e-5)
-                    ? baseCam.getVerticale() : Point3D.Y;
+                    ? baseCam.getVerticale()
+                    : Point3D.Y;
 
-            // Ensure eye-space depth (-z_cam) and aspect-ratio-corrected horizontal FOV match OpenGL
+            // Ensure eye-space depth (-z_cam) and aspect-ratio-corrected horizontal FOV
+            // match OpenGL
             Camera alignedCamera = new Camera(eye, lookAt, up) {
                 @Override
                 public double distanceCamera(Point3D x3d) {
-                    if (x3d == null) return Double.NEGATIVE_INFINITY;
+                    if (x3d == null)
+                        return Double.NEGATIVE_INFINITY;
                     return -calculerPointDansRepere(x3d).getZ();
                 }
 
                 @Override
                 public one.empty3.library.Point coordinatesPointScreenPerspective(Point3D x3d, int la, int ha) {
-                    if (x3d == null || x3d.getZ() <= 0) return null;
+                    if (x3d == null || x3d.getZ() <= 0)
+                        return null;
                     return super.coordinatesPointScreenPerspective(x3d, la, ha);
                 }
             };
@@ -1972,7 +3055,8 @@ public class InteractiveHumanRenderer2 {
             ZBufferImpl zBuffer = new ZBufferImpl(w, h) {
                 @Override
                 public void draw(Representable r) {
-                    if (r == null) return;
+                    if (r == null)
+                        return;
                     if (r instanceof Scene sc) {
                         updatePerpective();
                         List<Representable> copy = new ArrayList<>(sc.getObjets().getData1d());
@@ -2009,12 +3093,14 @@ public class InteractiveHumanRenderer2 {
                                 for (double v = ps.getStartV(); v + ps.getIncrV() <= ps.getEndV(); v += ps.getIncrV()) {
                                     double u2 = u + ps.getIncrU();
                                     double v2 = v + ps.getIncrV();
-                                    if (u2 >= ps.getEndU() - ps.getIncrU() && ps.getTerminalU() != null && ps.getTerminalU().getElem() != null) {
+                                    if (u2 >= ps.getEndU() - ps.getIncrU() && ps.getTerminalU() != null
+                                            && ps.getTerminalU().getElem() != null) {
                                         Point3D pt = ps.getTerminalU().getElem().result(new Point3D(u2, v2, 0.0));
                                         u2 = pt.get(0);
                                         v2 = pt.get(1);
                                     }
-                                    if (v2 >= ps.getEndV() - ps.getIncrV() && ps.getTerminalV() != null && ps.getTerminalV().getElem() != null) {
+                                    if (v2 >= ps.getEndV() - ps.getIncrV() && ps.getTerminalV() != null
+                                            && ps.getTerminalV().getElem() != null) {
                                         Point3D pt = ps.getTerminalV().getElem().result(new Point3D(u2, v2, 0.0));
                                         u2 = pt.get(0);
                                         v2 = pt.get(1);
@@ -2042,8 +3128,10 @@ public class InteractiveHumanRenderer2 {
     }
 
     /**
-     * MODEL 2: Hardware-accelerated OpenGL 3D Renderer via JOGL ({@link GL2} / {@link GLU}) and {@link Scene}.
-     * Can be attached directly to a Swing {@link GLJPanel} / {@link GLAutoDrawable} as a {@link GLEventListener}
+     * MODEL 2: Hardware-accelerated OpenGL 3D Renderer via JOGL ({@link GL2} /
+     * {@link GLU}) and {@link Scene}.
+     * Can be attached directly to a Swing {@link GLJPanel} / {@link GLAutoDrawable}
+     * as a {@link GLEventListener}
      * OR used offscreen via {@link #renderScene(Scene, Camera, int, int)}.
      */
     public static class JoglSceneRenderer implements GameSceneRenderer, GLEventListener {
@@ -2052,7 +3140,8 @@ public class InteractiveHumanRenderer2 {
         private volatile Camera activeCamera;
         private Runnable postDisplayCallback;
 
-        // Lazy offscreen drawable for snapshots/batch exports when rendering to BufferedImage
+        // Lazy offscreen drawable for snapshots/batch exports when rendering to
+        // BufferedImage
         private GLOffscreenAutoDrawable offscreenDrawable;
         private int offscreenWidth = -1;
         private int offscreenHeight = -1;
@@ -2112,7 +3201,8 @@ public class InteractiveHumanRenderer2 {
         @Override
         public void reshape(GLAutoDrawable drawable, int x, int y, int width, int height) {
             GL2 gl = drawable.getGL().getGL2();
-            if (height <= 0) height = 1;
+            if (height <= 0)
+                height = 1;
             gl.glViewport(0, 0, width, height);
         }
 
@@ -2184,7 +3274,8 @@ public class InteractiveHumanRenderer2 {
             caps.setFBO(true);
             caps.setDoubleBuffered(false);
             GLDrawableFactory factory = GLDrawableFactory.getFactory(caps.getGLProfile());
-            offscreenDrawable = factory.createOffscreenAutoDrawable(null, caps, null, Math.max(1, width), Math.max(1, height));
+            offscreenDrawable = factory.createOffscreenAutoDrawable(null, caps, null, Math.max(1, width),
+                    Math.max(1, height));
             offscreenDrawable.addGLEventListener(this);
             offscreenWidth = width;
             offscreenHeight = height;
@@ -2203,11 +3294,14 @@ public class InteractiveHumanRenderer2 {
 
         /**
          * Renders an Empty3 {@link Scene} and {@link Camera} using OpenGL {@link GL2}
-         * with the exact same camera projection, frustum angles, and color/lighting rules as {@link ZBufferImpl}.
+         * with the exact same camera projection, frustum angles, and color/lighting
+         * rules as {@link ZBufferImpl}.
          */
         public static void drawSceneOpenGL(GL2 gl, GLU glu, Scene scene, Camera camera, int width, int height) {
-            if (height <= 0) height = 1;
-            if (width <= 0) width = 1;
+            if (height <= 0)
+                height = 1;
+            if (width <= 0)
+                width = 1;
             if (scene != null && scene.texture() != null) {
                 int bgRgb = scene.texture().getColorAt(0.5, 0.5);
                 float r = ((bgRgb >> 16) & 0xFF) / 255.0f;
@@ -2221,7 +3315,8 @@ public class InteractiveHumanRenderer2 {
             gl.glViewport(0, 0, width, height);
             gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
 
-            if (scene == null) return;
+            if (scene == null)
+                return;
 
             Camera cam = (camera != null) ? camera : scene.cameraActive();
             if (cam == null) {
@@ -2254,8 +3349,7 @@ public class InteractiveHumanRenderer2 {
             glu.gluLookAt(
                     eye.getX(), eye.getY(), eye.getZ(),
                     lookAt.getX(), lookAt.getY(), lookAt.getZ(),
-                    up.getX(), up.getY(), up.getZ()
-            );
+                    up.getX(), up.getY(), up.getZ());
 
             List<Representable> objets;
             try {
@@ -2269,8 +3363,10 @@ public class InteractiveHumanRenderer2 {
             }
         }
 
-        private static void drawRepresentable(GL2 gl, Scene scene, Point3D camEye, Representable rep, ITexture fallbackTex) {
-            if (rep == null) return;
+        private static void drawRepresentable(GL2 gl, Scene scene, Point3D camEye, Representable rep,
+                ITexture fallbackTex) {
+            if (rep == null)
+                return;
             ITexture tex = rep.texture() != null ? rep.texture() : fallbackTex;
 
             if (rep instanceof Polygon) {
@@ -2311,11 +3407,12 @@ public class InteractiveHumanRenderer2 {
         }
 
         /**
-         * Applies exact Empty3 texture color and optional {@link Scene#lumiereTotaleCouleur} lighting,
-         * matching {@link ZBufferImpl#testDeep}.
+         * Applies exact Empty3 texture color and optional
+         * {@link Scene#lumiereTotaleCouleur} lighting,
+         * matching {@link ZBufferImpl}.
          */
         private static void applyEmpty3Color(GL2 gl, Scene scene, Point3D camEye, ITexture tex, double u, double v,
-                                             Point3D p0, Point3D p1, Point3D p2) {
+                Point3D p0, Point3D p1, Point3D p2) {
             int cc = (tex != null) ? tex.getColorAt(u, v) : 0xFFCCCCCC;
             if (scene != null && scene.lumieres() != null && !scene.lumieres().isEmpty() && p0 != null) {
                 Point3D n = null;
@@ -2340,7 +3437,8 @@ public class InteractiveHumanRenderer2 {
 
         private static void drawPolygon(GL2 gl, Scene scene, Point3D camEye, Polygon poly, ITexture fallbackTex) {
             List<Point3D> pts = poly.getPoints().getData1d();
-            if (pts == null || pts.size() < 3) return;
+            if (pts == null || pts.size() < 3)
+                return;
             ITexture tex = poly.texture() != null ? poly.texture() : fallbackTex;
 
             int n = pts.size();
@@ -2385,7 +3483,11 @@ public class InteractiveHumanRenderer2 {
             }
         }
 
-        private static void drawParametricSurface(GL2 gl, Scene scene, Point3D camEye, ParametricSurface s, ITexture fallbackTex) {
+        /**
+         * Renders parametric surface mesh with texture and lighting
+         */
+        private static void drawParametricSurface(GL2 gl, Scene scene, Point3D camEye, ParametricSurface s,
+                ITexture fallbackTex) {
             ITexture tex = s.texture() != null ? s.texture() : fallbackTex;
             double startU = s.getStartU();
             double endU = s.getEndU();
@@ -2415,7 +3517,8 @@ public class InteractiveHumanRenderer2 {
                     Point3D p11 = s.transformVec(s.calculerPoint3D(u2, v2));
                     Point3D p01 = s.transformVec(s.calculerPoint3D(u, v2));
 
-                    if (p00 == null || p10 == null || p11 == null || p01 == null) continue;
+                    if (p00 == null || p10 == null || p11 == null || p01 == null)
+                        continue;
 
                     double uMid = 0.5 * (u + u2);
                     double vMid = 0.5 * (v + v2);
@@ -2435,9 +3538,11 @@ public class InteractiveHumanRenderer2 {
         }
 
         private static void drawTri(GL2 gl, Scene scene, Point3D camEye, TRI tri, ITexture fallbackTex) {
-            if (tri == null || tri.getSommet() == null) return;
+            if (tri == null || tri.getSommet() == null)
+                return;
             List<Point3D> pts = tri.getSommet().getData1d();
-            if (pts == null || pts.size() < 3) return;
+            if (pts == null || pts.size() < 3)
+                return;
             ITexture tex = tri.texture() != null ? tri.texture() : fallbackTex;
             Point3D p0 = pts.get(0);
             Point3D p1 = pts.get(1);
@@ -2451,14 +3556,17 @@ public class InteractiveHumanRenderer2 {
         }
 
         private static void drawTriObject(GL2 gl, Scene scene, Point3D camEye, TRIObject obj, ITexture fallbackTex) {
-            if (obj == null || obj.getTriangles() == null) return;
+            if (obj == null || obj.getTriangles() == null)
+                return;
             for (TRI t : obj.getTriangles()) {
                 drawTri(gl, scene, camEye, t, fallbackTex);
             }
         }
 
-        private static void drawTriGenerateur(GL2 gl, Scene scene, Point3D camEye, TRIObjetGenerateur gen, ITexture fallbackTex) {
-            if (gen == null) return;
+        private static void drawTriGenerateur(GL2 gl, Scene scene, Point3D camEye, TRIObjetGenerateur gen,
+                ITexture fallbackTex) {
+            if (gen == null)
+                return;
             TRI[] tris = new TRI[2];
             for (int i = 0; i < gen.getMaxX(); i++) {
                 for (int j = 0; j < gen.getMaxY(); j++) {
@@ -2471,11 +3579,14 @@ public class InteractiveHumanRenderer2 {
             }
         }
 
-        private static void drawLineSegment(GL2 gl, Scene scene, Point3D camEye, LineSegment seg, ITexture fallbackTex) {
-            if (seg == null) return;
+        private static void drawLineSegment(GL2 gl, Scene scene, Point3D camEye, LineSegment seg,
+                ITexture fallbackTex) {
+            if (seg == null)
+                return;
             Point3D p1 = seg.getOrigine();
             Point3D p2 = seg.getExtremite();
-            if (p1 == null || p2 == null) return;
+            if (p1 == null || p2 == null)
+                return;
             ITexture tex = seg.texture() != null ? seg.texture() : fallbackTex;
             applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, p1, p2, null);
             gl.glBegin(GL2.GL_LINES);
@@ -2484,13 +3595,17 @@ public class InteractiveHumanRenderer2 {
             gl.glEnd();
         }
 
-        private static void drawParametricCurve(GL2 gl, Scene scene, Point3D camEye, ParametricCurve curve, ITexture fallbackTex) {
-            if (curve == null) return;
+        private static void drawParametricCurve(GL2 gl, Scene scene, Point3D camEye, ParametricCurve curve,
+                ITexture fallbackTex) {
+            if (curve == null)
+                return;
             ITexture tex = curve.texture() != null ? curve.texture() : fallbackTex;
             double start = curve.start();
             double end = curve.endU();
-            double step = (curve.getIncrU() != null && curve.getIncrU().getElem() != null && curve.getIncrU().getElem() > 1e-4)
-                    ? curve.getIncrU().getElem() : 0.05;
+            double step = (curve.getIncrU() != null && curve.getIncrU().getElem() != null
+                    && curve.getIncrU().getElem() > 1e-4)
+                            ? curve.getIncrU().getElem()
+                            : 0.05;
             applyEmpty3Color(gl, scene, camEye, tex, 0.5, 0.5, null, null, null);
             gl.glBegin(GL2.GL_LINE_STRIP);
             for (double t = start; t <= end + 1e-7; t += step) {
@@ -2510,14 +3625,557 @@ public class InteractiveHumanRenderer2 {
     }
 
     /**
+     * MODEL 3: Hardware-accelerated LWJGL 3 Renderer ({@link GLFW} +
+     * {@link GL11}/{@link GL30} + {@link VK10} Vulkan GPU context)
+     * operating on an Empty3 {@link Scene} and {@link Camera}.
+     * Probes the system Vulkan physical GPU via {@link VK10#vkCreateInstance} /
+     * {@link VK10#vkEnumeratePhysicalDevices}
+     * and renders the 3D scene via an offscreen GLFW/OpenGL Framebuffer Object
+     * (FBO) with 24-bit depth buffer,
+     * allowing seamless real-time display inside Swing as well as headless batch
+     * exports.
+     */
+    public static class LwjglSceneRenderer implements GameSceneRenderer {
+        private long glfwWindow = 0L;
+        private org.lwjgl.opengl.GLCapabilities glCaps = null;
+        private int fboId = 0;
+        private int colorTexId = 0;
+        private int depthRboId = 0;
+        private int fboWidth = -1;
+        private int fboHeight = -1;
+        private java.nio.ByteBuffer readPixelsBuffer = null;
+
+        private boolean vulkanChecked = false;
+        private VkInstance vkInstance = null;
+        private String vulkanDeviceSummary = "LWJGL 3 (OpenGL / Vulkan)";
+
+        @Override
+        public RenderBackendType getBackendType() {
+            return RenderBackendType.LWJGL_SCENE;
+        }
+
+        public synchronized String getVulkanDeviceSummary() {
+            if (!vulkanChecked) {
+                probeVulkanHardware();
+            }
+            return vulkanDeviceSummary;
+        }
+
+        private void probeVulkanHardware() {
+            vulkanChecked = true;
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                VkApplicationInfo appInfo = VkApplicationInfo.calloc(stack)
+                        .sType(VK10.VK_STRUCTURE_TYPE_APPLICATION_INFO)
+                        .pApplicationName(stack.UTF8("Empty3-InteractiveHumanRenderer2"))
+                        .applicationVersion(VK10.VK_MAKE_VERSION(1, 0, 0))
+                        .pEngineName(stack.UTF8("Empty3-LWJGL3"))
+                        .engineVersion(VK10.VK_MAKE_VERSION(1, 0, 0))
+                        .apiVersion(VK10.VK_API_VERSION_1_0);
+
+                VkInstanceCreateInfo createInfo = VkInstanceCreateInfo.calloc(stack)
+                        .sType(VK10.VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO)
+                        .pApplicationInfo(appInfo);
+
+                PointerBuffer pInstance = stack.mallocPointer(1);
+                int err = VK10.vkCreateInstance(createInfo, null, pInstance);
+                if (err == VK10.VK_SUCCESS) {
+                    vkInstance = new VkInstance(pInstance.get(0), createInfo);
+                    java.nio.IntBuffer pDeviceCount = stack.mallocInt(1);
+                    if (VK10.vkEnumeratePhysicalDevices(vkInstance, pDeviceCount, null) == VK10.VK_SUCCESS
+                            && pDeviceCount.get(0) > 0) {
+                        PointerBuffer pDevices = stack.mallocPointer(pDeviceCount.get(0));
+                        VK10.vkEnumeratePhysicalDevices(vkInstance, pDeviceCount, pDevices);
+                        VkPhysicalDevice physDev = new VkPhysicalDevice(pDevices.get(0), vkInstance);
+                        VkPhysicalDeviceProperties props = VkPhysicalDeviceProperties.calloc(stack);
+                        VK10.vkGetPhysicalDeviceProperties(physDev, props);
+                        int apiVer = props.apiVersion();
+                        String gpuName = props.deviceNameString();
+                        vulkanDeviceSummary = String.format("Vulkan %d.%d (%s) + LWJGL GL",
+                                VK10.VK_VERSION_MAJOR(apiVer), VK10.VK_VERSION_MINOR(apiVer), gpuName);
+                        System.out.println("[LwjglSceneRenderer] Detected Vulkan GPU: " + vulkanDeviceSummary);
+                    } else {
+                        vulkanDeviceSummary = "Vulkan Instance Active + LWJGL OpenGL";
+                    }
+                } else {
+                    vulkanDeviceSummary = "LWJGL OpenGL (Vulkan driver code " + err + ")";
+                }
+            } catch (Throwable t) {
+                vulkanDeviceSummary = "LWJGL OpenGL Hardware Context";
+            }
+        }
+
+        private void ensureGlfwAndFbo(int width, int height) {
+            if (!vulkanChecked) {
+                probeVulkanHardware();
+            }
+            if (glfwWindow == 0L) {
+                if (!GLFW.glfwInit()) {
+                    throw new IllegalStateException("Unable to initialize GLFW for LWJGL 3 renderer");
+                }
+                GLFW.glfwDefaultWindowHints();
+                GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, GLFW.GLFW_FALSE);
+                GLFW.glfwWindowHint(GLFW.GLFW_RESIZABLE, GLFW.GLFW_FALSE);
+                GLFW.glfwWindowHint(GLFW.GLFW_DEPTH_BITS, 24);
+                glfwWindow = GLFW.glfwCreateWindow(Math.max(1, width), Math.max(1, height), "Empty3-LWJGL3", 0L, 0L);
+                if (glfwWindow == 0L) {
+                    throw new IllegalStateException("Failed to create hidden GLFW window for LWJGL 3 renderer");
+                }
+                GLFW.glfwMakeContextCurrent(glfwWindow);
+                glCaps = org.lwjgl.opengl.GL.createCapabilities();
+            } else {
+                GLFW.glfwMakeContextCurrent(glfwWindow);
+                org.lwjgl.opengl.GL.setCapabilities(glCaps);
+            }
+
+            if (fboId == 0 || fboWidth != width || fboHeight != height) {
+                if (fboId != 0) {
+                    GL30.glDeleteFramebuffers(fboId);
+                    GL11.glDeleteTextures(colorTexId);
+                    GL30.glDeleteRenderbuffers(depthRboId);
+                }
+                fboWidth = width;
+                fboHeight = height;
+
+                fboId = GL30.glGenFramebuffers();
+                GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fboId);
+
+                colorTexId = GL11.glGenTextures();
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D, colorTexId);
+                GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, width, height, 0,
+                        GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+                GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D,
+                        colorTexId, 0);
+
+                depthRboId = GL30.glGenRenderbuffers();
+                GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, depthRboId);
+                GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, GL30.GL_DEPTH_COMPONENT24, width, height);
+                GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL30.GL_RENDERBUFFER,
+                        depthRboId);
+
+                int status = GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER);
+                if (status != GL30.GL_FRAMEBUFFER_COMPLETE) {
+                    throw new IllegalStateException("LWJGL 3 FBO incomplete, status=" + status);
+                }
+                readPixelsBuffer = BufferUtils.createByteBuffer(width * height * 4);
+            } else {
+                GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fboId);
+            }
+        }
+
+        @Override
+        public synchronized BufferedImage renderScene(Scene scene, Camera camera, int width, int height) {
+            int w = Math.max(1, width);
+            int h = Math.max(1, height);
+            if (scene == null) {
+                return new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            }
+            try {
+                ensureGlfwAndFbo(w, h);
+                drawSceneLwjglOpenGL(scene, camera, w, h);
+                GL11.glFlush();
+                GL11.glFinish();
+
+                readPixelsBuffer.clear();
+                GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+                GL11.glReadPixels(0, 0, w, h, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, readPixelsBuffer);
+
+                BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+                int[] rgbLine = new int[w];
+                for (int y = 0; y < h; y++) {
+                    int srcRow = (h - 1 - y) * w * 4;
+                    for (int x = 0; x < w; x++) {
+                        int idx = srcRow + x * 4;
+                        int r = readPixelsBuffer.get(idx) & 0xFF;
+                        int g = readPixelsBuffer.get(idx + 1) & 0xFF;
+                        int b = readPixelsBuffer.get(idx + 2) & 0xFF;
+                        rgbLine[x] = (0xFF << 24) | (r << 16) | (g << 8) | b;
+                    }
+                    out.setRGB(0, y, w, 1, rgbLine, 0, w);
+                }
+                return out;
+            } catch (Throwable t) {
+                System.err.println("[LwjglSceneRenderer] LWJGL fallback to ZBufferImpl: " + t.getMessage());
+                return zBufferSceneRenderer.renderScene(scene, camera, w, h);
+            } finally {
+                if (glfwWindow != 0L) {
+                    try {
+                        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
+                        GLFW.glfwMakeContextCurrent(0L);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        }
+
+        @Override
+        public synchronized void dispose() {
+            try {
+                if (glfwWindow != 0L) {
+                    GLFW.glfwMakeContextCurrent(glfwWindow);
+                    org.lwjgl.opengl.GL.setCapabilities(glCaps);
+                    if (fboId != 0) {
+                        GL30.glDeleteFramebuffers(fboId);
+                        GL11.glDeleteTextures(colorTexId);
+                        GL30.glDeleteRenderbuffers(depthRboId);
+                        fboId = 0;
+                    }
+                    GLFW.glfwMakeContextCurrent(0L);
+                    GLFW.glfwDestroyWindow(glfwWindow);
+                    glfwWindow = 0L;
+                }
+                if (vkInstance != null) {
+                    VK10.vkDestroyInstance(vkInstance, null);
+                    vkInstance = null;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
+        private static void drawSceneLwjglOpenGL(Scene scene, Camera camera, int width, int height) {
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glShadeModel(GL11.GL_FLAT);
+            GL11.glHint(GL11.GL_PERSPECTIVE_CORRECTION_HINT, GL11.GL_NICEST);
+
+            if (scene != null && scene.texture() != null) {
+                int bgRgb = scene.texture().getColorAt(0.5, 0.5);
+                float r = ((bgRgb >> 16) & 0xFF) / 255.0f;
+                float g = ((bgRgb >> 8) & 0xFF) / 255.0f;
+                float b = (bgRgb & 0xFF) / 255.0f;
+                GL11.glClearColor(r, g, b, 1.0f);
+            } else {
+                GL11.glClearColor(0.55f, 0.78f, 0.96f, 1.0f);
+            }
+
+            GL11.glViewport(0, 0, width, height);
+            GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+
+            Camera cam = (camera != null) ? camera : scene.cameraActive();
+            if (cam == null) {
+                cam = new Camera(new Point3D(0.0, 1.5, -3.5), new Point3D(0.0, 0.9, 0.5), Point3D.Y);
+            }
+
+            double angleY = (cam.getAngleY() != null && cam.getAngleY() > 1e-4) ? cam.getAngleY() : (Math.PI / 4.0);
+            double angleX = Math.atan(Math.tan(angleY) * width / (double) height);
+            double near = 0.1;
+            double far = 1000.0;
+            double halfW = near * Math.tan(angleX);
+            double halfH = near * Math.tan(angleY);
+
+            GL11.glMatrixMode(GL11.GL_PROJECTION);
+            GL11.glLoadIdentity();
+            GL11.glFrustum(-halfW, halfW, -halfH, halfH, near, far);
+            GL11.glScalef(-1.0f, 1.0f, 1.0f);
+
+            GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            GL11.glLoadIdentity();
+
+            Point3D eye = cam.getEye() != null ? cam.getEye() : new Point3D(0.0, 1.5, -3.5);
+            Point3D lookAt = cam.getLookat() != null ? cam.getLookat() : Point3D.O0;
+            Point3D up = cam.getVerticale() != null ? cam.getVerticale() : Point3D.Y;
+            if (up.norme() < 1e-5) {
+                up = Point3D.Y;
+            }
+
+            applyLookAtLwjgl(eye, lookAt, up);
+
+            List<Representable> objets;
+            try {
+                objets = new ArrayList<>(scene.getObjets().getData1d());
+            } catch (Exception e) {
+                return;
+            }
+
+            for (Representable rep : objets) {
+                drawRepresentableLwjgl(scene, eye, rep, scene.texture());
+            }
+        }
+
+        private static void applyLookAtLwjgl(Point3D eye, Point3D center, Point3D upVec) {
+            double fx = center.getX() - eye.getX();
+            double fy = center.getY() - eye.getY();
+            double fz = center.getZ() - eye.getZ();
+            double fLen = Math.sqrt(fx * fx + fy * fy + fz * fz);
+            if (fLen > 1e-9) {
+                fx /= fLen;
+                fy /= fLen;
+                fz /= fLen;
+            }
+
+            double ux = upVec.getX();
+            double uy = upVec.getY();
+            double uz = upVec.getZ();
+
+            // s = f x up
+            double sx = fy * uz - fz * uy;
+            double sy = fz * ux - fx * uz;
+            double sz = fx * uy - fy * ux;
+            double sLen = Math.sqrt(sx * sx + sy * sy + sz * sz);
+            if (sLen > 1e-9) {
+                sx /= sLen;
+                sy /= sLen;
+                sz /= sLen;
+            }
+
+            // u = s x f
+            double upX = sy * fz - sz * fy;
+            double upY = sz * fx - sx * fz;
+            double upZ = sx * fy - sy * fx;
+
+            double[] m = new double[] {
+                    sx, upX, -fx, 0.0,
+                    sy, upY, -fy, 0.0,
+                    sz, upZ, -fz, 0.0,
+                    0.0, 0.0, 0.0, 1.0
+            };
+            GL11.glMultMatrixd(m);
+            GL11.glTranslated(-eye.getX(), -eye.getY(), -eye.getZ());
+        }
+
+        private static void drawRepresentableLwjgl(Scene scene, Point3D camEye, Representable rep,
+                ITexture fallbackTex) {
+            if (rep == null)
+                return;
+            ITexture tex = rep.texture() != null ? rep.texture() : fallbackTex;
+
+            if (rep instanceof Polygon) {
+                drawPolygonLwjgl(scene, camEye, (Polygon) rep, tex);
+            } else if (rep instanceof TRI) {
+                drawTriLwjgl(scene, camEye, (TRI) rep, tex);
+            } else if (rep instanceof TRIObject) {
+                TRIObject obj = (TRIObject) rep;
+                if (obj.getTriangles() != null) {
+                    for (TRI t : obj.getTriangles()) {
+                        drawTriLwjgl(scene, camEye, t, tex);
+                    }
+                }
+            } else if (rep instanceof TRIGenerable) {
+                TRIObject generated = ((TRIGenerable) rep).generate();
+                if (generated != null && generated.getTriangles() != null) {
+                    for (TRI t : generated.getTriangles()) {
+                        drawTriLwjgl(scene, camEye, t, tex);
+                    }
+                }
+            } else if (rep instanceof TRIObjetGenerateur) {
+                TRIObjetGenerateur gen = (TRIObjetGenerateur) rep;
+                TRI[] tris = new TRI[2];
+                for (int i = 0; i < gen.getMaxX(); i++) {
+                    for (int j = 0; j < gen.getMaxY(); j++) {
+                        tris[0] = new TRI(Point3D.INFINI, Point3D.INFINI, Point3D.INFINI);
+                        tris[1] = new TRI(Point3D.INFINI, Point3D.INFINI, Point3D.INFINI);
+                        gen.getTris(i, j, tris);
+                        drawTriLwjgl(scene, camEye, tris[0], tex);
+                        drawTriLwjgl(scene, camEye, tris[1], tex);
+                    }
+                }
+            } else if (rep instanceof TRIConteneur) {
+                Iterable<TRI> iterable = ((TRIConteneur) rep).iterable();
+                if (iterable != null) {
+                    for (TRI t : iterable) {
+                        drawTriLwjgl(scene, camEye, t, tex);
+                    }
+                }
+            } else if (rep instanceof ParametricSurface) {
+                drawParametricSurfaceLwjgl(scene, camEye, (ParametricSurface) rep, tex);
+            } else if (rep instanceof LineSegment) {
+                LineSegment seg = (LineSegment) rep;
+                Point3D p1 = seg.getOrigine();
+                Point3D p2 = seg.getExtremite();
+                if (p1 != null && p2 != null) {
+                    applyEmpty3ColorLwjgl(scene, camEye, tex, 0.5, 0.5, p1, p2, null);
+                    GL11.glBegin(GL11.GL_LINES);
+                    emitVertexLwjgl(p1);
+                    emitVertexLwjgl(p2);
+                    GL11.glEnd();
+                }
+            } else if (rep instanceof ParametricCurve) {
+                ParametricCurve curve = (ParametricCurve) rep;
+                double start = curve.start();
+                double end = curve.endU();
+                double step = (curve.getIncrU() != null && curve.getIncrU().getElem() != null
+                        && curve.getIncrU().getElem() > 1e-4)
+                                ? curve.getIncrU().getElem()
+                                : 0.05;
+                applyEmpty3ColorLwjgl(scene, camEye, tex, 0.5, 0.5, null, null, null);
+                GL11.glBegin(GL11.GL_LINE_STRIP);
+                for (double t = start; t <= end + 1e-7; t += step) {
+                    emitVertexLwjgl(curve.calculerPoint3D(Math.min(end, t)));
+                }
+                GL11.glEnd();
+            } else if (rep instanceof RepresentableConteneur) {
+                RepresentableConteneur rc = (RepresentableConteneur) rep;
+                try {
+                    for (Representable child : rc.getListRepresentable()) {
+                        drawRepresentableLwjgl(scene, camEye, child, tex);
+                    }
+                } catch (ConcurrentModificationException ignored) {
+                }
+            }
+        }
+
+        private static void applyEmpty3ColorLwjgl(Scene scene, Point3D camEye, ITexture tex, double u, double v,
+                Point3D p0, Point3D p1, Point3D p2) {
+            int cc = (tex != null) ? tex.getColorAt(u, v) : 0xFFCCCCCC;
+            if (scene != null && scene.lumieres() != null && !scene.lumieres().isEmpty() && p0 != null) {
+                Point3D n = null;
+                if (p1 != null && p2 != null) {
+                    n = p2.moins(p0).prodVect(p1.moins(p0)).norme1();
+                }
+                if (n == null || n.norme() == 0) {
+                    n = camEye != null ? p0.moins(camEye) : Point3D.Z;
+                } else if (camEye != null && camEye.norme() > 0 && n.norme1().dot(camEye.norme1()) < 0) {
+                    n = n.mult(-1);
+                }
+                cc = scene.lumiereTotaleCouleur(cc | 0xff000000, p0, n);
+            } else {
+                cc = cc | 0xff000000;
+            }
+            float r = ((cc >> 16) & 0xFF) / 255.0f;
+            float g = ((cc >> 8) & 0xFF) / 255.0f;
+            float b = (cc & 0xFF) / 255.0f;
+            GL11.glColor3f(r, g, b);
+        }
+
+        private static void drawPolygonLwjgl(Scene scene, Point3D camEye, Polygon poly, ITexture fallbackTex) {
+            List<Point3D> pts = poly.getPoints().getData1d();
+            if (pts == null || pts.size() < 3)
+                return;
+            ITexture tex = poly.texture() != null ? poly.texture() : fallbackTex;
+            int n = pts.size();
+            if (n == 3) {
+                Point3D p0 = poly.transformVec(pts.get(0));
+                Point3D p1 = poly.transformVec(pts.get(1));
+                Point3D p2 = poly.transformVec(pts.get(2));
+                GL11.glBegin(GL11.GL_TRIANGLES);
+                applyEmpty3ColorLwjgl(scene, camEye, tex, 0.5, 0.5, p0, p1, p2);
+                emitVertexLwjgl(p0);
+                emitVertexLwjgl(p1);
+                emitVertexLwjgl(p2);
+                GL11.glEnd();
+            } else if (n == 4) {
+                Point3D p0 = poly.transformVec(pts.get(0));
+                Point3D p1 = poly.transformVec(pts.get(1));
+                Point3D p2 = poly.transformVec(pts.get(2));
+                Point3D p3 = poly.transformVec(pts.get(3));
+                GL11.glBegin(GL11.GL_TRIANGLES);
+                applyEmpty3ColorLwjgl(scene, camEye, tex, 0.25, 0.25, p0, p1, p2);
+                emitVertexLwjgl(p0);
+                emitVertexLwjgl(p1);
+                emitVertexLwjgl(p2);
+                applyEmpty3ColorLwjgl(scene, camEye, tex, 0.75, 0.75, p0, p2, p3);
+                emitVertexLwjgl(p0);
+                emitVertexLwjgl(p2);
+                emitVertexLwjgl(p3);
+                GL11.glEnd();
+            } else {
+                Point3D p0 = poly.transformVec(pts.get(0));
+                GL11.glBegin(GL11.GL_TRIANGLES);
+                for (int i = 1; i < n - 1; i++) {
+                    Point3D p1 = poly.transformVec(pts.get(i));
+                    Point3D p2 = poly.transformVec(pts.get(i + 1));
+                    applyEmpty3ColorLwjgl(scene, camEye, tex, 0.5, 0.5, p0, p1, p2);
+                    emitVertexLwjgl(p0);
+                    emitVertexLwjgl(p1);
+                    emitVertexLwjgl(p2);
+                }
+                GL11.glEnd();
+            }
+        }
+
+        private static void drawTriLwjgl(Scene scene, Point3D camEye, TRI tri, ITexture fallbackTex) {
+            if (tri == null || tri.getSommet() == null)
+                return;
+            List<Point3D> pts = tri.getSommet().getData1d();
+            if (pts == null || pts.size() < 3)
+                return;
+            ITexture tex = tri.texture() != null ? tri.texture() : fallbackTex;
+            Point3D p0 = pts.get(0);
+            Point3D p1 = pts.get(1);
+            Point3D p2 = pts.get(2);
+            GL11.glBegin(GL11.GL_TRIANGLES);
+            applyEmpty3ColorLwjgl(scene, camEye, tex, 0.5, 0.5, p0, p1, p2);
+            emitVertexLwjgl(p0);
+            emitVertexLwjgl(p1);
+            emitVertexLwjgl(p2);
+            GL11.glEnd();
+        }
+
+        private static void drawParametricSurfaceLwjgl(Scene scene, Point3D camEye, ParametricSurface s,
+                ITexture fallbackTex) {
+            ITexture tex = s.texture() != null ? s.texture() : fallbackTex;
+            double startU = s.getStartU();
+            double endU = s.getEndU();
+            double incrU = s.getIncrU() > 0.1 ? s.getIncrU() : 0.1;
+            double startV = s.getStartV();
+            double endV = s.getEndV();
+            double incrV = s.getIncrV() > 0.1 ? s.getIncrV() : 0.1;
+
+            GL11.glBegin(GL11.GL_TRIANGLES);
+            for (double u = startU; u + incrU <= endU; u += incrU) {
+                for (double v = startV; v + incrV <= endV; v += incrV) {
+                    double u2 = u + incrU;
+                    double v2 = v + incrV;
+                    if (u2 >= endU - incrU && s.getTerminalU() != null && s.getTerminalU().getElem() != null) {
+                        Point3D pt = s.getTerminalU().getElem().result(new Point3D(u2, v2, 0.0));
+                        u2 = pt.get(0);
+                        v2 = pt.get(1);
+                    }
+                    if (v2 >= endV - incrV && s.getTerminalV() != null && s.getTerminalV().getElem() != null) {
+                        Point3D pt = s.getTerminalV().getElem().result(new Point3D(u2, v2, 0.0));
+                        u2 = pt.get(0);
+                        v2 = pt.get(1);
+                    }
+
+                    Point3D p00 = s.transformVec(s.calculerPoint3D(u, v));
+                    Point3D p10 = s.transformVec(s.calculerPoint3D(u2, v));
+                    Point3D p11 = s.transformVec(s.calculerPoint3D(u2, v2));
+                    Point3D p01 = s.transformVec(s.calculerPoint3D(u, v2));
+
+                    if (p00 == null || p10 == null || p11 == null || p01 == null)
+                        continue;
+
+                    double uMid = 0.5 * (u + u2);
+                    double vMid = 0.5 * (v + v2);
+
+                    applyEmpty3ColorLwjgl(scene, camEye, tex, uMid, vMid, p00, p10, p11);
+                    emitVertexLwjgl(p00);
+                    emitVertexLwjgl(p10);
+                    emitVertexLwjgl(p11);
+
+                    applyEmpty3ColorLwjgl(scene, camEye, tex, uMid, vMid, p00, p11, p01);
+                    emitVertexLwjgl(p00);
+                    emitVertexLwjgl(p11);
+                    emitVertexLwjgl(p01);
+                }
+            }
+            GL11.glEnd();
+        }
+
+        private static void emitVertexLwjgl(Point3D p) {
+            if (p != null) {
+                GL11.glVertex3d(p.getX(), p.getY(), p.getZ());
+            }
+        }
+    }
+
+    /**
      * Factory and active renderer holder for batch exports and CLI commands.
      */
     private static volatile RenderBackendType activeRenderBackend = RenderBackendType.ZBUFFER_SCENE;
     private static final ZBufferSceneRenderer zBufferSceneRenderer = new ZBufferSceneRenderer();
     private static final JoglSceneRenderer joglSceneRenderer = new JoglSceneRenderer();
+    private static final LwjglSceneRenderer lwjglSceneRenderer = new LwjglSceneRenderer();
 
     public static GameSceneRenderer getRenderer(RenderBackendType type) {
-        return (type == RenderBackendType.JOGL_OPENGL_SCENE) ? joglSceneRenderer : zBufferSceneRenderer;
+        if (type == RenderBackendType.JOGL_OPENGL_SCENE) {
+            return joglSceneRenderer;
+        } else if (type == RenderBackendType.LWJGL_SCENE) {
+            return lwjglSceneRenderer;
+        }
+        return zBufferSceneRenderer;
     }
 
     public static GameSceneRenderer getActiveRenderer() {
@@ -2564,11 +4222,13 @@ public class InteractiveHumanRenderer2 {
         private int cameraMode = 0; // 0 = Smart Auto Chase, 1 = Close Follow, 2 = Scenic Garden & House Overview
         private boolean showRoof = true;
 
-        public InteractiveGameWindow(CharacterController character, PoseTransitionController animator, int width, int height) {
+        public InteractiveGameWindow(CharacterController character, PoseTransitionController animator, int width,
+                int height) {
             this(character, animator, width, height, getActiveRenderBackend());
         }
 
-        public InteractiveGameWindow(CharacterController character, PoseTransitionController animator, int width, int height, RenderBackendType initialBackend) {
+        public InteractiveGameWindow(CharacterController character, PoseTransitionController animator, int width,
+                int height, RenderBackendType initialBackend) {
             super("Empty3 - Interactive Human in House & Garden");
             this.character = character;
             this.animator = animator;
@@ -2600,6 +4260,7 @@ public class InteractiveHumanRenderer2 {
                 public void windowClosing(WindowEvent e) {
                     running.set(false);
                     joglSceneRenderer.dispose();
+                    lwjglSceneRenderer.dispose();
                 }
             });
             startRenderLoop();
@@ -2620,13 +4281,15 @@ public class InteractiveHumanRenderer2 {
                 joglPanel.addGLEventListener(windowJoglRenderer);
                 viewportContainer.add(joglPanel, CARD_JOGL);
             } catch (Throwable t) {
-                System.err.println("[InteractiveGameWindow] JOGL GLJPanel unavailable, using offscreen/ZBuffer canvas: " + t.getMessage());
+                System.err.println("[InteractiveGameWindow] JOGL GLJPanel unavailable, using offscreen/ZBuffer canvas: "
+                        + t.getMessage());
                 joglPanel = null;
             }
         }
 
         public synchronized void setRenderBackend(RenderBackendType backend) {
-            if (backend == null) return;
+            if (backend == null)
+                return;
             this.renderBackend = backend;
             setActiveRenderBackend(backend);
             SwingUtilities.invokeLater(this::applyRenderBackendView);
@@ -2721,17 +4384,32 @@ public class InteractiveHumanRenderer2 {
                 case KeyEvent.VK_B:
                     character.walkAndSit();
                     break;
+                case KeyEvent.VK_K:
+                    character.walkToVillage();
+                    break;
+                case KeyEvent.VK_L:
+                    character.walkToHotel();
+                    break;
                 case KeyEvent.VK_O:
                     character.toggleDoor();
                     break;
                 case KeyEvent.VK_V:
-                    cameraMode = (cameraMode + 1) % 3;
+                    cameraMode = (cameraMode + 1) % 4;
                     break;
                 case KeyEvent.VK_T:
                     showRoof = !showRoof;
                     break;
                 case KeyEvent.VK_M:
                     toggleRenderBackend();
+                    break;
+                case KeyEvent.VK_F1:
+                    setRenderBackend(RenderBackendType.ZBUFFER_SCENE);
+                    break;
+                case KeyEvent.VK_F2:
+                    setRenderBackend(RenderBackendType.JOGL_OPENGL_SCENE);
+                    break;
+                case KeyEvent.VK_F3:
+                    setRenderBackend(RenderBackendType.LWJGL_SCENE);
                     break;
                 case KeyEvent.VK_R:
                     character.cancelNavigation();
@@ -2754,16 +4432,22 @@ public class InteractiveHumanRenderer2 {
             boolean strafeRight = activeKeys.contains(KeyEvent.VK_E);
 
             double targetForward = 0.0;
-            if (moveForward && !moveBackward) targetForward = 1.0;
-            else if (moveBackward && !moveForward) targetForward = -0.75;
+            if (moveForward && !moveBackward)
+                targetForward = 1.0;
+            else if (moveBackward && !moveForward)
+                targetForward = -0.75;
 
             double targetStrafe = 0.0;
-            if (strafeLeft && !strafeRight) targetStrafe = -1.0;
-            else if (strafeRight && !strafeLeft) targetStrafe = 1.0;
+            if (strafeLeft && !strafeRight)
+                targetStrafe = -1.0;
+            else if (strafeRight && !strafeLeft)
+                targetStrafe = 1.0;
 
             double targetTurn = 0.0;
-            if (turnLeft && !turnRight) targetTurn = -1.0;
-            else if (turnRight && !turnLeft) targetTurn = 1.0;
+            if (turnLeft && !turnRight)
+                targetTurn = -1.0;
+            else if (turnRight && !turnLeft)
+                targetTurn = 1.0;
 
             double horizontalSpeed = character.updateSmoothMotion(
                     targetForward, targetStrafe, targetTurn, speedMultiplier, deltaSeconds, animator);
@@ -2791,46 +4475,57 @@ public class InteractiveHumanRenderer2 {
             }
 
             animator.update(deltaSeconds);
+            VillagePopulationAndTraffic.INSTANCE.update(deltaSeconds);
         }
 
         private Camera computeSmoothCamera(double deltaSeconds) {
             Point3D charPos = character.getPosition();
             double yaw = character.getYaw();
-            boolean inside = character.isInsideHouse();
+            boolean insideHouse = character.isInsideHouse();
+            boolean insideHotel = character.isInsideHotel();
+            boolean indoors = insideHouse || insideHotel;
 
             Point3D desiredEye;
             Point3D desiredTarget;
 
             if (cameraMode == 2) {
-                // Scenic overview of garden & house
-                desiredEye = new Point3D(-4.2, 3.6, -4.8);
-                desiredTarget = charPos.plus(new Point3D(0.0, 0.9, 1.2));
+                // Scenic overview of Village Main Street, Houses, Cars & Garden
+                desiredEye = new Point3D(-6.5, 4.6, -11.5);
+                desiredTarget = new Point3D(0.0, 1.1, 1.5);
+            } else if (cameraMode == 3) {
+                // Scenic overview of the long Hotel Avenue & Grand Hotel where people work
+                desiredEye = new Point3D(-6.2, 4.8, -32.0);
+                desiredTarget = new Point3D(0.0, 1.8, -46.5);
             } else {
-                // Smart Indoor/Outdoor Chase Camera (pulls closer inside the house so walls/roof don't occlude)
-                double camDist = (cameraMode == 1) ? 1.85 : (inside ? 1.95 : 3.10);
-                double camHeight = (cameraMode == 1) ? 1.18 : (inside ? 1.22 : 1.38);
-                double shoulderOffset = inside ? 0.18 : 0.32;
+                // Smart Indoor/Outdoor Chase Camera
+                double camDist = (cameraMode == 1) ? 1.85 : (indoors ? 1.95 : 3.10);
+                double camHeight = (cameraMode == 1) ? 1.18 : (indoors ? 1.22 : 1.38);
+                double shoulderOffset = indoors ? 0.18 : 0.32;
 
                 desiredEye = charPos.plus(new Point3D(
                         -camDist * Math.sin(yaw) + shoulderOffset * Math.cos(yaw),
                         camHeight,
-                        -camDist * Math.cos(yaw) - shoulderOffset * Math.sin(yaw)
-                ));
+                        -camDist * Math.cos(yaw) - shoulderOffset * Math.sin(yaw)));
 
-                // Keep camera inside house walls when character is well inside
-                if (inside) {
+                // Keep camera inside building walls when character is well inside
+                if (insideHouse) {
                     double clampedX = Math.max(HouseAndGardenGeometry.HOUSE_X_MIN + 0.25,
                             Math.min(HouseAndGardenGeometry.HOUSE_X_MAX - 0.25, desiredEye.getX()));
                     double clampedZ = Math.max(HouseAndGardenGeometry.HOUSE_Z_MIN - 1.5,
                             Math.min(HouseAndGardenGeometry.HOUSE_Z_MAX - 0.25, desiredEye.getZ()));
+                    desiredEye = new Point3D(clampedX, desiredEye.getY(), clampedZ);
+                } else if (insideHotel) {
+                    double clampedX = Math.max(HouseAndGardenGeometry.HOTEL_X_MIN + 0.35,
+                            Math.min(HouseAndGardenGeometry.HOTEL_X_MAX - 0.35, desiredEye.getX()));
+                    double clampedZ = Math.max(HouseAndGardenGeometry.HOTEL_Z_BACK + 0.35,
+                            Math.min(HouseAndGardenGeometry.HOTEL_Z_FRONT + 1.5, desiredEye.getZ()));
                     desiredEye = new Point3D(clampedX, desiredEye.getY(), clampedZ);
                 }
 
                 desiredTarget = charPos.plus(new Point3D(
                         0.35 * Math.sin(yaw),
                         0.92,
-                        0.35 * Math.cos(yaw)
-                ));
+                        0.35 * Math.cos(yaw)));
             }
 
             if (smoothCamEye == null || smoothCamTarget == null) {
@@ -2855,7 +4550,8 @@ public class InteractiveHumanRenderer2 {
                     long now = System.nanoTime();
                     double deltaSeconds = (now - lastTime) / 1_000_000_000.0;
                     lastTime = now;
-                    if (deltaSeconds > 0.1) deltaSeconds = 0.1;
+                    if (deltaSeconds > 0.1)
+                        deltaSeconds = 0.1;
 
                     updatePhysics(deltaSeconds);
 
@@ -2872,16 +4568,23 @@ public class InteractiveHumanRenderer2 {
                     // Dispatch to active Rendering Model:
                     // Model 1: ZBufferImpl + Scene
                     // Model 2: OpenGL (JOGL) + Scene
+                    // Model 3: LWJGL (OpenGL / Vulkan) + Scene
                     if (renderBackend == RenderBackendType.JOGL_OPENGL_SCENE) {
                         windowJoglRenderer.setActiveSceneAndCamera(scene, camera);
                         if (joglPanel != null) {
                             joglPanel.repaint();
                         } else {
-                            BufferedImage frameImage = joglSceneRenderer.renderScene(scene, camera, renderWidth, renderHeight);
+                            BufferedImage frameImage = joglSceneRenderer.renderScene(scene, camera, renderWidth,
+                                    renderHeight);
                             zBufferCanvas.updateImage(frameImage);
                         }
+                    } else if (renderBackend == RenderBackendType.LWJGL_SCENE) {
+                        BufferedImage frameImage = lwjglSceneRenderer.renderScene(scene, camera, renderWidth,
+                                renderHeight);
+                        zBufferCanvas.updateImage(frameImage);
                     } else {
-                        BufferedImage frameImage = zBufferSceneRenderer.renderScene(scene, camera, renderWidth, renderHeight);
+                        BufferedImage frameImage = zBufferSceneRenderer.renderScene(scene, camera, renderWidth,
+                                renderHeight);
                         zBufferCanvas.updateImage(frameImage);
                     }
 
@@ -2910,7 +4613,11 @@ public class InteractiveHumanRenderer2 {
 
             g2.setColor(new java.awt.Color(100, 220, 255));
             g2.setFont(new Font("Monospaced", Font.BOLD, 12));
-            g2.drawString(String.format("MODEL: %s  [Press M to switch]", renderBackend.getDisplayName()), 20, 28);
+            String modelBanner = renderBackend.getDisplayName();
+            if (renderBackend == RenderBackendType.LWJGL_SCENE) {
+                modelBanner += " [" + lwjglSceneRenderer.getVulkanDeviceSummary() + "]";
+            }
+            g2.drawString(String.format("MODEL: %s  [M / F1-F3]", modelBanner), 20, 28);
 
             g2.setColor(new java.awt.Color(120, 255, 140));
             Point3D pos = character.getPosition();
@@ -2928,8 +4635,8 @@ public class InteractiveHumanRenderer2 {
 
             g2.setColor(java.awt.Color.WHITE);
             g2.drawString("MOVE: Arrows / WASD (Smooth Walk) | Q/E: Strafe | Shift: Run", 20, 108);
-            g2.drawString("SWEET ACTIONS: H: Enter House | G: Walk to Garden | B: Walk & Sit", 20, 128);
-            g2.drawString("RENDER & CAM: M: ZBuffer/JOGL | O: Door | V: Cam View | T: Roof", 20, 148);
+            g2.drawString("NAV: H: House | G: Garden | K: Village | L: Grand Hotel | B: Sit", 20, 128);
+            g2.drawString("RENDER & CAM: M / F1-F3: ZBuf/JOGL/LWJGL | O: Door | V: Cam | T: Roof", 20, 148);
             g2.drawString("POSES: 1-6: Stand/HandsUp/Sit/Lie/Walk/Run | C: Crouch | R: Reset", 20, 168);
         }
 
@@ -2970,7 +4677,8 @@ public class InteractiveHumanRenderer2 {
             this(character, animator, null);
         }
 
-        public CommandLineController(CharacterController character, PoseTransitionController animator, InteractiveGameWindow gameWindow) {
+        public CommandLineController(CharacterController character, PoseTransitionController animator,
+                InteractiveGameWindow gameWindow) {
             this.character = character;
             this.animator = animator;
             this.gameWindow = gameWindow;
@@ -2985,7 +4693,7 @@ public class InteractiveHumanRenderer2 {
         private void runRepl() {
             BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
             System.out.println("==========================================================");
-            System.out.println("  Empty3 Interactive Human Renderer - House & Garden CLI");
+            System.out.println("  Empty3 Interactive Human Renderer - Village & Hotel CLI");
             System.out.println("  Active Render Model: " + getActiveRenderBackend().getDisplayName());
             System.out.println("  Type 'help' for command list or 'exit' to terminate.");
             System.out.println("==========================================================");
@@ -2994,9 +4702,11 @@ public class InteractiveHumanRenderer2 {
                 System.out.print("empty3-human> ");
                 try {
                     String line = reader.readLine();
-                    if (line == null) break;
+                    if (line == null)
+                        break;
                     line = line.trim();
-                    if (line.isEmpty()) continue;
+                    if (line.isEmpty())
+                        continue;
 
                     executeCommand(line);
                 } catch (Exception e) {
@@ -3060,6 +4770,16 @@ public class InteractiveHumanRenderer2 {
                         character.walkIntoGarden();
                         System.out.println("Character is strolling out into the garden...");
                         break;
+                    case "village":
+                        character.walkToVillage();
+                        System.out.println("Character is walking out to the Village Main Street sidewalk...");
+                        break;
+                    case "hotel":
+                    case "work":
+                        character.walkToHotel();
+                        System.out.println(
+                                "Character is commuting along the sidewalk down the long Hotel Avenue to the Grand Hotel...");
+                        break;
                     case "bench":
                     case "sofa":
                         character.walkAndSit();
@@ -3068,9 +4788,12 @@ public class InteractiveHumanRenderer2 {
                     case "door":
                         if (parts.length >= 2) {
                             String arg = parts[1].toLowerCase();
-                            if (arg.equals("open")) character.setDoorOpen(true);
-                            else if (arg.equals("close")) character.setDoorOpen(false);
-                            else character.toggleDoor();
+                            if (arg.equals("open"))
+                                character.setDoorOpen(true);
+                            else if (arg.equals("close"))
+                                character.setDoorOpen(false);
+                            else
+                                character.toggleDoor();
                         } else {
                             character.toggleDoor();
                         }
@@ -3102,7 +4825,8 @@ public class InteractiveHumanRenderer2 {
                         } else {
                             double deg = Double.parseDouble(parts[1]);
                             character.turnDegrees(deg);
-                            System.out.printf("Turned by %.1f deg. New yaw: %.1f deg%n", deg, character.getYawDegrees());
+                            System.out.printf("Turned by %.1f deg. New yaw: %.1f deg%n", deg,
+                                    character.getYawDegrees());
                         }
                         break;
                     case "pos":
@@ -3130,14 +4854,16 @@ public class InteractiveHumanRenderer2 {
                         break;
                     case "status":
                         Point3D p = character.getPosition();
-                        System.out.printf("Status: Model=%s | Pos=(%.2f, %.2f, %.2f) | Zone=%s | Yaw=%.1f deg | Pose=%s | Door=%s%n",
+                        System.out.printf(
+                                "Status: Model=%s | Pos=(%.2f, %.2f, %.2f) | Zone=%s | Yaw=%.1f deg | Pose=%s | Door=%s%n",
                                 getActiveRenderBackend().getDisplayName(),
                                 p.getX(), p.getY(), p.getZ(), character.getCurrentZoneName(),
                                 character.getYawDegrees(), animator.getCurrentPoseName(),
                                 character.isDoorOpen() ? "Open" : "Closed");
                         break;
                     case "snapshot":
-                        String filename = parts.length >= 2 ? parts[1] : "snapshot_" + System.currentTimeMillis() + ".png";
+                        String filename = parts.length >= 2 ? parts[1]
+                                : "snapshot_" + System.currentTimeMillis() + ".png";
                         takeSnapshot(filename, 800, 1000);
                         break;
                     case "export":
@@ -3160,6 +4886,7 @@ public class InteractiveHumanRenderer2 {
                     case "quit":
                         System.out.println("Terminating session.");
                         joglSceneRenderer.dispose();
+                        lwjglSceneRenderer.dispose();
                         System.exit(0);
                         break;
                     default:
@@ -3172,35 +4899,46 @@ public class InteractiveHumanRenderer2 {
 
         private void printHelp() {
             System.out.println("Available Commands:");
-            System.out.println("  renderer <zbuffer|jogl|1|2>        - Switch between 1. ZBufferImpl+Scene and 2. OpenGL(JOGL)+Scene");
-            System.out.println("  enter / house                      - Smoothly walk along the garden path into the house");
+            System.out.println(
+                    "  renderer <zbuffer|jogl|lwjgl|1|2|3> - Switch between 1. ZBufferImpl, 2. JOGL OpenGL, and 3. LWJGL (OpenGL/Vulkan)");
+            System.out.println(
+                    "  enter / house                      - Smoothly walk along the garden path into the house");
             System.out.println("  garden                             - Smoothly walk out into the garden");
+            System.out.println("  village                            - Walk out to the Village Main Street sidewalk");
+            System.out.println(
+                    "  hotel / work                       - Commute down the long Hotel Avenue into the Grand Hotel");
             System.out.println("  bench / sofa                       - Walk to nearest bench/sofa and sit down");
             System.out.println("  door [open|close|toggle]           - Open or close the front door of the house");
-            System.out.println("  pose <name>                        - Switch immediately to pose (stand, sit, lie_down, etc.)");
+            System.out.println(
+                    "  pose <name>                        - Switch immediately to pose (stand, sit, lie_down, etc.)");
             System.out.println("  transition <name> [duration]       - Smoothly interpolate to target pose");
             System.out.println("  move <distance> | move <dx> <dz>   - Translate character in world space");
             System.out.println("  turn <degrees>                     - Rotate character heading by delta degrees");
             System.out.println("  pos <x> <y> <z>                    - Set absolute world coordinates");
             System.out.println("  yaw <degrees>                      - Set absolute facing heading in degrees");
-            System.out.println("  status                             - Display render model, position, zone, heading, and animation state");
-            System.out.println("  snapshot [filename]                - Render and export current scene to PNG using active model");
-            System.out.println("  export [outputDir]                 - Batch render standard pose catalog in house & garden");
+            System.out.println(
+                    "  status                             - Display render model, position, zone, heading, and animation state");
+            System.out.println(
+                    "  snapshot [filename]                - Render and export current scene to PNG using active model");
+            System.out.println(
+                    "  export [outputDir]                 - Batch render standard pose catalog in house, village & hotel");
             System.out.println("  sequence <p1> <p2> <dur> <fps> <pre>- Batch render multi-frame transition sequence");
             System.out.println("  help                               - Show this help summary");
             System.out.println("  exit / quit                        - Exit application");
             System.out.println();
             System.out.println("GUI Controls (Game Window):");
-            System.out.println("  M             : Toggle Render Model (1. ZBufferImpl + Scene <-> 2. OpenGL JOGL + Scene)");
+            System.out.println(
+                    "  M / F1-F3     : Switch Render Model (1. ZBufferImpl <-> 2. JOGL OpenGL <-> 3. LWJGL OpenGL/Vulkan)");
             System.out.println("  Arrows / WASD : Smooth walk forward/backward & turn left/right (Q/E to strafe)");
             System.out.println("  Shift + Move  : Sprint (run pose)");
-            System.out.println("  H / G / B     : Enter House / Walk to Garden / Walk & Sit on Bench or Sofa");
-            System.out.println("  O / V / T     : Open-Close Door / Cycle Camera View / Toggle Roof");
+            System.out.println("  H / G / K / L : Enter House / Garden / Village Sidewalk / Grand Hotel (B: Sit)");
+            System.out.println("  O / V / T     : Open-Close Door / Cycle Camera View (1-4) / Toggle Roof");
             System.out.println("  1-6, C, Z, R  : Poses (Stand, HandsUp, Sit, LieDown, Walk, Run, Crouch) & Reset");
         }
 
         /**
-         * Renders character scene to image file with camera using active {@link GameSceneRenderer}.
+         * Renders character scene to image file with camera using active
+         * {@link GameSceneRenderer}.
          */
         private void takeSnapshot(String filename, int width, int height) {
             Scene scene = new Scene();
@@ -3215,8 +4953,7 @@ public class InteractiveHumanRenderer2 {
             Point3D camEye = charPos.plus(new Point3D(
                     -camDist * Math.sin(yaw) + 0.35 * Math.cos(yaw),
                     1.28,
-                    -camDist * Math.cos(yaw) - 0.35 * Math.sin(yaw)
-            ));
+                    -camDist * Math.cos(yaw) - 0.35 * Math.sin(yaw)));
             Point3D camLookAt = charPos.plus(new Point3D(0.0, 0.9, 0.0));
 
             Camera camera = new Camera(camEye, camLookAt, Point3D.Y);
@@ -3227,7 +4964,8 @@ public class InteractiveHumanRenderer2 {
                 Image image = renderer.renderSceneToEmpty3Image(scene, camera, width, height);
                 File file = new File(filename);
                 image.saveFile(file);
-                System.out.println("  [✔] Snapshot saved (" + renderer.getBackendType().getDisplayName() + "): " + file.getAbsolutePath());
+                System.out.println("  [✔] Snapshot saved (" + renderer.getBackendType().getDisplayName() + "): "
+                        + file.getAbsolutePath());
             } catch (Exception e) {
                 System.err.println("  [❌] Failed to save snapshot: " + e.getMessage());
             }
@@ -3249,7 +4987,9 @@ public class InteractiveHumanRenderer2 {
                 "pose_3_assis.png",
                 "pose_4_couche.png",
                 "pose_5_marche.png",
-                "pose_6_course.png"
+                "pose_6_course.png",
+                "pose_7_village_street.png",
+                "pose_8_grand_hotel.png"
         };
 
         File dir = new File(outputDir);
@@ -3258,9 +4998,15 @@ public class InteractiveHumanRenderer2 {
         }
 
         GameSceneRenderer renderer = getRenderer(backendType);
-        System.out.println("Starting anatomical pose catalog export in House & Garden [" + renderer.getBackendType().getDisplayName() + "]...");
+        System.out.println("Starting anatomical pose catalog export in Village, House & Hotel ["
+                + renderer.getBackendType().getDisplayName() + "]...");
 
         for (int i = 0; i < poseNames.length; i++) {
+            // Advance traffic and villagers slightly between shots for dynamic variety
+            if (i > 0) {
+                VillagePopulationAndTraffic.INSTANCE.update(0.65);
+            }
+
             Scene scene = new Scene();
             HouseAndGardenGeometry.drawToScene(scene);
 
@@ -3293,6 +5039,18 @@ public class InteractiveHumanRenderer2 {
                     charPos = new Point3D(0.0, 0.0, 0.5);
                     charYaw = 0.0;
                     break;
+                case 6:
+                    // Village Main Street, Houses, Sidewalks, Cars & Pedestrians
+                    pose = PoseLibrary.walk(Math.PI / 3.0);
+                    charPos = new Point3D(-1.5, 0.0, -4.4);
+                    charYaw = Math.PI * 0.5;
+                    break;
+                case 7:
+                    // Grand Hotel & Long Avenue with Commuters and Cars
+                    pose = PoseLibrary.walk(Math.PI / 4.0);
+                    charPos = new Point3D(2.8, 0.0, -39.5);
+                    charYaw = Math.PI;
+                    break;
                 default:
                     pose = PoseLibrary.stand();
             }
@@ -3309,6 +5067,16 @@ public class InteractiveHumanRenderer2 {
             } else if (i == 3) {
                 cameraEye = new Point3D(0.9, 1.35, -2.3);
                 cameraLookAt = new Point3D(0.0, 0.35, 0.3);
+            } else if (i == 6) {
+                // Wide angle looking across the Village Main Street, sidewalks, cars, cottages
+                // & main house
+                cameraEye = new Point3D(-8.5, 3.2, -10.2);
+                cameraLookAt = new Point3D(1.5, 1.1, -3.5);
+            } else if (i == 7) {
+                // Looking down the long Hotel Avenue toward the Grand Hotel entrance, cars, and
+                // workers
+                cameraEye = new Point3D(-4.2, 3.0, -34.0);
+                cameraLookAt = new Point3D(0.0, 1.8, -46.5);
             }
 
             Camera camera = new Camera(cameraEye, cameraLookAt, Point3D.Y);
@@ -3324,18 +5092,21 @@ public class InteractiveHumanRenderer2 {
                 e.printStackTrace();
             }
         }
-        System.out.println("Catalog export complete. 6 PNG images generated.");
+        System.out.println("Catalog export complete. " + poseNames.length + " PNG images generated.");
     }
 
-    public static void exportTransitionSequence(String poseFrom, String poseTo, double duration, int fps, String outputPrefix) {
+    public static void exportTransitionSequence(String poseFrom, String poseTo, double duration, int fps,
+            String outputPrefix) {
         exportTransitionSequence(poseFrom, poseTo, duration, fps, outputPrefix, getActiveRenderBackend());
     }
 
-    public static void exportTransitionSequence(String poseFrom, String poseTo, double duration, int fps, String outputPrefix, RenderBackendType backendType) {
+    public static void exportTransitionSequence(String poseFrom, String poseTo, double duration, int fps,
+            String outputPrefix, RenderBackendType backendType) {
         PoseState start = PoseLibrary.getPose(poseFrom);
         PoseState end = PoseLibrary.getPose(poseTo);
         int totalFrames = (int) Math.round(duration * fps);
-        if (totalFrames < 1) totalFrames = 1;
+        if (totalFrames < 1)
+            totalFrames = 1;
 
         GameSceneRenderer renderer = getRenderer(backendType);
         System.out.printf("Exporting transition sequence '%s' -> '%s' (%d frames) [%s]...%n",
@@ -3391,7 +5162,11 @@ public class InteractiveHumanRenderer2 {
             } else if (lower.equals("--export-dir") && i + 1 < args.length) {
                 exportDir = args[++i];
                 batchExport = true;
-            } else if (lower.equals("--jogl") || lower.equals("--opengl") || lower.equals("--gl") || lower.equals("--model2")) {
+            } else if (lower.equals("--lwjgl") || lower.equals("--lwjgl3") || lower.equals("--vulkan")
+                    || lower.equals("--vk") || lower.equals("--model3")) {
+                selectedBackend = RenderBackendType.LWJGL_SCENE;
+            } else if (lower.equals("--jogl") || lower.equals("--opengl") || lower.equals("--gl")
+                    || lower.equals("--model2")) {
                 selectedBackend = RenderBackendType.JOGL_OPENGL_SCENE;
             } else if (lower.equals("--zbuffer") || lower.equals("--model1")) {
                 selectedBackend = RenderBackendType.ZBUFFER_SCENE;
@@ -3404,7 +5179,8 @@ public class InteractiveHumanRenderer2 {
             NativeLookAndFeelSwing laf = new NativeLookAndFeelSwing();
         }
 
-        // If no flags provided, default to batch catalog rendering (preserving backward compatibility)
+        // If no flags provided, default to batch catalog rendering (preserving backward
+        // compatibility)
         if (!launchGui && !launchCli && !batchExport) {
             batchExport = true;
         }
@@ -3413,6 +5189,7 @@ public class InteractiveHumanRenderer2 {
             exportCatalog(exportDir, 800, 1000, selectedBackend);
             if (!launchGui && !launchCli) {
                 joglSceneRenderer.dispose();
+                lwjglSceneRenderer.dispose();
             }
         }
 
@@ -3424,7 +5201,8 @@ public class InteractiveHumanRenderer2 {
 
             if (launchGui) {
                 SwingUtilities.invokeLater(() -> {
-                    InteractiveGameWindow window = new InteractiveGameWindow(character, animator, 640, 480, initialBackend);
+                    InteractiveGameWindow window = new InteractiveGameWindow(character, animator, 640, 480,
+                            initialBackend);
                     window.setVisible(true);
                     if (finalLaunchCli) {
                         CommandLineController cli = new CommandLineController(character, animator, window);

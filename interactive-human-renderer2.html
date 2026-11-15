@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Run one.empty3.games.InteractiveHumanRenderer2 — Bootstrap Scripts (Bash, PowerShell, macOS)</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --panel-alt: #1f2630;
+            --border: #30363d;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --green: #3fb950;
+            --orange: #d29922;
+            --code-bg: #090c10;
+            --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #111827 0%, #0d1117 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+        }
+
+        header .badge {
+            display: inline-block;
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(88, 166, 255, 0.35);
+            border-radius: 999px;
+            padding: 0.25rem 0.85rem;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            margin-bottom: 0.75rem;
+        }
+
+        header h1 {
+            margin: 0.25rem 0 0.5rem;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            margin: 0 auto;
+            max-width: 720px;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        main {
+            max-width: 1080px;
+            margin: 2rem auto;
+            padding: 0 1.25rem 4rem;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            background: var(--panel-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.92rem;
+            font-family: var(--font-sans);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-bottom: none;
+            padding: 0.65rem 1.1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            background: var(--code-bg);
+            border-color: var(--border);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            padding: 0.6rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+
+        .btn-primary {
+            background: rgba(88, 166, 255, 0.15);
+            border-color: rgba(88, 166, 255, 0.4);
+            color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: rgba(88, 166, 255, 0.25);
+        }
+
+        pre {
+            margin: 0;
+            padding: 1.1rem;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0 0 8px 8px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: #d1d5db;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .step-box {
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .step-box strong {
+            display: block;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+            font-size: 0.92rem;
+        }
+
+        .step-box span {
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            background: var(--panel-alt);
+        }
+
+        code {
+            font-family: var(--font-mono);
+            background: rgba(255, 255, 255, 0.07);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="badge">one.empty3.games.InteractiveHumanRenderer2</div>
+        <h1>Empty3 — Zero-Install Bootstrap &amp; Runner</h1>
+        <p>
+            Run <code>one.empty3.games.InteractiveHumanRenderer2</code> from a clean machine on
+            <strong>Linux (Bash)</strong>, <strong>Windows (PowerShell)</strong>, or <strong>macOS (zsh / Finder
+                .command)</strong>
+            with dual rendering models: <em>1. ZBufferImpl + Scene</em> and <em>2. OpenGL (JOGL) + Scene</em>.
+        </p>
+    </header>
+
+    <main>
+        <!-- 1. Interactive Command Builder -->
+        <section class="card">
+            <h2>1. Quick Launch Command Builder</h2>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="renderBackend">Rendering Model</label>
+                    <select id="renderBackend" onchange="updateCommands()">
+                        <option value="--jogl" selected>Model 2 — OpenGL (JOGL) + Scene (--jogl)</option>
+                        <option value="--zbuffer">Model 1 — Empty3 ZBufferImpl + Scene (--zbuffer)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="execMode">Execution Mode</label>
+                    <select id="execMode" onchange="updateCommands()">
+                        <option value="--gui" selected>Interactive 3D Game Window (--gui)</option>
+                        <option value="--gui --cli">GUI + Interactive CLI Shell (--gui --cli)</option>
+                        <option value="--no-gui --batch --export-dir build/poses">Headless Pose Catalog Export (--no-gui
+                            --batch)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="code-header">
+                <span id="oneLinerLabel">One-Liner Command (Bash / Linux)</span>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="copyText('oneLinerCode', this)">Copy Command</button>
+                </div>
+            </div>
+            <pre id="oneLinerCode"></pre>
+
+            <div class="steps">
+                <div class="step-box">
+                    <strong>Step 1 — Git Check</strong>
+                    <span>Verifies <code>git</code> is installed (or installs it via
+                        <code>apt</code>/<code>dnf</code>/<code>winget</code>/<code>xcode-select</code>).</span>
+                </div>
+                <div class="step-box">
+                    <strong>Step 2 — Portable JDK 25</strong>
+                    <span>Automatically downloads Eclipse Temurin OpenJDK 25 into <code>~/.empty3/jdk-25</code> if not
+                        installed.</span>
+                </div>
+                <div class="step-box">
+                    <strong>Step 3 — Repository Sync</strong>
+                    <span>Clones <code>manuelddahmen/empty3-desktop-ux</code> (or updates an existing checkout).</span>
+                </div>
+                <div class="step-box">
+                    <strong>Step 4 — Gradle Execution</strong>
+                    <span>Runs <code>one.empty3.games.InteractiveHumanRenderer2</code> with native OpenGL/JOGL flags
+                        enabled.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Full Bootstrap Scripts -->
+        <section class="card">
+            <h2>2. Full Bootstrap Scripts (Bash, PowerShell, macOS)</h2>
+
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-bash" onclick="selectTab('bash')">Linux / Bash (.sh)</button>
+                <button class="tab-btn" id="tab-ps1" onclick="selectTab('ps1')">Windows / PowerShell (.ps1)</button>
+                <button class="tab-btn" id="tab-mac" onclick="selectTab('mac')">macOS (.command / zsh)</button>
+            </div>
+
+            <div class="code-header">
+                <span id="scriptFilename">scripts/run-interactive-human-renderer2.sh</span>
+                <div class="btn-group">
+                    <button class="btn" onclick="copyText('scriptCode', this)">Copy Script</button>
+                    <button class="btn btn-primary" onclick="downloadActiveScript()">Download Script</button>
+                </div>
+            </div>
+            <pre id="scriptCode"></pre>
+        </section>
+
+        <!-- 3. CLI Reference -->
+        <section class="card">
+            <h2>3. CLI Options Reference</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Flag</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>--zbuffer</code> / <code>--model1</code></td>
+                        <td>Select <strong>Model 1: Empty3 ZBufferImpl + Scene</strong> software rasterizer.</td>
+                    </tr>
+                    <tr>
+                        <td><code>--jogl</code> / <code>--opengl</code> / <code>--model2</code></td>
+                        <td>Select <strong>Model 2: OpenGL (JOGL GL2) + Scene</strong> hardware renderer.</td>
+                    </tr>
+                    <tr>
+                        <td><code>--gui</code> / <code>--game</code></td>
+                        <td>Launch the interactive Swing/OpenGL game window (default).</td>
+                    </tr>
+                    <tr>
+                        <td><code>--cli</code></td>
+                        <td>Enable the interactive terminal command controller alongside or without the GUI.</td>
+                    </tr>
+                    <tr>
+                        <td><code>--no-gui</code> / <code>--headless</code></td>
+                        <td>Run without opening a desktop window (ideal for batch rendering).</td>
+                    </tr>
+                    <tr>
+                        <td><code>--batch</code> / <code>--export-dir &lt;dir&gt;</code></td>
+                        <td>Export all 6 anatomical poses (<code>pose_1_debout.png</code> ..
+                            <code>pose_6_course.png</code>) to <code>&lt;dir&gt;</code>.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const SCRIPTS = {
+            bash: {
+                filename: "run-interactive-human-renderer2.sh",
+                label: "One-Liner Command (Bash / Linux)",
+                oneLiner: (args) =>
+                    `curl -fsSL https://raw.githubusercontent.com/manuelddahmen/empty3-desktop-ux/main/scripts/run-interactive-human-renderer2.sh | bash -s -- ${args}`,
+                content: `#!/usr/bin/env bash
+# =============================================================================
+# Bootstrap & Run Script (Bash / Linux) for:
+#   one.empty3.games.InteractiveHumanRenderer2
+# =============================================================================
+set -euo pipefail
+
+MAIN_CLASS="one.empty3.games.InteractiveHumanRenderer2"
+REPO_URL="\${EMPTY3_REPO_URL:-https://github.com/manuelddahmen/empty3-desktop-ux.git}"
+TARGET_DIR="\${EMPTY3_DIR:-\$PWD/empty3-desktop-ux}"
+REQUIRED_JAVA_MAJOR=25
+JDK_INSTALL_DIR="\${HOME}/.empty3/jdk-\${REQUIRED_JAVA_MAJOR}"
+APP_ARGS="\${*:-"--gui --jogl"}"
+
+echo "=================================================================="
+echo " Empty3 Bootstrap — \${MAIN_CLASS}"
+echo "=================================================================="
+
+ensure_tool() {
+    local cmd="\$1"
+    if ! command -v "\$cmd" >/dev/null 2>&1; then
+        echo "[INFO] '\$cmd' not found. Installing..."
+        if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y "\$cmd"
+        elif command -v dnf >/dev/null 2>&1; then
+            sudo dnf install -y "\$cmd"
+        elif command -v pacman >/dev/null 2>&1; then
+            sudo pacman -Sy --noconfirm "\$cmd"
+        else
+            echo "[ERROR] Please install '\$cmd' manually and re-run." >&2
+            exit 1
+        fi
+    fi
+}
+
+ensure_tool git
+ensure_tool curl
+ensure_tool tar
+
+get_java_major() {
+    if command -v java >/dev/null 2>&1; then
+        java -version 2>&1 | head -n 1 | sed -E 's/.*"([0-9]+).*/\\1/' || echo "0"
+    else
+        echo "0"
+    fi
+}
+
+install_portable_jdk() {
+    echo "[INFO] Downloading portable OpenJDK \${REQUIRED_JAVA_MAJOR} into \${JDK_INSTALL_DIR}..."
+    mkdir -p "\${JDK_INSTALL_DIR}"
+    local arch="\$(uname -m)"
+    case "\$arch" in
+        x86_64|amd64) arch="x64" ;;
+        aarch64|arm64) arch="aarch64" ;;
+        *) echo "[ERROR] Unsupported architecture: \$arch" >&2; exit 1 ;;
+    esac
+    local os="linux"
+    [[ "\$(uname -s)" == "Darwin" ]] && os="mac"
+    local archive="\${JDK_INSTALL_DIR}/openjdk.tar.gz"
+    local url_ga="https://api.adoptium.net/v3/binary/latest/\${REQUIRED_JAVA_MAJOR}/ga/\${os}/\${arch}/jdk/hotspot/normal/eclipse"
+    local url_ea="https://api.adoptium.net/v3/binary/latest/\${REQUIRED_JAVA_MAJOR}/ea/\${os}/\${arch}/jdk/hotspot/normal/eclipse"
+
+    if ! curl -fSL "\${url_ga}" -o "\${archive}" 2>/dev/null; then
+        curl -fSL "\${url_ea}" -o "\${archive}"
+    fi
+    tar -xzf "\${archive}" -C "\${JDK_INSTALL_DIR}" --strip-components=1
+    rm -f "\${archive}"
+
+    if [[ -d "\${JDK_INSTALL_DIR}/Contents/Home" ]]; then
+        export JAVA_HOME="\${JDK_INSTALL_DIR}/Contents/Home"
+    else
+        export JAVA_HOME="\${JDK_INSTALL_DIR}"
+    fi
+    export PATH="\${JAVA_HOME}/bin:\${PATH}"
+}
+
+JAVA_MAJOR="\$(get_java_major)"
+if [[ ! "\${JAVA_MAJOR}" =~ ^[0-9]+\$ ]] || (( JAVA_MAJOR < REQUIRED_JAVA_MAJOR )); then
+    if [[ -x "\${JDK_INSTALL_DIR}/bin/java" ]]; then
+        export JAVA_HOME="\${JDK_INSTALL_DIR}"
+        export PATH="\${JAVA_HOME}/bin:\${PATH}"
+    else
+        install_portable_jdk
+    fi
+fi
+
+if [[ -f "./gradlew" && -f "./build.gradle" ]]; then
+    PROJECT_DIR="\$PWD"
+else
+    if [[ -d "\${TARGET_DIR}/.git" ]]; then
+        git -C "\${TARGET_DIR}" pull --ff-only || true
+    else
+        git clone "\${REPO_URL}" "\${TARGET_DIR}"
+    fi
+    PROJECT_DIR="\${TARGET_DIR}"
+fi
+
+cd "\${PROJECT_DIR}"
+chmod +x ./gradlew
+exec ./gradlew runClass \\
+    "-PclassName=\${MAIN_CLASS}" \\
+    "-Pargs=\${APP_ARGS}" \\
+    -Dorg.gradle.java.installations.auto-download=true`
+            },
+            ps1: {
+                filename: "run-interactive-human-renderer2.ps1",
+                label: "One-Liner Command (Windows PowerShell)",
+                oneLiner: (args) =>
+                    `powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/manuelddahmen/empty3-desktop-ux/main/scripts/run-interactive-human-renderer2.ps1))) ${args}"`,
+                content: `<#
+.SYNOPSIS
+    Bootstrap & Run Script (PowerShell / Windows) for:
+    one.empty3.games.InteractiveHumanRenderer2
+#>
+[CmdletBinding(PositionalBinding = $false)]
+param(
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$AppArgs
+)
+
+$ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$MainClass = "one.empty3.games.InteractiveHumanRenderer2"
+$RepoUrl = if ($env:EMPTY3_REPO_URL) { $env:EMPTY3_REPO_URL } else { "https://github.com/manuelddahmen/empty3-desktop-ux.git" }
+$TargetDir = if ($env:EMPTY3_DIR) { $env:EMPTY3_DIR } else { Join-Path (Get-Location).Path "empty3-desktop-ux" }
+$RequiredJavaMajor = 25
+$JdkInstallDir = Join-Path $HOME ".empty3\\jdk-$RequiredJavaMajor"
+$JoinedArgs = if (-not $AppArgs -or $AppArgs.Count -eq 0) { "--gui --jogl" } else { $AppArgs -join " " }
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Host "[INFO] Installing Git via winget..." -ForegroundColor Yellow
+    winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements
+    $env:PATH = "$env:ProgramFiles\\Git\\cmd;$env:LOCALAPPDATA\\Programs\\Git\\cmd;$env:PATH"
+}
+
+function Get-JavaMajorVersion {
+    try {
+        if (-not (Get-Command java -ErrorAction SilentlyContinue)) { return 0 }
+        $verOutput = & java -version 2>&1 | Select-Object -First 1
+        if ($verOutput -match '"(\\d+)') { return [int]$Matches[1] }
+    } catch {}
+    return 0
+}
+
+function Use-PortableJdk {
+    $javaExe = Get-ChildItem -Path $JdkInstallDir -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+               Where-Object { $_.FullName -match "bin\\\\java\\.exe$" } | Select-Object -First 1
+    if ($javaExe) {
+        $env:JAVA_HOME = Split-Path (Split-Path $javaExe.FullName -Parent) -Parent
+        $env:PATH = "$($env:JAVA_HOME)\\bin;$env:PATH"
+        return $true
+    }
+    return $false
+}
+
+if ((Get-JavaMajorVersion) -lt $RequiredJavaMajor) {
+    if (-not (Use-PortableJdk)) {
+        New-Item -ItemType Directory -Force -Path $JdkInstallDir | Out-Null
+        $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x64" }
+        $zipPath = Join-Path $JdkInstallDir "openjdk-$RequiredJavaMajor.zip"
+        $urlGa = "https://api.adoptium.net/v3/binary/latest/$RequiredJavaMajor/ga/windows/$arch/jdk/hotspot/normal/eclipse"
+        $urlEa = "https://api.adoptium.net/v3/binary/latest/$RequiredJavaMajor/ea/windows/$arch/jdk/hotspot/normal/eclipse"
+        try { Invoke-WebRequest -Uri $urlGa -OutFile $zipPath -UseBasicParsing }
+        catch { Invoke-WebRequest -Uri $urlEa -OutFile $zipPath -UseBasicParsing }
+        Expand-Archive -Path $zipPath -DestinationPath $JdkInstallDir -Force
+        Remove-Item -Path $zipPath -Force -ErrorAction SilentlyContinue
+        [void](Use-PortableJdk)
+    }
+}
+
+if ((Test-Path ".\\gradlew.bat") -and (Test-Path ".\\build.gradle")) {
+    $ProjectDir = (Get-Location).Path
+} else {
+    if (Test-Path (Join-Path $TargetDir ".git")) {
+        & git -C $TargetDir pull --ff-only
+    } else {
+        & git clone $RepoUrl $TargetDir
+    }
+    $ProjectDir = $TargetDir
+}
+
+Push-Location $ProjectDir
+try {
+    & .\\gradlew.bat runClass \`
+        "-PclassName=$MainClass" \`
+        "-Pargs=$JoinedArgs" \`
+        "-Dorg.gradle.java.installations.auto-download=true"
+} finally {
+    Pop-Location
+}`
+            },
+            mac: {
+                filename: "run-interactive-human-renderer2-mac.command",
+                label: "One-Liner Command (macOS Terminal — zsh / bash)",
+                oneLiner: (args) =>
+                    `curl -fsSL https://raw.githubusercontent.com/manuelddahmen/empty3-desktop-ux/main/scripts/run-interactive-human-renderer2-mac.command | bash -s -- ${args}`,
+                content: `#!/usr/bin/env bash
+# =============================================================================
+# Bootstrap & Run Script (macOS — Finder .command & Terminal zsh/bash) for:
+#   one.empty3.games.InteractiveHumanRenderer2
+# =============================================================================
+set -euo pipefail
+
+MAIN_CLASS="one.empty3.games.InteractiveHumanRenderer2"
+REPO_URL="\${EMPTY3_REPO_URL:-https://github.com/manuelddahmen/empty3-desktop-ux.git}"
+TARGET_DIR="\${EMPTY3_DIR:-\${HOME}/empty3-desktop-ux}"
+REQUIRED_JAVA_MAJOR=25
+JDK_INSTALL_DIR="\${HOME}/.empty3/jdk-\${REQUIRED_JAVA_MAJOR}-mac"
+APP_ARGS="\${*:-"--gui --jogl"}"
+
+if ! command -v git >/dev/null 2>&1; then
+    xcode-select --install || true
+    echo "[ERROR] Complete Xcode Command Line Tools install and re-run."
+    exit 1
+fi
+
+if /usr/libexec/java_home -v "\${REQUIRED_JAVA_MAJOR}+" >/dev/null 2>&1; then
+    export JAVA_HOME="\$(/usr/libexec/java_home -v "\${REQUIRED_JAVA_MAJOR}+")"
+    export PATH="\${JAVA_HOME}/bin:\${PATH}"
+fi
+
+get_java_major() {
+    if command -v java >/dev/null 2>&1; then
+        java -version 2>&1 | head -n 1 | sed -E 's/.*"([0-9]+).*/\\1/' || echo "0"
+    else
+        echo "0"
+    fi
+}
+
+install_mac_jdk() {
+    mkdir -p "\${JDK_INSTALL_DIR}"
+    local arch="\$(uname -m)"
+    case "\$arch" in
+        arm64|aarch64) arch="aarch64" ;;
+        x86_64|amd64)  arch="x64" ;;
+        *) echo "[ERROR] Unsupported macOS arch: \$arch" >&2; exit 1 ;;
+    esac
+    local archive="\${JDK_INSTALL_DIR}/openjdk-mac.tar.gz"
+    local url_ga="https://api.adoptium.net/v3/binary/latest/\${REQUIRED_JAVA_MAJOR}/ga/mac/\${arch}/jdk/hotspot/normal/eclipse"
+    local url_ea="https://api.adoptium.net/v3/binary/latest/\${REQUIRED_JAVA_MAJOR}/ea/mac/\${arch}/jdk/hotspot/normal/eclipse"
+
+    if ! curl -fSL "\${url_ga}" -o "\${archive}" 2>/dev/null; then
+        curl -fSL "\${url_ea}" -o "\${archive}"
+    fi
+    tar -xzf "\${archive}" -C "\${JDK_INSTALL_DIR}" --strip-components=1
+    rm -f "\${archive}"
+    xattr -cr "\${JDK_INSTALL_DIR}" 2>/dev/null || true
+
+    if [[ -d "\${JDK_INSTALL_DIR}/Contents/Home" ]]; then
+        export JAVA_HOME="\${JDK_INSTALL_DIR}/Contents/Home"
+    else
+        export JAVA_HOME="\${JDK_INSTALL_DIR}"
+    fi
+    export PATH="\${JAVA_HOME}/bin:\${PATH}"
+}
+
+JAVA_MAJOR="\$(get_java_major)"
+if [[ ! "\${JAVA_MAJOR}" =~ ^[0-9]+\$ ]] || (( JAVA_MAJOR < REQUIRED_JAVA_MAJOR )); then
+    if [[ -x "\${JDK_INSTALL_DIR}/Contents/Home/bin/java" ]]; then
+        export JAVA_HOME="\${JDK_INSTALL_DIR}/Contents/Home"
+        export PATH="\${JAVA_HOME}/bin:\${PATH}"
+    else
+        install_mac_jdk
+    fi
+fi
+
+if [[ -f "./gradlew" && -f "./build.gradle" ]]; then
+    PROJECT_DIR="\$PWD"
+else
+    if [[ -d "\${TARGET_DIR}/.git" ]]; then
+        git -C "\${TARGET_DIR}" pull --ff-only || true
+    else
+        git clone "\${REPO_URL}" "\${TARGET_DIR}"
+    fi
+    PROJECT_DIR="\${TARGET_DIR}"
+fi
+
+cd "\${PROJECT_DIR}"
+chmod +x ./gradlew
+./gradlew runClass \\
+    "-PclassName=\${MAIN_CLASS}" \\
+    "-Pargs=\${APP_ARGS}" \\
+    -Dorg.gradle.java.installations.auto-download=true`
+            }
+        };
+
+        let activeTab = "bash";
+
+        function selectTab(tabKey) {
+            activeTab = tabKey;
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.getElementById("tab-" + tabKey).classList.add("active");
+            updateCommands();
+        }
+
+        function updateCommands() {
+            const backend = document.getElementById("renderBackend").value;
+            const mode = document.getElementById("execMode").value;
+            const combinedArgs = `${mode} ${backend}`.trim();
+
+            const spec = SCRIPTS[activeTab];
+            document.getElementById("oneLinerLabel").textContent = spec.label;
+            document.getElementById("oneLinerCode").textContent = spec.oneLiner(combinedArgs);
+            document.getElementById("scriptFilename").textContent = "scripts/" + spec.filename;
+            document.getElementById("scriptCode").textContent = spec.content;
+        }
+
+        function copyText(elementId, btn) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.textContent;
+                btn.textContent = "Copied!";
+                setTimeout(() => { btn.textContent = original; }, 1600);
+            });
+        }
+
+        function downloadActiveScript() {
+            const spec = SCRIPTS[activeTab];
+            const blob = new Blob([spec.content + "\n"], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = spec.filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        updateCommands();
+    </script>
+
+</body>
+
+</html>
