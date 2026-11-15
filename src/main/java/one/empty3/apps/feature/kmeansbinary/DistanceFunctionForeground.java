@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -55,21 +55,22 @@ public class DistanceFunctionForeground extends Distance {
 
         }
         double k = 0.05;
-        /*for (int i = 0; i < 2; i++) {
-            double comp = Math.exp(-(point1[i] - point2[i]) * (point1[i] - point2[i]));
-            if (Double.isNaN(comp)
-                    || Double.isInfinite(comp))
-                comp = 0;
-            sumSpace += comp;
-        }
-*/
+        /*
+         * for (int i = 0; i < 2; i++) {
+         * double comp = Math.exp(-(point1[i] - point2[i]) * (point1[i] - point2[i]));
+         * if (Double.isNaN(comp)
+         * || Double.isInfinite(comp))
+         * comp = 0;
+         * sumSpace += comp;
+         * }
+         */
         for (int i = 2; i < 5; i++) {
             sumColor += ((point1[i] - point2[i]) * (point1[i] - point2[i]));
         }
         sumSpace = 0.0;
         double comp;
         for (int i = 0; i < 3; i++) {
-            //comp = Math.exp(-(point1[i] - point2[i]) * (point1[i] - point2[i]));
+            // comp = Math.exp(-(point1[i] - point2[i]) * (point1[i] - point2[i]));
             comp = (point1[i + 2] - point2[i + 2]) * (point1[i + 2] - point2[i + 2]);
             sumSpace += comp;
         }

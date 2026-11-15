@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -173,11 +173,29 @@ tasks.register('runClass', JavaExec) {
     group = "application"
     description = "Run a main class: ./gradlew runClass -PclassName=my.package.MyClass"
     classpath = sourceSets.test.runtimeClasspath
+    jvmArgs = [
+            '--enable-native-access=ALL-UNNAMED',
+            '--add-exports=java.desktop/sun.awt=ALL-UNNAMED'
+    ]
     if (project.hasProperty('className')) {
         mainClass = project.getProperty('className')
     } else {
         mainClass = 'one.empty3.HelloWorld'
     }
+    if (project.hasProperty('args')) {
+        args(project.getProperty('args').split(' '))
+    }
+}
+
+tasks.register('InteractiveHumanRenderer2', JavaExec) {
+    group = "application"
+    description = "Run InteractiveHumanRenderer2 (ZBufferImpl + Scene / JOGL OpenGL + Scene)"
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'one.empty3.games.InteractiveHumanRenderer2'
+    jvmArgs = [
+            '--enable-native-access=ALL-UNNAMED',
+            '--add-exports=java.desktop/sun.awt=ALL-UNNAMED'
+    ]
     if (project.hasProperty('args')) {
         args(project.getProperty('args').split(' '))
     }

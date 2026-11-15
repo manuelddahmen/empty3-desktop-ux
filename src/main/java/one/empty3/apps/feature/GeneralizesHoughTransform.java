@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -30,7 +30,6 @@
 package one.empty3.apps.feature;
 
 import one.empty3.feature.*;
-
 
 public class GeneralizesHoughTransform {
 }

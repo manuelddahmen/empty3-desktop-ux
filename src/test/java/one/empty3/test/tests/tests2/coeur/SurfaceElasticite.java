@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -58,7 +58,8 @@ public class SurfaceElasticite extends ParametricSurface {
 
     @Override
     public Point3D calculerPoint3D(double u, double v) {
-        double denom = (Math.pow(Math.sin(2 * Math.PI * v), 2) + c * c * Math.pow(Math.cos(2 * Math.PI * v), 2) * (Math.pow(Math.cos(2 * Math.PI * u), 2) / a / a + Math.pow(Math.sin(2 * Math.PI * u), 2) / b / b));
+        double denom = (Math.pow(Math.sin(2 * Math.PI * v), 2) + c * c * Math.pow(Math.cos(2 * Math.PI * v), 2)
+                * (Math.pow(Math.cos(2 * Math.PI * u), 2) / a / a + Math.pow(Math.sin(2 * Math.PI * u), 2) / b / b));
         double x, y, z;
         x = c * c / a * Math.cos(2 * Math.PI * u) * Math.cos(2 * Math.PI * v) / denom;
         y = c * c / b * Math.sin(2 * Math.PI * u) * Math.cos(2 * Math.PI * v) / denom;
@@ -68,7 +69,8 @@ public class SurfaceElasticite extends ParametricSurface {
 
     @Override
     public Point3D calculerVitesse3D(double u, double v) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        throw new UnsupportedOperationException("Not supported yet."); // To change body of generated methods, choose
+                                                                       // Tools | Templates.
     }
 
 }

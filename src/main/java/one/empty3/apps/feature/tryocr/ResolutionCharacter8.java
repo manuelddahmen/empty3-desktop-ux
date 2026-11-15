@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -55,7 +55,6 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-
 public class ResolutionCharacter8 implements Runnable {
     public static final float MIN_DIFF = 0.4f;
     public static final int X_PLUS = 0;
@@ -70,7 +69,7 @@ public class ResolutionCharacter8 implements Runnable {
     private static final int MOVE_POINTS = 1;
     private static final int BLANK = 0;
     private static final int CHARS = 1;
-    private static final boolean[] TRUE_BOOLEANS = new boolean[]{true, true, true, true};
+    private static final boolean[] TRUE_BOOLEANS = new boolean[] { true, true, true, true };
     private static final double MAX_BLACK_VALUE = 0.5;
     private static int SHAKE_SIZE = 20;
     private static CsvWriter writer;
@@ -84,8 +83,8 @@ public class ResolutionCharacter8 implements Runnable {
     private final File dirOut;
     private final int stepMax = 80;
     private final int charMinWidth = 10;
-    private final double[] WHITE_DOUBLES = new double[]{1, 1, 1};
-    private final double[] BLACK_DOUBLES = new double[]{0, 0, 0};
+    private final double[] WHITE_DOUBLES = new double[] { 1, 1, 1 };
+    private final double[] BLACK_DOUBLES = new double[] { 0, 0, 0 };
     public boolean cEchoing = true;
     boolean[] testedRectangleBorder = new boolean[4];
     int step = 1;// Searched Characters size.
@@ -111,12 +110,15 @@ public class ResolutionCharacter8 implements Runnable {
 
     {
         letters.put('a', new one.empty3.apps.feature.tryocr.Letter(
-                new one.empty3.apps.feature.tryocr.Trait(one.empty3.apps.feature.tryocr.TraitsY.Up, one.empty3.apps.feature.tryocr.TraitsX.Left, one.empty3.apps.feature.tryocr.TraitsY.Up, one.empty3.apps.feature.tryocr.TraitsX.Right,
-                        one.empty3.apps.feature.tryocr.TraitsShape.Round, one.empty3.apps.feature.tryocr.TraitsShape.Round),
-                new Trait(one.empty3.apps.feature.tryocr.TraitsY.Up, one.empty3.apps.feature.tryocr.TraitsX.Right, TraitsY.Down, TraitsX.Right,
+                new one.empty3.apps.feature.tryocr.Trait(one.empty3.apps.feature.tryocr.TraitsY.Up,
+                        one.empty3.apps.feature.tryocr.TraitsX.Left, one.empty3.apps.feature.tryocr.TraitsY.Up,
+                        one.empty3.apps.feature.tryocr.TraitsX.Right,
+                        one.empty3.apps.feature.tryocr.TraitsShape.Round,
+                        one.empty3.apps.feature.tryocr.TraitsShape.Round),
+                new Trait(one.empty3.apps.feature.tryocr.TraitsY.Up, one.empty3.apps.feature.tryocr.TraitsX.Right,
+                        TraitsY.Down, TraitsX.Right,
                         one.empty3.apps.feature.tryocr.TraitsShape.Round, TraitsShape.Line)));
     }
-
 
     public ResolutionCharacter8(BufferedImage read, String name) {
         this(read, name, new File("testsResults"));
@@ -131,11 +133,11 @@ public class ResolutionCharacter8 implements Runnable {
 
     public static void main(String[] args) {
 
+        // Logger.getAnonymousLogger().log(Level.INFO, "Test allocate (3000,3000)
+        // image");
 
-        //Logger.getAnonymousLogger().log(Level.INFO, "Test allocate (3000,3000) image");
-
-        //BufferedImage bufferedImage = new BufferedImage(3000, 3000, BufferedImage.TYPE_INT_RGB);
-
+        // BufferedImage bufferedImage = new BufferedImage(3000, 3000,
+        // BufferedImage.TYPE_INT_RGB);
 
         File dir = new File("C:\\Users\\manue\\EmptyCanvasTest\\ocr");
         File dirOut = new File("C:\\Users\\manue\\EmptyCanvasTest\\ocr\\TestsOutput");
@@ -145,18 +147,18 @@ public class ResolutionCharacter8 implements Runnable {
 
             writer = new CsvWriter("\n", ",");
             writer.openFile(new File(dir.getAbsolutePath() + File.separator + "output.csv"));
-            writer.writeLine(new String[]{"filename", "x", "y", "w", "h", "chars"});
+            writer.writeLine(new String[] { "filename", "x", "y", "w", "h", "chars" });
 
             for (File file : Objects.requireNonNull(dir.listFiles())) {
                 if (!file.isDirectory() && file.isFile()) {
                     String extension = file.getName().toLowerCase(Locale.ROOT);
-                    if (!Arrays.stream(javax.imageio.ImageIO.getReaderFileSuffixes()).noneMatch(s -> s.equals(extension)))
+                    if (!Arrays.stream(javax.imageio.ImageIO.getReaderFileSuffixes())
+                            .noneMatch(s -> s.equals(extension)))
                         continue;
                     try {
                         BufferedImage read = ImageIO.read(file);
 
                         String name = file.getName();
-
 
                         Logger.getAnonymousLogger().log(Level.INFO, "ResolutionCharacter8 : " + name);
 
@@ -170,15 +172,12 @@ public class ResolutionCharacter8 implements Runnable {
                         dirOutMethod3 = dirOut.getAbsolutePath() + File.separator + name + File.separator + "dirOut2";
                         System.out.printf("%s", resolutionCharacter8.getClass().getSimpleName());
 
-
                         Thread thread = new Thread(resolutionCharacter8);
 
                         thread.start();
 
-
                         try {
                             thread.join();
-
 
                         } catch (InterruptedException e) {
                             throw new RuntimeException(e);
@@ -213,7 +212,7 @@ public class ResolutionCharacter8 implements Runnable {
         new one.empty3.libs.Image(output.getImage()).saveFile(
                 new File(dirOut + File.separator + name.replace(' ', '_').replace(".jpg", "OUTPUT.jpg")));
 
-        new one.empty3.libs.Image(outRecompose.getImage()).saveFile( new File(
+        new one.empty3.libs.Image(outRecompose.getImage()).saveFile(new File(
                 dirOut + File.separator + name.replace(' ', '_').replace(".jpg", "RECOMPOSE.jpg")));
 
     }
@@ -226,7 +225,7 @@ public class ResolutionCharacter8 implements Runnable {
         new one.empty3.libs.Image(output.getImage()).saveFile(
                 new File(dirOut + File.separator + name.replace(' ', '_').replace(".jpg", "OUTPUT.jpg")));
 
-        new one.empty3.libs.Image(outRecompose.getImage()).saveFile( new File(
+        new one.empty3.libs.Image(outRecompose.getImage()).saveFile(new File(
                 dirOut + File.separator + name.replace(' ', '_').replace(".jpg", "RECOMPOSE.jpg")));
 
         CharacterIsolationMatching characterIsolationMatching2 = new CharacterIsolationMatching(
@@ -286,7 +285,8 @@ public class ResolutionCharacter8 implements Runnable {
                             for (int jj = 0; jj < n && cont; jj++) {
                                 double[] values = input.getValues(i + ii, j + jj);
                                 if (Arrays.equals(input.getValues(i, j), cl)) {
-                                    output.setValues(i, j, 1f * traceColor.getRed() / n, 1f * traceColor.getGreen() / n, 1f * traceColor.getBlue() / n);
+                                    output.setValues(i, j, 1f * traceColor.getRed() / n, 1f * traceColor.getGreen() / n,
+                                            1f * traceColor.getBlue() / n);
                                     cont = true;
                                 }
                             }
@@ -302,12 +302,10 @@ public class ResolutionCharacter8 implements Runnable {
         characterMapH = initPatternsH();
         characterMapV = initPatternsV();
 
-
         if (!dirOut.exists() || !dirOut.isDirectory())
             dirOut.mkdirs();
 
         input = new PixM(read);
-
 
         try {
             pwTxt = new PrintWriter(dirOut.getAbsolutePath() + File.separator +
@@ -316,13 +314,12 @@ public class ResolutionCharacter8 implements Runnable {
             e.printStackTrace();
         }
 
-
         output = input.copy();
         output2 = input.copy();
 
         outRecompose = new PixM(input.getColumns(), input.getLines());
         outRecompose2 = new PixM(input.getColumns(), input.getLines());
-        new one.empty3.libs.Image(derivative(input).getImage()).saveFile( dirOutGradient2);
+        new one.empty3.libs.Image(derivative(input).getImage()).saveFile(dirOutGradient2);
 
         Logger.getAnonymousLogger().log(Level.INFO, "Image size: " + output.getColumns() + ", " + output.getLines());
 
@@ -330,25 +327,25 @@ public class ResolutionCharacter8 implements Runnable {
 
         for (int j = 0; j < input.getLines() - step; j += 1) {
             if (j % (input.getLines() / 100) == 0)
-                System.out.printf("%d %%, Image %s, Count Rects : %d\n", (int) (100.0 * j / input.getLines()), name, countRects);
+                System.out.printf("%d %%, Image %s, Count Rects : %d\n", (int) (100.0 * j / input.getLines()), name,
+                        countRects);
 
             for (int i = 0; i < input.getColumns() - step; i += step) {
-                //exec2(i, j);
+                // exec2(i, j);
                 exec3(i, j);
             }
         }
         Logger.getAnonymousLogger().log(Level.INFO, "" + this.getClass() + "End make Rectanles.");
-        //exec2(texture, output, input, dirOut, name);
+        // exec2(texture, output, input, dirOut, name);
         exec3(texture, output, input, dirOutMethod3, name);
 
-
         Logger.getAnonymousLogger().log(Level.INFO, "" + this.getClass() + "rectangles : " + rectangles2.size());
-        //deleteEquals(rectangles);
+        // deleteEquals(rectangles);
         deleteEquals(rectangles2);
         Logger.getAnonymousLogger().log(Level.INFO, "" + this.getClass() + "rectangles : " + rectangles2.size());
         Logger.getAnonymousLogger().log(Level.INFO, "" + this.getClass() + "Compare Start");
 
-        //compare(rectangles);
+        // compare(rectangles);
         compare(rectangles2);
         Logger.getAnonymousLogger().log(Level.INFO, "" + this.getClass() + "Compare end");
     }
@@ -357,7 +354,7 @@ public class ResolutionCharacter8 implements Runnable {
         for (int i = 0; i < rectangles.size(); i++) {
             one.empty3.apps.feature.tryocr.Rectangle2 rect1 = rectangles.get(i);
             one.empty3.apps.feature.tryocr.Rectangle2 delete;
-            for (int j = i; j < rectangles.size(); ) {
+            for (int j = i; j < rectangles.size();) {
                 one.empty3.apps.feature.tryocr.Rectangle2 rect2 = rectangles.get(j);
                 if (i != j && rect1 != rect2 && rect1.equals(rect2)) {
                     rectangles.remove(rect2);
@@ -415,8 +412,9 @@ public class ResolutionCharacter8 implements Runnable {
                 if (values[i1] >= min && values[i1] <= max) {
                     one.empty3.apps.feature.tryocr.Rectangle2 rectangle2 = rectangles.get(position[i1]);
                     matchingRects.get(iSlides).add(rectangle2);
-                    dimensionTotal.setSize(dimensionTotal.getWidth() + rectangle2.getW(), dimensionTotal.getHeight() > rectangle2.getH() ?
-                            dimensionTotal.getHeight() : rectangle2.getH());
+                    dimensionTotal.setSize(dimensionTotal.getWidth() + rectangle2.getW(),
+                            dimensionTotal.getHeight() > rectangle2.getH() ? dimensionTotal.getHeight()
+                                    : rectangle2.getH());
                     maxheight = Math.max((int) dimensionTotal.getHeight(), maxheight);
                 }
             }
@@ -431,23 +429,27 @@ public class ResolutionCharacter8 implements Runnable {
             listOfRects.forEach((rectangle2 -> {
                 int x = (iSlides.get() % mean) * finalMaxheight;
                 int y = (iSlides.get() / mean) * finalMaxheight;
-                pSlide.pasteSubImage(input.copySubImage(rectangle2.getX(), rectangle2.getY(), rectangle2.getW(), rectangle2.getH()),
+                pSlide.pasteSubImage(
+                        input.copySubImage(rectangle2.getX(), rectangle2.getY(), rectangle2.getW(), rectangle2.getH()),
                         x, y, rectangle2.getW(), rectangle2.getH());
                 iSlides.getAndIncrement();
 
             }));
         });
         height += maxheight;
-        new one.empty3.libs.Image(pSlide.getImage()).saveFile( new File(dirOutDist + "_matchingRects_" + pSlide + ".jpg"));
+        new one.empty3.libs.Image(pSlide.getImage())
+                .saveFile(new File(dirOutDist + "_matchingRects_" + pSlide + ".jpg"));
 
-        new one.empty3.libs.Image(distances.normalize(0, 1).getImage()).saveFile( dirOutDist);
+        new one.empty3.libs.Image(distances.normalize(0, 1).getImage()).saveFile(dirOutDist);
     }
 
     /***
-     *  Recherche par traits.
-     *  Traits type = droit, courbe
-     *  Nombre de points (point-extrémité dont angle, droites, courbes) par zone (haut-large, haut-gauche, haut-centre, haut-droite)
-     *  (milieu, bas, gauche, droite)
+     * Recherche par traits.
+     * Traits type = droit, courbe
+     * Nombre de points (point-extrémité dont angle, droites, courbes) par zone
+     * (haut-large, haut-gauche, haut-centre, haut-droite)
+     * (milieu, bas, gauche, droite)
+     * 
      * @param candidateChar Image du candidat.
      * @return list of identified characters
      */
@@ -459,20 +461,21 @@ public class ResolutionCharacter8 implements Runnable {
         return candidateTraits;
     }
 
-    private Point3D compare(one.empty3.apps.feature.tryocr.Rectangle2 rect1, one.empty3.apps.feature.tryocr.Rectangle2 rect2) {
+    private Point3D compare(one.empty3.apps.feature.tryocr.Rectangle2 rect1,
+            one.empty3.apps.feature.tryocr.Rectangle2 rect2) {
         Point3D distTotale = Point3D.O0;
 
         for (double i = 0; i < 1; i += STEPS_COMPARE_METHOD) {
             for (double j = 0; j < 1; j += STEPS_COMPARE_METHOD) {
                 Point3D a = input.getP(
                         (int) (rect1.getX()
-                                + i * rect1.getW())
-                        , (int) (rect1.getY()
+                                + i * rect1.getW()),
+                        (int) (rect1.getY()
                                 + j * rect1.getH()));
                 Point3D b = input.getP(
                         (int) (rect2.getX()
-                                + i * rect2.getW())
-                        , (int) (rect2.getY()
+                                + i * rect2.getW()),
+                        (int) (rect2.getY()
                                 + j * rect2.getH()));
 
                 distTotale = distTotale.plus(a).moins(b);
@@ -484,22 +487,26 @@ public class ResolutionCharacter8 implements Runnable {
     }
 
     /***
-     La condition doit s'arrêter après les points quand les bords droits
-     et bas ont augmenté de manière que le caractère cherché soit mis en
-     évidence.
-     Bord haut et gauche restent blancs (pas toujours vrai dans les polices)
-     Balai vers la droite rencontrent une chose (points noirs) puis s'arrête
-     à blanc.
-     Balai vers le bas rencontre une chose aussi (points noirs puis s'arrête
-     à blanc.
-     Peut-il y avoir une confusion en passant 2 balais (peignes) perpendiculaires ?
-     Sans doute que oui, ils n'avancent pas au même pas. Quand le blanc est rencontré
-     après le noir, il y a arrêt du balai H (par exemple) donc le balai V continue
-     jusqu'au blanc. Là le balai H a-t-il rencontré quelque chose qui annule la
-     recherche croisée ? Si le balai H est en dessous des caractères il ne rencontre
-     plus rien jusqu'à ce que le balai V ait fini.
-     @param i column
-     @param j line
+     * La condition doit s'arrêter après les points quand les bords droits
+     * et bas ont augmenté de manière que le caractère cherché soit mis en
+     * évidence.
+     * Bord haut et gauche restent blancs (pas toujours vrai dans les polices)
+     * Balai vers la droite rencontrent une chose (points noirs) puis s'arrête
+     * à blanc.
+     * Balai vers le bas rencontre une chose aussi (points noirs puis s'arrête
+     * à blanc.
+     * Peut-il y avoir une confusion en passant 2 balais (peignes)
+     * perpendiculaires ?
+     * Sans doute que oui, ils n'avancent pas au même pas. Quand le blanc est
+     * rencontré
+     * après le noir, il y a arrêt du balai H (par exemple) donc le balai V continue
+     * jusqu'au blanc. Là le balai H a-t-il rencontré quelque chose qui annule la
+     * recherche croisée ? Si le balai H est en dessous des caractères il ne
+     * rencontre
+     * plus rien jusqu'à ce que le balai V ait fini.
+     * 
+     * @param i column
+     * @param j line
      */
     private void exec2(int i, int j) {
         if (System.currentTimeMillis() % 100 == 0)
@@ -513,9 +520,11 @@ public class ResolutionCharacter8 implements Runnable {
             w = charMinWidth;
             h = charMinWidth;
             while (!(heightBlackHistory == 2 && widthBlackHistory == 2
-                    && i + w < input.getColumns() && j + h < input.getLines() && h > 0 && w > 0 && w < stepMax && h < stepMax
+                    && i + w < input.getColumns() && j + h < input.getLines() && h > 0 && w > 0 && w < stepMax
+                    && h < stepMax
                     && Arrays.equals(TRUE_BOOLEANS,
-                    testedRectangleBorder = testRectIs(input, i, j, w, h, testedRectangleBorder, WHITE_DOUBLES)))) {
+                            testedRectangleBorder = testRectIs(input, i, j, w, h, testedRectangleBorder,
+                                    WHITE_DOUBLES)))) {
                 int w0;
                 int h0;
                 int wbhBak;
@@ -529,7 +538,8 @@ public class ResolutionCharacter8 implements Runnable {
                 if (!testedRectangleBorder[X_PLUS] || !testedRectangleBorder[Y_MINUS]) {
                     break;
                 }
-                if ((widthBlackHistory == 0 || heightBlackHistory == 0) && Arrays.equals(testedRectangleBorder, TRUE_BOOLEANS)) {
+                if ((widthBlackHistory == 0 || heightBlackHistory == 0)
+                        && Arrays.equals(testedRectangleBorder, TRUE_BOOLEANS)) {
                     if (widthBlackHistory == 0 && heightBlackHistory == 0) {
                         w++;
                         h++;
@@ -543,16 +553,18 @@ public class ResolutionCharacter8 implements Runnable {
                     }
 
                 }
-                if ((widthBlackHistory == 1 || heightBlackHistory == 1) && !Arrays.equals(testedRectangleBorder, TRUE_BOOLEANS)) {
-                       /* if (!testedRectangleBorder[X_PLUS] && heightBlackHistory==1) {
-                            h++;
-                            continue;
-                        } else if(!testedRectangleBorder[Y_MINUS]&&widthBlackHistory) {
-                            w++;
-                            continue;
-                        }
-
-                        */
+                if ((widthBlackHistory == 1 || heightBlackHistory == 1)
+                        && !Arrays.equals(testedRectangleBorder, TRUE_BOOLEANS)) {
+                    /*
+                     * if (!testedRectangleBorder[X_PLUS] && heightBlackHistory==1) {
+                     * h++;
+                     * continue;
+                     * } else if(!testedRectangleBorder[Y_MINUS]&&widthBlackHistory) {
+                     * w++;
+                     * continue;
+                     * }
+                     * 
+                     */
                 }
                 if (!testedRectangleBorder[X_MINUS] && heightBlackHistory == 0) {
                     heightBlackHistory = 1;
@@ -585,11 +597,13 @@ public class ResolutionCharacter8 implements Runnable {
             if (Arrays.equals(testRectIs(input, i, j, w, h, testedRectangleBorder, WHITE_DOUBLES), TRUE_BOOLEANS)) {
                 succeded = true;
             } else if (heightBlackHistory == 2 && widthBlackHistory == 2 && !succeded) {
-                if (Arrays.equals(testRectIs(input, i, j, w - 1, h, testedRectangleBorder, WHITE_DOUBLES), TRUE_BOOLEANS)) {
+                if (Arrays.equals(testRectIs(input, i, j, w - 1, h, testedRectangleBorder, WHITE_DOUBLES),
+                        TRUE_BOOLEANS)) {
                     w = w - 1;
                     succeded = true;
                 }
-                if (Arrays.equals(testRectIs(input, i, j, w, h - 1, testedRectangleBorder, WHITE_DOUBLES), TRUE_BOOLEANS)) {
+                if (Arrays.equals(testRectIs(input, i, j, w, h - 1, testedRectangleBorder, WHITE_DOUBLES),
+                        TRUE_BOOLEANS)) {
                     h = h - 1;
                     succeded = true;
                 }
@@ -599,18 +613,20 @@ public class ResolutionCharacter8 implements Runnable {
                     && (h < stepMax) && (w < stepMax) && (h > charMinWidth) && (w > charMinWidth);
             if (succeded) {
                 Rectangle rectangle = new Rectangle(i, j, w, h);
-                one.empty3.apps.feature.tryocr.Rectangle2 rectangle2 = new one.empty3.apps.feature.tryocr.Rectangle2(0, 0, 0, 0);
+                one.empty3.apps.feature.tryocr.Rectangle2 rectangle2 = new one.empty3.apps.feature.tryocr.Rectangle2(0,
+                        0, 0, 0);
                 if (reduce(input, new one.empty3.apps.feature.tryocr.Rectangle2(rectangle), rectangle2)) {
-                    //rectangle2 = new Rectangle2(rectangle);// PROVISOIRE
+                    // rectangle2 = new Rectangle2(rectangle);// PROVISOIRE
                     List<Character> candidates = recognize(input, rectangle2);
                     if (candidates.size() >= 1) {
-                        ///System.out.printf("In %s, Rectangle = (%d,%d,%d,%d) \t\tCandidates: ", name, i, j, w, h);
-                        //candidates.forEach(System.out::print);
+                        /// System.out.printf("In %s, Rectangle = (%d,%d,%d,%d) \t\tCandidates: ", name,
+                        /// i, j, w, h);
+                        // candidates.forEach(System.out::print);
                         //
-                        final String[] s = {""};
+                        final String[] s = { "" };
                         candidates.forEach(character -> s[0] += character);
                         if (candidates.size() > 1) {
-                            writer.writeLine(new String[]{name, "" + i, "" + j, "" + w, "" + h, s[0], "\n"});
+                            writer.writeLine(new String[] { name, "" + i, "" + j, "" + w, "" + h, s[0], "\n" });
                             System.err.println();
                             Logger.getAnonymousLogger().info("Characters {" + s[0] + "} (" + i + ", " + j + ")");
                         }
@@ -625,10 +641,11 @@ public class ResolutionCharacter8 implements Runnable {
                         outRecompose.pasteSubImage(outChar,
                                 rectangle2.getX(), rectangle2.getY(), rectangle2.getW(), rectangle2.getH());
                         if (isExporting()) {
-                            File file = new File(dirOutChars + "-" + j + "-" + i + "-" + w + "-" + h + "-" + s[0] + ".jpg");
+                            File file = new File(
+                                    dirOutChars + "-" + j + "-" + i + "-" + w + "-" + h + "-" + s[0] + ".jpg");
                             if (!file.getParentFile().exists() || file.getParentFile().isDirectory()) {
                                 file.getParentFile().mkdirs();
-                                new one.empty3.libs.Image(outChar.getImage()).saveFile( file);
+                                new one.empty3.libs.Image(outChar.getImage()).saveFile(file);
                             }
                         }
                     }
@@ -638,22 +655,26 @@ public class ResolutionCharacter8 implements Runnable {
     }
 
     /***
-     La condition doit s'arrêter après les points quand les bords droits
-     et bas ont augmenté de manière que le caractère cherché soit mis en
-     évidence.
-     Bord haut et gauche restent blancs (pas toujours vrai dans les polices)
-     Balai vers la droite rencontrent une chose (points noirs) puis s'arrête
-     à blanc.
-     Balai vers le bas rencontre une chose aussi (points noirs puis s'arrête
-     à blanc.
-     Peut-il y avoir une confusion en passant 2 balais (peignes) perpendiculaires ?
-     Sans doute que oui, ils n'avancent pas au même pas. Quand le blanc est rencontré
-     après le noir, il y a arrêt du balai H (par exemple) donc le balai V continue
-     jusqu'au blanc. Là le balai H a-t-il rencontré quelque chose qui annule la
-     recherche croisée ? Si le balai H est en dessous des caractères il ne rencontre
-     plus rien jusqu'à ce que le balai V ait fini.
-     @param i column
-     @param j line
+     * La condition doit s'arrêter après les points quand les bords droits
+     * et bas ont augmenté de manière que le caractère cherché soit mis en
+     * évidence.
+     * Bord haut et gauche restent blancs (pas toujours vrai dans les polices)
+     * Balai vers la droite rencontrent une chose (points noirs) puis s'arrête
+     * à blanc.
+     * Balai vers le bas rencontre une chose aussi (points noirs puis s'arrête
+     * à blanc.
+     * Peut-il y avoir une confusion en passant 2 balais (peignes)
+     * perpendiculaires ?
+     * Sans doute que oui, ils n'avancent pas au même pas. Quand le blanc est
+     * rencontré
+     * après le noir, il y a arrêt du balai H (par exemple) donc le balai V continue
+     * jusqu'au blanc. Là le balai H a-t-il rencontré quelque chose qui annule la
+     * recherche croisée ? Si le balai H est en dessous des caractères il ne
+     * rencontre
+     * plus rien jusqu'à ce que le balai V ait fini.
+     * 
+     * @param i column
+     * @param j line
      */
     private void exec3(int i, int j) {
         if (System.currentTimeMillis() % 100 == 0)
@@ -671,11 +692,13 @@ public class ResolutionCharacter8 implements Runnable {
             int h0 = charMinWidth;
             int hbhBak = 0;
             while (!(heightBlackHistory == 2 && widthBlackHistory == 2
-                    && i + w < input.getColumns() && j + h < input.getLines() && h > 0 && w > 0 && w < stepMax && h < stepMax
+                    && i + w < input.getColumns() && j + h < input.getLines() && h > 0 && w > 0 && w < stepMax
+                    && h < stepMax
                     && Arrays.equals(TRUE_BOOLEANS,
-                    testedRectangleBorder = testRectIs(input, i, j, w, h, testedRectangleBorder, WHITE_DOUBLES)))) {
+                            testedRectangleBorder = testRectIs(input, i, j, w, h, testedRectangleBorder,
+                                    WHITE_DOUBLES)))) {
                 if (System.currentTimeMillis() - timeStart > 20) {
-                    //Logger.getAnonymousLogger().info("recognize("+i+", "+j+") FAILED. Next!");
+                    // Logger.getAnonymousLogger().info("recognize("+i+", "+j+") FAILED. Next!");
                     return;
                 }
                 int wbhBak = w0;
@@ -688,21 +711,25 @@ public class ResolutionCharacter8 implements Runnable {
                 int incrX = 0;
                 int incrY = 0;
 
-
                 testRectIs(input, i, j, w, h, testedRectangleBorder, WHITE_DOUBLES);
                 if (!testedRectangleBorder[X_PLUS] || !testedRectangleBorder[Y_MINUS]) {
                     if (!testedRectangleBorder[X_PLUS] && heightBlackHistory > 0) {
-                        if (w > 0) w--;
-                        else break;
+                        if (w > 0)
+                            w--;
+                        else
+                            break;
                         continue;
                     } else if (!testedRectangleBorder[Y_MINUS] && widthBlackHistory > 0) {
-                        if (h > 0) h--;
-                        else break;
+                        if (h > 0)
+                            h--;
+                        else
+                            break;
                         continue;
                     }
 
                 }
-                if ((widthBlackHistory == 0 || heightBlackHistory == 0) && Arrays.equals(testedRectangleBorder, TRUE_BOOLEANS)) {
+                if ((widthBlackHistory == 0 || heightBlackHistory == 0)
+                        && Arrays.equals(testedRectangleBorder, TRUE_BOOLEANS)) {
                     if (widthBlackHistory == 0 && heightBlackHistory == 0) {
                         w++;
                         h++;
@@ -750,11 +777,13 @@ public class ResolutionCharacter8 implements Runnable {
             if (Arrays.equals(testRectIs(input, i, j, w, h, testedRectangleBorder, WHITE_DOUBLES), TRUE_BOOLEANS)) {
                 succeded = true;
             } else if (heightBlackHistory == 2 && widthBlackHistory == 2 && !succeded) {
-                if (Arrays.equals(testRectIs(input, i, j, w - 1, h, testedRectangleBorder, WHITE_DOUBLES), TRUE_BOOLEANS)) {
+                if (Arrays.equals(testRectIs(input, i, j, w - 1, h, testedRectangleBorder, WHITE_DOUBLES),
+                        TRUE_BOOLEANS)) {
                     w = w - 1;
                     succeded = true;
                 }
-                if (Arrays.equals(testRectIs(input, i, j, w, h - 1, testedRectangleBorder, WHITE_DOUBLES), TRUE_BOOLEANS)) {
+                if (Arrays.equals(testRectIs(input, i, j, w, h - 1, testedRectangleBorder, WHITE_DOUBLES),
+                        TRUE_BOOLEANS)) {
                     h = h - 1;
                     succeded = true;
                 }
@@ -764,18 +793,20 @@ public class ResolutionCharacter8 implements Runnable {
                     && (h < stepMax) && (w < stepMax) && (h > charMinWidth) && (w > charMinWidth);
             if (succeded) {
                 Rectangle rectangle = new Rectangle(i, j, w, h);
-                one.empty3.apps.feature.tryocr.Rectangle2 rectangle3 = new one.empty3.apps.feature.tryocr.Rectangle2(0, 0, 0, 0);
+                one.empty3.apps.feature.tryocr.Rectangle2 rectangle3 = new one.empty3.apps.feature.tryocr.Rectangle2(0,
+                        0, 0, 0);
                 if (reduce(input, new one.empty3.apps.feature.tryocr.Rectangle2(rectangle), rectangle3)) {
-                    //rectangle2 = new Rectangle2(rectangle);// PROVISOIRE
+                    // rectangle2 = new Rectangle2(rectangle);// PROVISOIRE
                     List<Character> candidates = recognize(input, rectangle3);
                     if (candidates.size() >= 1) {
-                        ///System.out.printf("In %s, Rectangle = (%d,%d,%d,%d) \t\tCandidates: ", name, i, j, w, h);
-                        //candidates.forEach(System.out::print);
+                        /// System.out.printf("In %s, Rectangle = (%d,%d,%d,%d) \t\tCandidates: ", name,
+                        /// i, j, w, h);
+                        // candidates.forEach(System.out::print);
                         //
-                        final String[] s = {""};
+                        final String[] s = { "" };
                         candidates.forEach(character -> s[0] += character);
                         if (candidates.size() > 1) {
-                            writer.writeLine(new String[]{name, "" + i, "" + j, "" + w, "" + h, s[0], "\n"});
+                            writer.writeLine(new String[] { name, "" + i, "" + j, "" + w, "" + h, s[0], "\n" });
                             System.err.println();
                             Logger.getAnonymousLogger().info("Characters {" + s[0] + "} (" + i + ", " + j + ")");
                         }
@@ -790,10 +821,11 @@ public class ResolutionCharacter8 implements Runnable {
                         outRecompose.pasteSubImage(outChar,
                                 rectangle3.getX(), rectangle3.getY(), rectangle3.getW(), rectangle3.getH());
                         if (isExporting()) {
-                            File file = new File(dirOutChars + "-" + j + "-" + i + "-" + w + "-" + h + "-" + s[0] + ".jpg");
+                            File file = new File(
+                                    dirOutChars + "-" + j + "-" + i + "-" + w + "-" + h + "-" + s[0] + ".jpg");
                             if (!file.getParentFile().exists() || file.getParentFile().isDirectory()) {
                                 file.getParentFile().mkdirs();
-                                new one.empty3.libs.Image(outChar.getImage()).saveFile( file);
+                                new one.empty3.libs.Image(outChar.getImage()).saveFile(file);
                             }
                         }
                     }
@@ -815,7 +847,6 @@ public class ResolutionCharacter8 implements Runnable {
 
         List<Character> allCharsPossible = new ArrayList<>();
 
-
         // Intersect
         cv.forEach(character2 -> {
             ch.forEach(character1 -> {
@@ -826,15 +857,15 @@ public class ResolutionCharacter8 implements Runnable {
         });
 
         if (allCharsPossible.size() > 0) {
-            //Logger.getAnonymousLogger().info("Csv {");
-            //printCharacterArray(cv);
-            //Logger.getAnonymousLogger().info("Csh {");
-            //printCharacterArray(ch);
-            //Logger.getAnonymousLogger().info("AllCharsPossible {");
-            //printCharacterArray(allCharsPossible);
+            // Logger.getAnonymousLogger().info("Csv {");
+            // printCharacterArray(cv);
+            // Logger.getAnonymousLogger().info("Csh {");
+            // printCharacterArray(ch);
+            // Logger.getAnonymousLogger().info("AllCharsPossible {");
+            // printCharacterArray(allCharsPossible);
         }
-        //if (allCharsPossible.size() == 0)
-        //    allCharsPossible.add('-');
+        // if (allCharsPossible.size() == 0)
+        // allCharsPossible.add('-');
 
         return allCharsPossible;
     }
@@ -844,16 +875,20 @@ public class ResolutionCharacter8 implements Runnable {
         // XPLUS
         result[X_PLUS] = true;
         for (i = x; i <= x + w; i++)
-            if (arrayDiff(input.getValues(i, y), color) > MIN_DIFF) result[X_PLUS] = false;
+            if (arrayDiff(input.getValues(i, y), color) > MIN_DIFF)
+                result[X_PLUS] = false;
         result[Y_PLUS] = true;
         for (j = y; j <= y + h; j++)
-            if (arrayDiff(input.getValues(x + w, j), color) > MIN_DIFF) result[Y_PLUS] = false;
+            if (arrayDiff(input.getValues(x + w, j), color) > MIN_DIFF)
+                result[Y_PLUS] = false;
         result[X_MINUS] = true;
         for (i = x + w; i >= x; i--)
-            if (arrayDiff(input.getValues(i, y + h), color) > MIN_DIFF) result[X_MINUS] = false;
+            if (arrayDiff(input.getValues(i, y + h), color) > MIN_DIFF)
+                result[X_MINUS] = false;
         result[Y_MINUS] = true;
         for (j = y + h; j >= y; j--)
-            if (arrayDiff(input.getValues(x, j), color) > MIN_DIFF) result[Y_MINUS] = false;
+            if (arrayDiff(input.getValues(x, j), color) > MIN_DIFF)
+                result[Y_MINUS] = false;
         return result;
     }
 
@@ -867,44 +902,56 @@ public class ResolutionCharacter8 implements Runnable {
     private void shakeCurves(State state, int choice) {
         switch (choice) {
             case ADD_POINT_TO_RANDOM_CURVE:
-                if (state.currentCurves.size() == 0) state.currentCurves.add(new CourbeParametriquePolynomialeBezier());
+                if (state.currentCurves.size() == 0)
+                    state.currentCurves.add(new CourbeParametriquePolynomialeBezier());
                 int i = (int) (Math.random() * state.currentCurves.size());
 
                 int j = 0;
                 if (state.currentCurves.get(i).getCoefficients().data1d.size() == 0) {
-                    state.currentCurves.get(i).getCoefficients().setElem(Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D(), 0);
+                    state.currentCurves.get(i).getCoefficients()
+                            .setElem(Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D(), 0);
                     j = 0;
                 } else {
                     j = (int) (state.currentCurves.get(i).getCoefficients().data1d.size() * Math.random());
                     if (j < 4)
-                        state.currentCurves.get(i).getCoefficients().data1d.set(j, Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D());
+                        state.currentCurves.get(i).getCoefficients().data1d.set(j,
+                                Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D());
                 }
                 break;
             case MOVE_POINTS:
-                if (state.currentCurves.size() == 0) state.currentCurves.add(new CourbeParametriquePolynomialeBezier());
+                if (state.currentCurves.size() == 0)
+                    state.currentCurves.add(new CourbeParametriquePolynomialeBezier());
                 i = (int) (Math.random() * state.currentCurves.size());
 
                 j = 0;
                 if (state.currentCurves.get(i).getCoefficients().data1d.size() == 0) {
-                    state.currentCurves.get(i).getCoefficients().setElem(Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D(), 0);
+                    state.currentCurves.get(i).getCoefficients()
+                            .setElem(Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D(), 0);
                     j = 0;
                 } else {
                     j = (int) (state.currentCurves.get(i).getCoefficients().data1d.size() * Math.random());
                     if (j < 4)
-                        state.currentCurves.get(i).getCoefficients().data1d.add(Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D());
+                        state.currentCurves.get(i).getCoefficients().data1d
+                                .add(Point3D.random(state.step).plus(state.xyz).to2DwoZ().get3D());
                 }
                 break;
             case ADD_RANDOM_CURVE:
-                if (state.currentCurves.size() <= 8) return;
-                state.currentCurves.add(new CourbeParametriquePolynomialeBezier(new Point3D[]{one.empty3.apps.feature.tryocr.FeatureLine.getFeatLine(randomLine(), 0).multDot(Point3D.n(state.step, state.step, 0)).multDot(state.xyz), FeatureLine.getFeatLine(randomLine(), 1).multDot(Point3D.n(state.step, state.step, 0)).multDot(state.xyz)}));
-
+                if (state.currentCurves.size() <= 8)
+                    return;
+                state.currentCurves.add(new CourbeParametriquePolynomialeBezier(new Point3D[] {
+                        one.empty3.apps.feature.tryocr.FeatureLine.getFeatLine(randomLine(), 0)
+                                .multDot(Point3D.n(state.step, state.step, 0)).multDot(state.xyz),
+                        FeatureLine.getFeatLine(randomLine(), 1).multDot(Point3D.n(state.step, state.step, 0))
+                                .multDot(state.xyz) }));
 
                 break;
             case DEL_RANDOM_CURVE:
-                if (state.currentCurves.size() > 9) return;
+                if (state.currentCurves.size() > 9)
+                    return;
                 if (state.currentCurves.get(0).getCoefficients().data1d.size() > 0)
                     state.currentCurves.get(0).getCoefficients().delete(0);
-                else state.currentCurves.remove(0);
+                else
+                    state.currentCurves.remove(0);
 
                 break;
         }
@@ -918,121 +965,121 @@ public class ResolutionCharacter8 implements Runnable {
      */
     public Map<Character, Integer[]> initPatternsV() {
         Map<Character, Integer[]> mapCharsAlphabetLines = new HashMap<>();
-        mapCharsAlphabetLines.put('A', new Integer[]{1, 2, 1, 2});
-        mapCharsAlphabetLines.put('a', new Integer[]{2, 2, 1, 2});
-        mapCharsAlphabetLines.put('B', new Integer[]{1, 2, 1, 2, 1});
-        mapCharsAlphabetLines.put('b', new Integer[]{1, 2, 1, 1, 2, 1});
-        mapCharsAlphabetLines.put('C', new Integer[]{1, 2, 1, 2, 1});
-        mapCharsAlphabetLines.put('c', new Integer[]{1, 2, 1, 2, 1});
-        mapCharsAlphabetLines.put('D', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('d', new Integer[]{1, 2, 1, 2});
-        mapCharsAlphabetLines.put('E', new Integer[]{1});
-        mapCharsAlphabetLines.put('e', new Integer[]{1, 2, 1, 2});
-        mapCharsAlphabetLines.put('F', new Integer[]{1});
-        mapCharsAlphabetLines.put('f', new Integer[]{1});
-        mapCharsAlphabetLines.put('G', new Integer[]{1, 2, 1, 2, 1});
-        mapCharsAlphabetLines.put('g', new Integer[]{1, 2, 1, 1, 2, 1});
-        mapCharsAlphabetLines.put('H', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('h', new Integer[]{1, 2, 1, 2});
-        mapCharsAlphabetLines.put('I', new Integer[]{1});
-        mapCharsAlphabetLines.put('i', new Integer[]{1, 0, 1});
-        mapCharsAlphabetLines.put('J', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('j', new Integer[]{1, 0, 1, 2, 1});
-        mapCharsAlphabetLines.put('K', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('k', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('L', new Integer[]{1});
-        mapCharsAlphabetLines.put('l', new Integer[]{1});
-        mapCharsAlphabetLines.put('M', new Integer[]{2, 3, 2});
-        mapCharsAlphabetLines.put('m', new Integer[]{2, 3});
-        mapCharsAlphabetLines.put('N', new Integer[]{2});
-        mapCharsAlphabetLines.put('n', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('O', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('o', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('P', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('p', new Integer[]{2, 1, 2, 1});
-        mapCharsAlphabetLines.put('Q', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('q', new Integer[]{2, 1, 2, 1});
-        mapCharsAlphabetLines.put('R', new Integer[]{1, 2, 1, 2});
-        mapCharsAlphabetLines.put('r', new Integer[]{2, 1, 2, 1});
-        mapCharsAlphabetLines.put('S', new Integer[]{1, 2, 1, 2, 1});
-        mapCharsAlphabetLines.put('s', new Integer[]{1, 2, 1, 2, 1});
-        mapCharsAlphabetLines.put('T', new Integer[]{1});
-        mapCharsAlphabetLines.put('t', new Integer[]{1});
-        mapCharsAlphabetLines.put('U', new Integer[]{2, 1});
-        mapCharsAlphabetLines.put('u', new Integer[]{2, 1});
-        mapCharsAlphabetLines.put('V', new Integer[]{2, 1});
-        mapCharsAlphabetLines.put('v', new Integer[]{2, 1});
-        mapCharsAlphabetLines.put('W', new Integer[]{3, 4, 2});
-        mapCharsAlphabetLines.put('w', new Integer[]{3, 4, 2});
-        mapCharsAlphabetLines.put('X', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('x', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('Y', new Integer[]{2, 1});
-        mapCharsAlphabetLines.put('y', new Integer[]{2, 1});
-        mapCharsAlphabetLines.put('Z', new Integer[]{1});
-        mapCharsAlphabetLines.put('z', new Integer[]{1});
+        mapCharsAlphabetLines.put('A', new Integer[] { 1, 2, 1, 2 });
+        mapCharsAlphabetLines.put('a', new Integer[] { 2, 2, 1, 2 });
+        mapCharsAlphabetLines.put('B', new Integer[] { 1, 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('b', new Integer[] { 1, 2, 1, 1, 2, 1 });
+        mapCharsAlphabetLines.put('C', new Integer[] { 1, 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('c', new Integer[] { 1, 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('D', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('d', new Integer[] { 1, 2, 1, 2 });
+        mapCharsAlphabetLines.put('E', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('e', new Integer[] { 1, 2, 1, 2 });
+        mapCharsAlphabetLines.put('F', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('f', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('G', new Integer[] { 1, 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('g', new Integer[] { 1, 2, 1, 1, 2, 1 });
+        mapCharsAlphabetLines.put('H', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('h', new Integer[] { 1, 2, 1, 2 });
+        mapCharsAlphabetLines.put('I', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('i', new Integer[] { 1, 0, 1 });
+        mapCharsAlphabetLines.put('J', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('j', new Integer[] { 1, 0, 1, 2, 1 });
+        mapCharsAlphabetLines.put('K', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('k', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('L', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('l', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('M', new Integer[] { 2, 3, 2 });
+        mapCharsAlphabetLines.put('m', new Integer[] { 2, 3 });
+        mapCharsAlphabetLines.put('N', new Integer[] { 2 });
+        mapCharsAlphabetLines.put('n', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('O', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('o', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('P', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('p', new Integer[] { 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('Q', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('q', new Integer[] { 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('R', new Integer[] { 1, 2, 1, 2 });
+        mapCharsAlphabetLines.put('r', new Integer[] { 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('S', new Integer[] { 1, 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('s', new Integer[] { 1, 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('T', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('t', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('U', new Integer[] { 2, 1 });
+        mapCharsAlphabetLines.put('u', new Integer[] { 2, 1 });
+        mapCharsAlphabetLines.put('V', new Integer[] { 2, 1 });
+        mapCharsAlphabetLines.put('v', new Integer[] { 2, 1 });
+        mapCharsAlphabetLines.put('W', new Integer[] { 3, 4, 2 });
+        mapCharsAlphabetLines.put('w', new Integer[] { 3, 4, 2 });
+        mapCharsAlphabetLines.put('X', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('x', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('Y', new Integer[] { 2, 1 });
+        mapCharsAlphabetLines.put('y', new Integer[] { 2, 1 });
+        mapCharsAlphabetLines.put('Z', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('z', new Integer[] { 1 });
 
         return mapCharsAlphabetLines;
     }
 
     public Map<Character, Integer[]> initPatternsH() {
         Map<Character, Integer[]> mapCharsAlphabetLines = new HashMap<>();
-        mapCharsAlphabetLines.put('A', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('a', new Integer[]{2, 3, 1});
-        mapCharsAlphabetLines.put('B', new Integer[]{1, 3, 2, 1});
-        mapCharsAlphabetLines.put('b', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('C', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('c', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('D', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('d', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('E', new Integer[]{1, 3});
-        mapCharsAlphabetLines.put('e', new Integer[]{1, 3, 2});
-        mapCharsAlphabetLines.put('F', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('f', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('G', new Integer[]{1, 2, 3, 2});
-        mapCharsAlphabetLines.put('g', new Integer[]{1, 3, 1});
-        mapCharsAlphabetLines.put('H', new Integer[]{1});
-        mapCharsAlphabetLines.put('h', new Integer[]{1});
-        mapCharsAlphabetLines.put('I', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('i', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('J', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('j', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('K', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('k', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('L', new Integer[]{1});
-        mapCharsAlphabetLines.put('l', new Integer[]{1});
-        mapCharsAlphabetLines.put('M', new Integer[]{1});
-        mapCharsAlphabetLines.put('m', new Integer[]{1});
-        mapCharsAlphabetLines.put('N', new Integer[]{1});
-        mapCharsAlphabetLines.put('n', new Integer[]{1});
-        mapCharsAlphabetLines.put('O', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('o', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('P', new Integer[]{1, 2, 1});
-        mapCharsAlphabetLines.put('p', new Integer[]{2, 1, 2, 1});
-        mapCharsAlphabetLines.put('Q', new Integer[]{1, 2, 3});
-        mapCharsAlphabetLines.put('q', new Integer[]{2, 1, 1});
-        mapCharsAlphabetLines.put('R', new Integer[]{1, 2, 3, 2});
-        mapCharsAlphabetLines.put('r', new Integer[]{1});
-        mapCharsAlphabetLines.put('S', new Integer[]{2, 3, 2});
-        mapCharsAlphabetLines.put('s', new Integer[]{2, 3, 2});
-        mapCharsAlphabetLines.put('T', new Integer[]{1});
-        mapCharsAlphabetLines.put('t', new Integer[]{1, 2});
-        mapCharsAlphabetLines.put('U', new Integer[]{1});
-        mapCharsAlphabetLines.put('u', new Integer[]{1});
-        mapCharsAlphabetLines.put('V', new Integer[]{1});
-        mapCharsAlphabetLines.put('v', new Integer[]{1});
-        mapCharsAlphabetLines.put('W', new Integer[]{1});
-        mapCharsAlphabetLines.put('w', new Integer[]{1});
-        mapCharsAlphabetLines.put('X', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('x', new Integer[]{2, 1, 2});
-        mapCharsAlphabetLines.put('Y', new Integer[]{1});
-        mapCharsAlphabetLines.put('y', new Integer[]{1});
-        mapCharsAlphabetLines.put('Z', new Integer[]{2, 3, 2});
-        mapCharsAlphabetLines.put('z', new Integer[]{2, 3, 2});
+        mapCharsAlphabetLines.put('A', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('a', new Integer[] { 2, 3, 1 });
+        mapCharsAlphabetLines.put('B', new Integer[] { 1, 3, 2, 1 });
+        mapCharsAlphabetLines.put('b', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('C', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('c', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('D', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('d', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('E', new Integer[] { 1, 3 });
+        mapCharsAlphabetLines.put('e', new Integer[] { 1, 3, 2 });
+        mapCharsAlphabetLines.put('F', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('f', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('G', new Integer[] { 1, 2, 3, 2 });
+        mapCharsAlphabetLines.put('g', new Integer[] { 1, 3, 1 });
+        mapCharsAlphabetLines.put('H', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('h', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('I', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('i', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('J', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('j', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('K', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('k', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('L', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('l', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('M', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('m', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('N', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('n', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('O', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('o', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('P', new Integer[] { 1, 2, 1 });
+        mapCharsAlphabetLines.put('p', new Integer[] { 2, 1, 2, 1 });
+        mapCharsAlphabetLines.put('Q', new Integer[] { 1, 2, 3 });
+        mapCharsAlphabetLines.put('q', new Integer[] { 2, 1, 1 });
+        mapCharsAlphabetLines.put('R', new Integer[] { 1, 2, 3, 2 });
+        mapCharsAlphabetLines.put('r', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('S', new Integer[] { 2, 3, 2 });
+        mapCharsAlphabetLines.put('s', new Integer[] { 2, 3, 2 });
+        mapCharsAlphabetLines.put('T', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('t', new Integer[] { 1, 2 });
+        mapCharsAlphabetLines.put('U', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('u', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('V', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('v', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('W', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('w', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('X', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('x', new Integer[] { 2, 1, 2 });
+        mapCharsAlphabetLines.put('Y', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('y', new Integer[] { 1 });
+        mapCharsAlphabetLines.put('Z', new Integer[] { 2, 3, 2 });
+        mapCharsAlphabetLines.put('z', new Integer[] { 2, 3, 2 });
 
         return mapCharsAlphabetLines;
     }
 
-    //columns = trimArrayZeroes(columns, idx);
+    // columns = trimArrayZeroes(columns, idx);
 
     public List<Character> recognizeV(PixM mat, int x, int y, int w, int h) {
 
@@ -1067,7 +1114,6 @@ public class ResolutionCharacter8 implements Runnable {
 
             count0 = ref.countOnColumnI;
 
-
         }
         columns = Arrays.copyOfRange(columns, 0, idx);
         columns = trimArrayZeroes(columns);
@@ -1088,7 +1134,7 @@ public class ResolutionCharacter8 implements Runnable {
     private void printIntegerArray(Integer[] finalColumns) {
         if (!cEchoing || finalColumns == null)
             return;
-        String[] s = new String[]{""};
+        String[] s = new String[] { "" };
         for (Integer finalColumn : finalColumns) {
             s[0] += "" + finalColumn + ":";
         }
@@ -1099,7 +1145,7 @@ public class ResolutionCharacter8 implements Runnable {
     private void printCharacterArray(List<Character> chars) {
         if (!cEchoing)
             return;
-        String[] s = new String[]{""};
+        String[] s = new String[] { "" };
         for (Character character : chars) {
             s[0] += "" + character + ":";
         }
@@ -1111,7 +1157,6 @@ public class ResolutionCharacter8 implements Runnable {
 
         List<Character> retained = new ArrayList<>();
         Map<Character, Integer[]> patternsHorizon = characterMapH;
-
 
         Integer[] lines = new Integer[w + h + 1];
         boolean firstLine = true;
@@ -1133,7 +1178,6 @@ public class ResolutionCharacter8 implements Runnable {
                 }
             }
 
-
             if (ref.countOnColumnI != count0
                     || firstLine) {
 
@@ -1146,12 +1190,11 @@ public class ResolutionCharacter8 implements Runnable {
 
             count0 = ref.countOnColumnI;
 
-
         }
         Integer[] integers1 = Arrays.copyOfRange(lines, 0, idx);
         lines = trimArrayZeroes(integers1);
 
-        //lines = trimArrayZeroes(lines, idx);
+        // lines = trimArrayZeroes(lines, idx);
         printIntegerArray(lines);
 
         final Integer[] finalLines = lines;
@@ -1187,7 +1230,7 @@ public class ResolutionCharacter8 implements Runnable {
         }
 
         if (size == lines.length)
-            return new Integer[]{0};
+            return new Integer[] { 0 };
 
         cut = Arrays.copyOfRange(lines, size, lines.length);
 
@@ -1205,7 +1248,7 @@ public class ResolutionCharacter8 implements Runnable {
         if (size > 0)
             return Arrays.copyOfRange(cut, 0, size);
         else
-            return new Integer[]{0};
+            return new Integer[] { 0 };
     }
 
     public boolean reduce(PixM input, one.empty3.apps.feature.tryocr.Rectangle2 rectangle2origin, Rectangle2 render) {
@@ -1222,7 +1265,8 @@ public class ResolutionCharacter8 implements Runnable {
                 render.getY() >= 0 && render.getY() + render.getH() < input.getLines()
                 && render.getH() > 0) {
             hasChanged = true;
-            booleans = testRectIs(input, render.getX(), render.getY(), render.getW(), render.getH(), booleans, WHITE_DOUBLES);
+            booleans = testRectIs(input, render.getX(), render.getY(), render.getW(), render.getH(), booleans,
+                    WHITE_DOUBLES);
             if (booleans[X_PLUS])
                 render.setY(render.getY() + 1);
             else if (booleans[X_MINUS])
@@ -1289,14 +1333,15 @@ public class ResolutionCharacter8 implements Runnable {
             });
             PixM copy = pError.copy();
             Linear linear = new Linear(inputCopy, pError, new PixM(input.getColumns(), input.getLines()));
-            linear.op2d2d(new char[]{'-'}, new int[][]{{1, 0}}, new int[]{2});
+            linear.op2d2d(new char[] { '-' }, new int[][] { { 1, 0 } }, new int[] { 2 });
             PixM diff = linear.getImages()[2];
             return diff.mean(0, 0, diff.getColumns(), diff.getLines());
 
         }
 
         public State copy() {
-            State copy = new State(this.input, backgroundImage, (int) (double) this.xyz.get(0), (int) (double) this.xyz.get(1), (int) (double) this.step);
+            State copy = new State(this.input, backgroundImage, (int) (double) this.xyz.get(0),
+                    (int) (double) this.xyz.get(1), (int) (double) this.step);
             copy.currentError = currentError;
             copy.currentCurves = (ArrayList<CourbeParametriquePolynomialeBezier>) this.currentCurves.clone();
             copy.lastError = lastError;
@@ -1313,4 +1358,3 @@ public class ResolutionCharacter8 implements Runnable {
         }
     }
 }
-

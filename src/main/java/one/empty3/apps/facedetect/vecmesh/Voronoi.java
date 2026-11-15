@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -34,7 +34,6 @@ import one.empty3.library.*;
 
 import java.util.ArrayList;
 import java.util.List;
-
 
 public class Voronoi extends ITexture {
 
@@ -54,7 +53,6 @@ public class Voronoi extends ITexture {
             if (Point3D.distance(point3D, p3) < dist && p3 != point3D && !p3.equals(point3D)) {
                 dist = Point3D.distance(point3D, p3);
                 pRes = p3;
-
 
             }
             index2++;
@@ -83,7 +81,6 @@ public class Voronoi extends ITexture {
                 }
             }
 
-
             for (int i = 0; i < pixM.getColumns(); i++) {
                 for (int j = 0; j < pixM.getLines(); j++) {
                     Point3D near = near(new Point3D((double) i, (double) j, 0.0), points);
@@ -91,14 +88,12 @@ public class Voronoi extends ITexture {
                         Point3D p = pixM.getP((int) (double) near.get(0), (int) (double) near.get(1));
                         out.setValues(i, j, p.getX(), p.getY(), p.getZ());
                     } else {
-                        //Logger.getAnonymousLogger().log(Level.INFO, "Error near==null");
+                        // Logger.getAnonymousLogger().log(Level.INFO, "Error near==null");
                     }
                 }
             }
 
-
             this.out = out;
-
 
         } catch (Exception ex) {
             ex.printStackTrace();

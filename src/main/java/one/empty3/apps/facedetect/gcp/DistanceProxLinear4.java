@@ -22,7 +22,7 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen -2026
+ *  * Created by Manuel D Dahmen 2026
  *
  *
  */
@@ -47,6 +47,7 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
 
     /***
      * Algorithme Chercher le poil dans la tête pressée d'Ariane
+     * 
      * @param A
      * @param B
      * @param aDimReal
@@ -55,8 +56,8 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
      * @param optimizeGrid
      */
     public DistanceProxLinear4(@NonNull List<Point3D> A, @NonNull List<Point3D> B,
-                               @NonNull Dimension2D aDimReal, @NonNull Dimension2D bDimReal,
-                               boolean opt1, boolean optimizeGrid) {
+            @NonNull Dimension2D aDimReal, @NonNull Dimension2D bDimReal,
+            boolean opt1, boolean optimizeGrid) {
         super(A, B, aDimReal, bDimReal, opt1, optimizeGrid);
         imageAB = new Point3D[((int) bDimReal.getWidth())][(int) bDimReal.getHeight()];
         init_1();
@@ -66,7 +67,7 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
     int nNeighbors = 3;
 
     public void init_1() {
-        if(A==null || B==null) {
+        if (A == null || B == null) {
             return;
         }
         pointsA = A.subList(0, A.size() - 1);
@@ -75,12 +76,15 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
         List<Point3D> newB = new ArrayList<>();
         double eps = 1. / Math.min(aDimReal.getWidth(), aDimReal.getHeight());
         checkedList = new boolean[(int) aDimReal.getWidth()][(int) aDimReal.getHeight()];
-       /* if(jpgRight!=null) {
-            checkedListRight = new boolean[(int) jpgRight.getWidth()][(int) jpgRight.getHeight()];
-            for (int i = 0; i < checkedListRight.length; i++) {
-                Arrays.fill(checkedListRight[i], false);
-            }
-        }*/
+        /*
+         * if(jpgRight!=null) {
+         * checkedListRight = new boolean[(int) jpgRight.getWidth()][(int)
+         * jpgRight.getHeight()];
+         * for (int i = 0; i < checkedListRight.length; i++) {
+         * Arrays.fill(checkedListRight[i], false);
+         * }
+         * }
+         */
         Point3D[][] pointAdded = new Point3D[(int) aDimReal.getWidth()][(int) aDimReal.getHeight()];
         int[][] gen = new int[(int) aDimReal.getWidth()][(int) aDimReal.getHeight()];
         ;
@@ -92,7 +96,7 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
         double N = 1 / eps;
         boolean stepNewPoints = false;
         boolean firstStep = true;
-        //while (maxDist > eps && (stepNewPoints || firstStep)) {
+        // while (maxDist > eps && (stepNewPoints || firstStep)) {
         int occ = -1;
         int oldoccc = 0;
         double surfaceOccupied = 0.1;
@@ -127,7 +131,8 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
                         continue;
                     norm = pointsA.get(i).moins(pointsA.get(k)).norme();
                     if (norm < distCand && norm > 0)// &&
-                    //gen[(int) pointsA.get(i).getX()][(int) pointsA.get(i).getY()] == gen[(int) pointsA.get(k).getX()][(int) pointsA.get(k).getY()]) {
+                    // gen[(int) pointsA.get(i).getX()][(int) pointsA.get(i).getY()] == gen[(int)
+                    // pointsA.get(k).getX()][(int) pointsA.get(k).getY()]) {
                     {
                         distCand = norm;
                         candidatesA.add(pointsA.get(k));
@@ -147,7 +152,6 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
                     Point3D pB = (pointsB.get(i).plus(candidateB)).mult(0.5);
                     Point3D pA = (pointsA.get(i).plus(candidateA)).mult(0.5);
 
-
                     int i1 = (int) (pA.getX() * aDimReal.getWidth());
                     int i2 = (int) (pA.getY() * aDimReal.getHeight());
                     int j1 = (int) (pB.getX() * bDimReal.getWidth());
@@ -155,7 +159,7 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
 
                     if (!checkedList[i1][i2]) {
                         checkedList[i1][i2] = true;
-                        //checkedListRight[]
+                        // checkedListRight[]
                         stepNewPoints = true;
                         newA.add(pA);
                         newB.add(pB);
@@ -166,7 +170,6 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
                     }
                     m++;
                 }
-
 
             }
             pointsA.addAll(newA);
@@ -192,7 +195,6 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
             System.out.println("Number of points : " + pointsA.size() + "\n\t" + "Iterations : " + iteration
                     + "\n\toccupied (%) : " + surfaceOccupied);
             System.out.println("Thread n°" + Thread.currentThread().getId());
-
 
         }
 
@@ -247,7 +249,6 @@ public class DistanceProxLinear4 extends DistanceBezier2 {
             newB = new ArrayList<>();
         }
     }
-
 
     @Override
     public Point3D findAxPointInB(double u, double v) {
