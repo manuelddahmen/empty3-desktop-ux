@@ -497,13 +497,8 @@ tasks.named('jar') {
 }
 
 
-tasks.named('compileKotlin').configure {
-    destinationDirectory.set(sourceSets.main.java.destinationDirectory)
-}
-
-tasks.named('compileTestKotlin').configure {
-    destinationDirectory.set(sourceSets.test.java.destinationDirectory)
-}
+// Keep default Kotlin output directories (build/classes/kotlin/main and build/classes/kotlin/test)
+// so compileJava does not overwrite or lose Kotlin .class files on full rebuilds.
 
 tasks.configureEach { task ->
     if (task.class.name.contains('JReleaser')) {

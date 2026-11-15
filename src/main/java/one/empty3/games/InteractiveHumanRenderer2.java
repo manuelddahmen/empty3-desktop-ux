@@ -2389,10 +2389,10 @@ public class InteractiveHumanRenderer2 {
             ITexture tex = s.texture() != null ? s.texture() : fallbackTex;
             double startU = s.getStartU();
             double endU = s.getEndU();
-            double incrU = s.getIncrU() > 1e-4 ? s.getIncrU() : 0.1;
+            double incrU = s.getIncrU() > 0.1 ? s.getIncrU() : 0.1;
             double startV = s.getStartV();
             double endV = s.getEndV();
-            double incrV = s.getIncrV() > 1e-4 ? s.getIncrV() : 0.1;
+            double incrV = s.getIncrV() > 0.1 ? s.getIncrV() : 0.1;
 
             gl.glBegin(GL2.GL_TRIANGLES);
             for (double u = startU; u + incrU <= endU; u += incrU) {
