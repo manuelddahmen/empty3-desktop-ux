@@ -27,20 +27,11 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Wed Sep 18 13:19:59 CEST 2019
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
 import one.empty3.library.Representable;
 
 import javax.swing.*;
-
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-
 import java.awt.*;
 import java.io.File;
 import java.util.List;
@@ -69,8 +60,6 @@ public class SaveFileToRepresentable extends JDialog {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.apps.gui.gui");
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         buttonBar = new JPanel();
@@ -84,52 +73,41 @@ public class SaveFileToRepresentable extends JDialog {
         //======== dialogPane ========
         {
             dialogPane.setLayout(new BorderLayout());
+            dialogPane.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
             //======== contentPanel ========
             {
-                contentPanel.setLayout(new MigLayout(
-                        "insets dialog,hidemode 3",
-                        // columns
-                        "[fill]" +
-                                "[fill]",
-                        // rows
-                        "[]" +
-                                "[]" +
-                                "[]"));
+                contentPanel.setLayout(new BorderLayout());
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
 
             //======== buttonBar ========
             {
-                buttonBar.setLayout(new MigLayout(
-                        "insets dialog,alignx right",
-                        // columns
-                        "[button,fill]" +
-                                "[button,fill]",
-                        // rows
-                        null));
-
-                //---- okButton ----
-                okButton.setText(bundle.getString("SaveFileToRepresentable.okButton.text"));
-                buttonBar.add(okButton, "cell 0 0");
-
-                //---- cancelButton ----
-                cancelButton.setText(bundle.getString("SaveFileToRepresentable.cancelButton.text"));
-                buttonBar.add(cancelButton, "cell 1 0");
+                buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+                buttonBar.add(okButton);
+                buttonBar.add(cancelButton);
             }
             dialogPane.add(buttonBar, BorderLayout.SOUTH);
         }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        setTitle(GuiI18nSettings.getString(bundle, "SaveFileToRepresentable.this.title", "Save File to Representable"));
+        okButton.setText(GuiI18nSettings.getString(bundle, "SaveFileToRepresentable.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "SaveFileToRepresentable.cancelButton.text", "Cancel"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JPanel buttonBar;
     private JButton okButton;
     private JButton cancelButton;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

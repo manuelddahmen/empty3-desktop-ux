@@ -27,34 +27,15 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Mon Jul 15 09:34:29 CEST 2019
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.layout.AC;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
-import one.empty3.apps.gui.History;
-import one.empty3.apps.gui.JTablePopUp;
-import one.empty3.apps.gui.Main;
-import one.empty3.apps.gui.ObjectDetailDescription;
-import one.empty3.apps.gui.RETableRenderer;
-import one.empty3.apps.gui.RPropertyDetailsRow;
-import one.empty3.apps.gui.RepresentableEditor;
 import one.empty3.library.*;
+import one.empty3.libs.Color;
 
 import javax.swing.*;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
-
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-import one.empty3.libs.Color;
-
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
@@ -64,6 +45,7 @@ import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -140,7 +122,6 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
     }
 
     private void scrollPane2MouseClicked(MouseEvent e) {
-        // TODO add your code here
     }
 
     private void tableObjectDetailsMouseClicked(MouseEvent e) {
@@ -187,22 +168,6 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
 
     }
 
-    /*
-        public String getToolTipText(MouseEvent e) {
-            String tip = null;
-            java.awt.Point p = e.getPoint();
-            int rowIndex = rowAtPoint(p);
-            int colIndex = columnAtPoint(p);
-
-            try {
-                tip = getValueAt(rowIndex, colIndex).toString();
-            } catch (RuntimeException e1) {
-                //catch null pointer exception if mouse is over an empty line
-            }
-
-            return tip;
-        }
-    */
     public void historyBack() {
         history.back();
         refreshTable();
@@ -218,9 +183,7 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
 
     public void refreshTable() {
         Object h = history.getCurrentRow();
-        if (h == null)
-            ;
-        else
+        if (h != null)
             init(h);
     }
 
@@ -284,7 +247,6 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
     }
 
     private void createUIComponents() {
-        // TODO: add custom component creation code here
     }
 
 
@@ -605,7 +567,6 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         scrollPane1 = new JScrollPane();
@@ -642,20 +603,7 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
             //======== contentPanel ========
             {
                 contentPanel.setName("contentPanel"); //NON-NLS
-                contentPanel.setLayout(new MigLayout(
-                        new LC().fill().insets("dialog").hideMode(3), //NON-NLS
-                        // columns
-                        new AC()
-                                .fill().gap()
-                                .fill().gap()
-                                .fill(),
-                        // rows
-                        new AC()
-                                .gap()
-                                .gap()
-                                .gap()
-                                .gap()
-                ));
+                contentPanel.setLayout(new BorderLayout(4, 4));
 
                 //======== scrollPane1 ========
                 {
@@ -714,12 +662,14 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
                     }
                     scrollPane1.setViewportView(toolBar1);
                 }
-                contentPanel.add(scrollPane1, new CC().cell(0, 0, 3, 2));
 
                 //---- labelBreadCumbs ----
-                labelBreadCumbs.setText("Navigation history"); //NON-NLS
                 labelBreadCumbs.setName("labelBreadCumbs"); //NON-NLS
-                contentPanel.add(labelBreadCumbs, new CC().cell(0, 0, 3, 2));
+
+                JPanel topPanel = new JPanel(new BorderLayout(4, 2));
+                topPanel.add(scrollPane1, BorderLayout.NORTH);
+                topPanel.add(labelBreadCumbs, BorderLayout.SOUTH);
+                contentPanel.add(topPanel, BorderLayout.NORTH);
 
                 //======== scrollPane2 ========
                 {
@@ -753,7 +703,7 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
                     });
                     scrollPane2.setViewportView(tableObjectDetails);
                 }
-                contentPanel.add(scrollPane2, new CC().cell(0, 2, 3, 3).push().grow());
+                contentPanel.add(scrollPane2, BorderLayout.CENTER);
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
         }
@@ -764,56 +714,59 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
             popupMenu1.setName("popupMenu1"); //NON-NLS
 
             //---- menuItem1 ----
-            menuItem1.setText("Refresh"); //NON-NLS
             menuItem1.setName("menuItem1"); //NON-NLS
             menuItem1.addActionListener(e -> menuItemRefreshActionPerformed(e));
             popupMenu1.add(menuItem1);
 
             //---- menuItemRowAt ----
-            menuItemRowAt.setText("Insert row at"); //NON-NLS
             menuItemRowAt.setName("menuItemRowAt"); //NON-NLS
             menuItemRowAt.addActionListener(e -> menuItemInsRowActionPerformed(e));
             popupMenu1.add(menuItemRowAt);
 
             //---- menuItemColAt ----
-            menuItemColAt.setText("Insert col at"); //NON-NLS
             menuItemColAt.setName("menuItemColAt"); //NON-NLS
             menuItemColAt.addActionListener(e -> menuItemInsColActionPerformed(e));
             popupMenu1.add(menuItemColAt);
 
             //---- menuItemRowAfter ----
-            menuItemRowAfter.setText("Insert row after"); //NON-NLS
             menuItemRowAfter.setName("menuItemRowAfter"); //NON-NLS
             menuItemRowAfter.addActionListener(e -> menuItemRowAfterActionPerformed(e));
             popupMenu1.add(menuItemRowAfter);
 
             //---- menuItemColAfter ----
-            menuItemColAfter.setText("Insert col after"); //NON-NLS
             menuItemColAfter.setName("menuItemColAfter"); //NON-NLS
             menuItemColAfter.addActionListener(e -> menuItemColAfterActionPerformed(e));
             popupMenu1.add(menuItemColAfter);
 
             //---- menuItemDelete ----
-            menuItemDelete.setText("Delete Row"); //NON-NLS
             menuItemDelete.setName("menuItemDelete"); //NON-NLS
             menuItemDelete.addActionListener(e -> menuItemDeleteRowActionPerformed(e));
             popupMenu1.add(menuItemDelete);
 
             //---- menuItem2 ----
-            menuItem2.setText("Delete column"); //NON-NLS
             menuItem2.setName("menuItem2"); //NON-NLS
             menuItem2.addActionListener(e -> menuItemDeleteColActionPerformed(e));
             popupMenu1.add(menuItem2);
         }
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+
+        initComponentsI18n();
+        GuiI18nSettings.registerLanguageListener(this::initComponentsI18n);
     }
 
     private void initComponentsI18n() {
-        // JFormDesigner - Component i18n initialization - DO NOT MODIFY  //GEN-BEGIN:initI18n
-        // JFormDesigner - End of component i18n initialization  //GEN-END:initI18n
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        if (r == null) {
+            labelBreadCumbs.setText(GuiI18nSettings.getString(bundle, "REditor.labelBreadCumbs.text", "Navigation history"));
+        }
+        menuItem1.setText(GuiI18nSettings.getString(bundle, "REditor.menuItem1.text", "Refresh"));
+        menuItemRowAt.setText(GuiI18nSettings.getString(bundle, "REditor.menuItemRowAt.text", "Insert row at"));
+        menuItemColAt.setText(GuiI18nSettings.getString(bundle, "REditor.menuItemColAt.text", "Insert col at"));
+        menuItemRowAfter.setText(GuiI18nSettings.getString(bundle, "REditor.menuItemRowAfter.text", "Insert row after"));
+        menuItemColAfter.setText(GuiI18nSettings.getString(bundle, "REditor.menuItemColAfter.text", "Insert col after"));
+        menuItemDelete.setText(GuiI18nSettings.getString(bundle, "REditor.menuItemDelete.text", "Delete Row"));
+        menuItem2.setText(GuiI18nSettings.getString(bundle, "REditor.menuItem2.text", "Delete column"));
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JScrollPane scrollPane1;
@@ -837,7 +790,6 @@ public class REditor extends JPanel implements PropertyChangeListener, Represent
     private JMenuItem menuItemColAfter;
     private JMenuItem menuItemDelete;
     private JMenuItem menuItem2;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 
     @Override
     public void initValues(Representable representable) {

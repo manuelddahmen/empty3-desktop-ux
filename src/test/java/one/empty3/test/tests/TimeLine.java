@@ -27,29 +27,27 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sun Jun 13 17:08:36 CEST 2021
- */
-
 package one.empty3.test.tests;
-/*
+
+import one.empty3.apps.gui.GuiI18nSettings;
+
 import javax.swing.*;
 import javax.swing.table.*;
-import net.miginfocom.swing.*;
+import java.awt.*;
+import java.util.ResourceBundle;
 
 /**
-* My class description missing
+ * My class description missing
  * @author Manuel Dahmen dathewolf@gmail.com
  */
-/*
 public class TimeLine extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.jvm.Bundle";
+
     public TimeLine() {
         initComponents();
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        // Generated using JFormDesigner non-commercial license
         scrollPane2 = new JScrollPane();
         scrollPane1 = new JScrollPane();
         table1 = new JTable();
@@ -58,18 +56,11 @@ public class TimeLine extends JFrame {
 
         //======== this ========
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-            "fill,hidemode 3",
-            // columns
-            "[fill]",
-            // rows
-            "[]" +
-            "[]"));
-        contentPane.add(scrollPane2, "cell 0 1");
+        contentPane.setLayout(new BorderLayout());
+        contentPane.add(scrollPane2, BorderLayout.SOUTH);
 
         //======== scrollPane1 ========
         {
-
             //---- table1 ----
             table1.setModel(new DefaultTableModel(
                 new Object[][] {
@@ -90,48 +81,37 @@ public class TimeLine extends JFrame {
             ));
             scrollPane1.setViewportView(table1);
         }
-        contentPane.add(scrollPane1, "cell 0 0,dock center");
 
         //======== panel2 ========
         {
-            panel2.setLayout(new MigLayout(
-                "fill,hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]" +
-                "[fill]" +
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]"));
+            panel2.setLayout(new BorderLayout());
 
             //======== panel1 ========
             {
-                panel1.setLayout(new MigLayout(
-                    "hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]"));
+                panel1.setLayout(new BorderLayout());
             }
-            panel2.add(panel1, "cell 0 0 5 1,dock center");
+            panel2.add(panel1, BorderLayout.CENTER);
         }
-        contentPane.add(panel2, "cell 0 0,dock center");
+
+        JSplitPane centerSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, scrollPane1, panel2);
+        centerSplit.setResizeWeight(0.5);
+        contentPane.add(centerSplit, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
-    // Generated using JFormDesigner non-commercial license
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "TimeLine.this.title", "TimeLine"));
+    }
+
     private JScrollPane scrollPane2;
     private JScrollPane scrollPane1;
     private JTable table1;
     private JPanel panel2;
     private JPanel panel1;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }
-*/

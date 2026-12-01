@@ -29,17 +29,9 @@
 
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-
 import javax.swing.*;
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-
 import java.awt.*;
-/*
- * Created by JFormDesigner on Fri Jun 21 08:41:31 CEST 2019
- */
-
+import java.util.ResourceBundle;
 
 /**
  * My class description missing
@@ -48,30 +40,33 @@ import java.awt.*;
  */
 public class StreamView {
 
+    public StreamView() {
+        initComponents();
+    }
+
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         this.Streams = new JFrame();
 
         //======== Streams ========
         {
             Container StreamsContentPane = this.Streams.getContentPane();
-            StreamsContentPane.setLayout(new MigLayout(
-                    "fill,hidemode 3",
-                    // columns
-                    "[fill]" +
-                            "[fill]",
-                    // rows
-                    "[]" +
-                            "[]" +
-                            "[]"));
+            StreamsContentPane.setLayout(new BorderLayout(4, 4));
+            this.Streams.setPreferredSize(new Dimension(400, 300));
         }
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this.Streams, this::initComponentsI18n);
 
         this.Streams.pack();
         this.Streams.setLocationRelativeTo(this.Streams.getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        if (this.Streams != null) {
+            this.Streams.setTitle(GuiI18nSettings.getString(bundle, "StreamView.Streams.title", "Streams"));
+        }
+    }
+
     private JFrame Streams;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

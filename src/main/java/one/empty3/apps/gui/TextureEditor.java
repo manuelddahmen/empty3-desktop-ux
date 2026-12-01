@@ -27,29 +27,17 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Thu Jul 25 04:19:30 CEST 2019
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-import one.empty3.apps.gui.Main;
-import one.empty3.apps.gui.MyObservableList;
-import one.empty3.apps.gui.TableModelTexture;
-import one.empty3.apps.gui.UpdateViewMain;
 import one.empty3.library.*;
+import one.empty3.libs.Color;
+import one.empty3.libs.Image;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.filechooser.FileFilter;
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-import one.empty3.libs.Color;
-import one.empty3.libs.Image;
-
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
@@ -58,6 +46,7 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.ResourceBundle;
 
 /**
  * My class description missing
@@ -68,38 +57,21 @@ public class TextureEditor extends JPanel {
     class TextureTransferHandler extends TransferHandler {
         public class MyTransferHandler extends TransferHandler {
 
-            /**
-             * Méthode permettant à l'objet de savoir si les données reçues
-             * via un drop sont autorisées à être importées
-             *
-             * @param info
-             * @return boolean
-             */
             public boolean canImport(TransferSupport info) {
-                //Nous contrôlons si les données reçues sont d'un type autorisé, ici String
                 if (!info.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
                     return false;
                 }
                 return true;
             }
 
-            /**
-             * C'est ici que l'insertion des données dans notre composant est réalisée
-             *
-             * @param support
-             * @return boolean
-             */
             public boolean importData(TransferSupport support) {
-                //Nous contrôlons si les données reçues sont d'un type autorisé
                 if (!canImport(support))
                     return false;
 
-                //On récupère notre objet Transferable, celui qui contient les données en transit
                 Transferable data = support.getTransferable();
                 File f = null;
 
                 try {
-                    //Nous récupérons nos données en spécifiant ce que nous attendons
                     f = (File) data.getTransferData(DataFlavor.javaFileListFlavor);
                 } catch (UnsupportedFlavorException e) {
                     e.printStackTrace();
@@ -109,7 +81,7 @@ public class TextureEditor extends JPanel {
 
                 boolean done = false;
 
-                String[] extensionsImg = new String[]{"jpg", "jpeg", "png", "gif", "tiff", "ppm"};//...
+                String[] extensionsImg = new String[]{"jpg", "jpeg", "png", "gif", "tiff", "ppm"};
                 String[] extensionsMov = new String[]{"mpeg", "mpg", "avi", "qt", "mp4"};
                 File finalF = f;
                 if (Arrays.stream(extensionsImg).anyMatch(s -> s.equals(finalF.getAbsolutePath().substring(finalF.getAbsolutePath().lastIndexOf(".")).toLowerCase()))) {
@@ -134,14 +106,6 @@ public class TextureEditor extends JPanel {
                 return done;
             }
 
-            /**
-             * Cette méthode est invoquée à la fin de l'action DROP
-             * Si des actions sont à faire ensuite, c'est ici qu'il faudra coder le comportement désiré
-             *
-             * @param c
-             * @param t
-             * @param action
-             */
             protected void exportDone(JComponent c, Transferable t, int action) {
             }
 
@@ -178,7 +142,7 @@ public class TextureEditor extends JPanel {
     private void comboBox1ActionPerformed(ActionEvent e) {
         if (choiceTexType == 0) {
             ColorTexture ColorTexture;
-            currentColor =new Color( JColorChooser.showDialog(this, "Choose a Color", currentColor));
+            currentColor = new Color(JColorChooser.showDialog(this, "Choose a Color", currentColor));
             ColorTexture = new ColorTexture(currentColor);
             tableModelTexture.getLines().add(new one.empty3.apps.gui.TableModelTexture.ModelLine(null, ColorTexture, ColorTexture.getClass()));
             getMain().getDataModel().addTexture(ColorTexture);
@@ -190,7 +154,7 @@ public class TextureEditor extends JPanel {
                     String extension = f.getName().substring(f.getName().lastIndexOf(".") + 1).toLowerCase();
                     String[] extensions;
                     if (choiceTexType == 1) {
-                        extensions = new String[]{"jpg", "jpeg", "png", "gif", "tiff", "ppm"};//...
+                        extensions = new String[]{"jpg", "jpeg", "png", "gif", "tiff", "ppm"};
                     } else {
                         extensions = new String[]{"mpeg", "mpg", "avi", "qt", "mp4"};
                     }
@@ -233,18 +197,27 @@ public class TextureEditor extends JPanel {
     }
 
     private void button3ActionPerformed(ActionEvent e) {
-        String text = ((JButton) e.getSource()).getText();
-        int index = -1;
-        switch (text) {
-            case "Color":
-                choiceTexType = 0;
-                break;
-            case "Image":
-                choiceTexType = 1;
-                break;
-            case "Vidéo":
-                choiceTexType = 2;
-                break;
+        Object src = e.getSource();
+        if (src == button3) {
+            choiceTexType = 0;
+        } else if (src == button4) {
+            choiceTexType = 1;
+        } else if (src == button5) {
+            choiceTexType = 2;
+        } else {
+            String text = ((JButton) src).getText();
+            switch (text) {
+                case "Color":
+                    choiceTexType = 0;
+                    break;
+                case "Image":
+                    choiceTexType = 1;
+                    break;
+                case "Vidéo":
+                case "Video":
+                    choiceTexType = 2;
+                    break;
+            }
         }
         comboBox1ActionPerformed(e);
     }
@@ -268,7 +241,6 @@ public class TextureEditor extends JPanel {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         label1 = new JLabel();
@@ -291,47 +263,36 @@ public class TextureEditor extends JPanel {
 
             //======== contentPanel ========
             {
-                contentPanel.setLayout(new MigLayout(
-                        "insets dialog,hidemode 3",
-                        // columns
-                        "[fill]" +
-                                "[fill]" +
-                                "[fill]",
-                        // rows
-                        "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]"));
+                contentPanel.setLayout(new BorderLayout(6, 6));
+                contentPanel.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+
+                JPanel leftPanel = new JPanel(new BorderLayout(4, 4));
+                JPanel controlsGrid = new JPanel(new GridLayout(2, 3, 4, 4));
 
                 //---- label1 ----
-                label1.setText("Texture edtor");
-                contentPanel.add(label1, "cell 0 0");
+                controlsGrid.add(label1);
 
                 //---- button3 ----
-                button3.setText("Color");
                 button3.addActionListener(e -> button3ActionPerformed(e));
-                contentPanel.add(button3, "cell 1 0");
+                controlsGrid.add(button3);
 
                 //---- button4 ----
-                button4.setText("Image");
                 button4.addActionListener(e -> button3ActionPerformed(e));
-                contentPanel.add(button4, "cell 2 0");
-                contentPanel.add(updateViewMain1, "cell 3 0 7 11");
+                controlsGrid.add(button4);
 
                 //---- button2 ----
-                button2.setText("Apply");
                 button2.addActionListener(e -> button2ActionPerformed(e));
-                contentPanel.add(button2, "cell 0 1");
+                controlsGrid.add(button2);
 
                 //---- button1 ----
-                button1.setText("Refresh");
                 button1.addActionListener(e -> buttonRefreshActionPerformed(e));
-                contentPanel.add(button1, "cell 1 1");
+                controlsGrid.add(button1);
 
                 //---- button5 ----
-                button5.setText("Vid\u00e9o");
                 button5.addActionListener(e -> button3ActionPerformed(e));
-                contentPanel.add(button5, "cell 2 1");
+                controlsGrid.add(button5);
+
+                leftPanel.add(controlsGrid, BorderLayout.NORTH);
 
                 //======== scrollPane1 ========
                 {
@@ -351,15 +312,29 @@ public class TextureEditor extends JPanel {
                     table1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
                     scrollPane1.setViewportView(table1);
                 }
-                contentPanel.add(scrollPane1, "cell 0 3 3 8,dock center");
+                leftPanel.add(scrollPane1, BorderLayout.CENTER);
+
+                contentPanel.add(leftPanel, BorderLayout.CENTER);
+                contentPanel.add(updateViewMain1, BorderLayout.EAST);
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
         }
         add(dialogPane, BorderLayout.CENTER);
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+
+        initComponentsI18n();
+        GuiI18nSettings.registerLanguageListener(this::initComponentsI18n);
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        label1.setText(GuiI18nSettings.getString(bundle, "TextureEditor.label1.text", "Texture editor"));
+        button3.setText(GuiI18nSettings.getString(bundle, "TextureEditor.button3.text", "Color"));
+        button4.setText(GuiI18nSettings.getString(bundle, "TextureEditor.button4.text", "Image"));
+        button2.setText(GuiI18nSettings.getString(bundle, "TextureEditor.button2.text", "Apply"));
+        button1.setText(GuiI18nSettings.getString(bundle, "TextureEditor.button1.text", "Refresh"));
+        button5.setText(GuiI18nSettings.getString(bundle, "TextureEditor.button5.text", "Video"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLabel label1;
@@ -372,7 +347,6 @@ public class TextureEditor extends JPanel {
     private JScrollPane scrollPane1;
     private JTable table1;
     private MyObservableList<ITexture> myObservableList1;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 
 
     public void refreshTable() {
@@ -380,7 +354,6 @@ public class TextureEditor extends JPanel {
     }
 
     public void setMain(Main main) {
-
         this.main = main;
     }
 

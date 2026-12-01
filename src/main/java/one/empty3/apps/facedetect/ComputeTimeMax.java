@@ -27,23 +27,23 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat Jan 25 18:27:18 CET 2025
- */
-
 package one.empty3.apps.facedetect;
 
+import one.empty3.apps.gui.GuiI18nSettings;
+
+import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.*;
-import net.miginfocom.swing.*;
 
 /**
  * @author manue
  */
 public class ComputeTimeMax extends JDialog {
+    private static final String BUNDLE_NAME = "one.empty3.apps.facedetect.Bundle";
+
     public ComputeTimeMax(Window owner) {
         super(owner);
         initComponents();
@@ -51,11 +51,10 @@ public class ComputeTimeMax extends JDialog {
 
     private void ok(ActionEvent e) {
         try {
-            ((JFrameEditPolygonsMappings)(this.getParent())).setComputeMaxTime(Double.parseDouble(textField1.getText()));
+            ((JFrameEditPolygonsMappings) (this.getParent())).setComputeMaxTime(Double.parseDouble(textField1.getText()));
             this.setVisible(false);
-        } catch(RuntimeException ex) {
-            Logger.getAnonymousLogger().log(Level.SEVERE, "Null or parse error ("+ex.getMessage()+")" );
-
+        } catch (RuntimeException ex) {
+            Logger.getAnonymousLogger().log(Level.SEVERE, "Null or parse error (" + ex.getMessage() + ")");
         }
     }
 
@@ -63,80 +62,66 @@ public class ComputeTimeMax extends JDialog {
         this.setVisible(false);
     }
 
+    private static GridBagConstraints gbc(int x, int y, int w, double wx) {
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = x;
+        c.gridy = y;
+        c.gridwidth = w;
+        c.weightx = wx;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(6, 6, 6, 6);
+        return c;
+    }
+
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         label1 = new JLabel();
         label2 = new JLabel();
-        textField1 = new JTextField();
+        textField1 = new JTextField(10);
         buttonBar = new JPanel();
         okButton = new JButton();
         cancelButton = new JButton();
 
-        //======== this ========
         var contentPane = getContentPane();
         contentPane.setLayout(new BorderLayout());
 
-        //======== dialogPane ========
-        {
-            dialogPane.setLayout(new BorderLayout());
+        dialogPane.setLayout(new BorderLayout());
+        dialogPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-            //======== contentPanel ========
-            {
-                contentPanel.setLayout(new MigLayout(
-                    "insets dialog,hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]"));
+        contentPanel.setLayout(new GridBagLayout());
+        contentPanel.add(label1, gbc(0, 0, 2, 1.0));
+        contentPanel.add(label2, gbc(0, 1, 1, 0.0));
+        textField1.setText("1800");
+        contentPanel.add(textField1, gbc(1, 1, 1, 1.0));
+        dialogPane.add(contentPanel, BorderLayout.CENTER);
 
-                //---- label1 ----
-                label1.setText("Compute tIme maximum (except texture and image rendering time)");
-                contentPanel.add(label1, "cell 0 0");
+        buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+        okButton.addActionListener(this::ok);
+        buttonBar.add(okButton);
+        cancelButton.addActionListener(this::cancel);
+        buttonBar.add(cancelButton);
+        dialogPane.add(buttonBar, BorderLayout.SOUTH);
 
-                //---- label2 ----
-                label2.setText("Time in seconds ");
-                contentPanel.add(label2, "cell 0 1");
-
-                //---- textField1 ----
-                textField1.setText("1800");
-                contentPanel.add(textField1, "cell 0 1");
-            }
-            dialogPane.add(contentPanel, BorderLayout.CENTER);
-
-            //======== buttonBar ========
-            {
-                buttonBar.setLayout(new MigLayout(
-                    "insets dialog,alignx right",
-                    // columns
-                    "[button,fill]" +
-                    "[button,fill]",
-                    // rows
-                    null));
-
-                //---- okButton ----
-                okButton.setText("OK");
-                okButton.addActionListener(e -> ok(e));
-                buttonBar.add(okButton, "cell 0 0");
-
-                //---- cancelButton ----
-                cancelButton.setText("Cancel");
-                cancelButton.addActionListener(e -> cancel(e));
-                buttonBar.add(cancelButton, "cell 1 0");
-            }
-            dialogPane.add(buttonBar, BorderLayout.SOUTH);
-        }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+        initComponentsI18n();
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "ComputeTimeMax.title", "Compute Time Maximum"));
+        label1.setText(GuiI18nSettings.getString(bundle, "ComputeTimeMax.label1.text",
+                "Compute time maximum (except texture and image rendering time)"));
+        label2.setText(GuiI18nSettings.getString(bundle, "ComputeTimeMax.label2.text", "Time in seconds "));
+        okButton.setText(GuiI18nSettings.getString(bundle, "ComputeTimeMax.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "ComputeTimeMax.cancelButton.text", "Cancel"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLabel label1;
@@ -145,5 +130,4 @@ public class ComputeTimeMax extends JDialog {
     private JPanel buttonBar;
     private JButton okButton;
     private JButton cancelButton;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 }

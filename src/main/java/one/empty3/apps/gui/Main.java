@@ -29,13 +29,7 @@
 
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
 import one.empty3.library.*;
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-
-import java.awt.*;
-
 import one.empty3.library.core.nurbs.ParametricSurface;
 import one.empty3.library.core.script.Loader;
 import one.empty3.libs.Color;
@@ -48,10 +42,7 @@ import org.jdesktop.beansbinding.Bindings;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.SoftBevelBorder;
-
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-
+import java.awt.*;
 import java.awt.Dimension;
 import java.awt.event.*;
 import java.awt.image.RenderedImage;
@@ -60,12 +51,10 @@ import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.ResourceBundle;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-/*
- * Created by JFormDesigner on Thu Jun 27 11:40:57 CEST 2019
- */
 
 /**
  * My class description missing
@@ -107,7 +96,6 @@ public class Main implements PropertyChangeListener {
         initComponents();
         getUpdateView().setFF(this);
         getTextureEditor().setMain(this);
-        //getREditor().addPropertyChangeListener(this);
         getUpdateView().getzRunner().addPropertyChangeListener(this);
         ThreadDrawingCoords threadDrawingCoords = new ThreadDrawingCoords();
         meshEditorProps = new one.empty3.apps.gui.MeshEditorBean();
@@ -183,27 +171,8 @@ public class Main implements PropertyChangeListener {
     }
 
     private void ScriptPanelPropertyChange(PropertyChangeEvent e) {
-        // TODO add your code here
     }
 
-    /*
-        private void menuItemLoadActionPerformed(ActionEvent e) {
-            JFileChooser jFileChooser = new JFileChooser(".");
-            jFileChooser.setDialogTitle("Open file");
-            jFileChooser.setDialogType(JFileChooser.OPEN_DIALOG);
-            jFileChooser.showDialog(MainWindow, "Load");
-            File selectedFile = jFileChooser.getSelectedFile();
-            Scene scene = new Scene();
-            try {
-                new Loader().load(selectedFile, scene);
-                setDataModel(new DataModel(selectedFile));
-            } catch (VersionNonSupporteeException e1) {
-                e1.printStackTrace();
-            } catch (ExtensionFichierIncorrecteException e1) {
-                e1.printStackTrace();
-            }
-        }
-    */
     private void menuItemSaveActionPerformed(ActionEvent e) {
         JFileChooser jFileChooser = new JFileChooser(".");
         jFileChooser.setDialogTitle("Save file");
@@ -221,7 +190,6 @@ public class Main implements PropertyChangeListener {
     }
 
     private void editorPropertyChange(PropertyChangeEvent e) {
-        // TODO add your code here
     }
 
     private void MainWindowKeyPressed(KeyEvent e) {
@@ -376,15 +344,12 @@ public class Main implements PropertyChangeListener {
     }
 
     private void updateViewMouseDragged(MouseEvent e) {
-        // TODO add your code here
     }
 
     private void updateViewMouseMoved(MouseEvent e) {
-        // TODO add your code here
     }
 
     private void updateViewMouseWheelMoved(MouseWheelEvent e) {
-        // TODO add your code here
     }
 
     public boolean isSelectAndRotate() {
@@ -506,7 +471,6 @@ public class Main implements PropertyChangeListener {
     }
 
     private void button1ActionPerformed(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void toggleButtonTransSelActionPerformed(ActionEvent e) {
@@ -518,7 +482,6 @@ public class Main implements PropertyChangeListener {
     }
 
     private void tabbedPaneCameraFocusGained(FocusEvent e) {
-        // TODO add your code here
     }
 
     public ThreadGraphicalEditor getThreadGrapcalEdition() {
@@ -526,7 +489,6 @@ public class Main implements PropertyChangeListener {
     }
 
     private void createUIComponents() {
-        // TODO: add custom component creation code here
     }
 
     public String getJtextfieldU0() {
@@ -586,19 +548,15 @@ public class Main implements PropertyChangeListener {
     }
 
     private void checkBoxActive2ActionPerformed(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void checkBoxActive2ActionPerformed() {
-        // TODO add your code here
     }
 
     private class ThreadDrawingCoords extends Thread {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        // Generated using JFormDesigner non-commercial license
         this.MainWindow = new JFrame();
         this.panel6 = new JPanel();
         this.menu1 = new JMenu();
@@ -697,13 +655,14 @@ public class Main implements PropertyChangeListener {
 
         //======== MainWindow ========
         {
-            this.MainWindow.setTitle("Empty3");
             this.MainWindow.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
             this.MainWindow.setBackground(new Color(Lumiere.getIntFromInts(204, 255, 255)));
-            this.MainWindow.setVisible(true);
             this.MainWindow.setModalExclusionType(Dialog.ModalExclusionType.APPLICATION_EXCLUDE);
             this.MainWindow.setMinimumSize(new Dimension(1000, 400));
-            this.MainWindow.setIconImage(new ImageIcon(getClass().getResource("/one/empty3/library/mite.png")).getImage());
+            java.net.URL iconUrl = getClass().getResource("/one/empty3/library/mite.png");
+            if (iconUrl != null) {
+                this.MainWindow.setIconImage(new ImageIcon(iconUrl).getImage());
+            }
             this.MainWindow.addPropertyChangeListener("fieldFunctionsPropertyChanged", e -> ScriptPanelPropertyChange(e));
             this.MainWindow.addKeyListener(new KeyAdapter() {
                 @Override
@@ -712,33 +671,15 @@ public class Main implements PropertyChangeListener {
                 }
             });
             var MainWindowContentPane = this.MainWindow.getContentPane();
-            MainWindowContentPane.setLayout(new MigLayout(
-                    "fill,hidemode 3",
-                    // columns
-                    "[fill]" +
-                            "[fill]",
-                    // rows
-                    "[]" +
-                            "[]" +
-                            "[]"));
+            MainWindowContentPane.setLayout(new BorderLayout());
 
             //======== panel6 ========
             {
-                this.panel6.setLayout(new MigLayout(
-                        "fill,hidemode 3",
-                        // columns
-                        "[fill]",
-                        // rows
-                        "[]" +
-                                "[]" +
-                                "[]"));
+                this.panel6.setLayout(new BorderLayout());
 
                 //======== menu1 ========
                 {
-                    this.menu1.setText("File");
-
                     //---- menuItemNew ----
-                    this.menuItemNew.setText("New");
                     this.menuItemNew.addActionListener(e -> {
                         menuItemNewActionPerformed(e);
                         menuItemNewActionPerformed(e);
@@ -746,22 +687,24 @@ public class Main implements PropertyChangeListener {
                     this.menu1.add(this.menuItemNew);
 
                     //---- menuItemLoad ----
-                    this.menuItemLoad.setText("Load");
                     this.menu1.add(this.menuItemLoad);
 
                     //---- menuItemSave ----
-                    this.menuItemSave.setText("Save");
                     this.menuItemSave.addActionListener(e -> menuItemSaveActionPerformed(e));
                     this.menu1.add(this.menuItemSave);
                 }
-                this.panel6.add(this.menu1, "pad 5,cell 0 0 1 3,aligny top,growy 0,wmin 100,hmin 20");
+                JMenuBar mainMenuBar = new JMenuBar();
+                mainMenuBar.add(this.menu1);
+                this.MainWindow.setJMenuBar(mainMenuBar);
 
                 //======== panel5 ========
                 {
                     this.panel5.setOrientation(JSplitPane.VERTICAL_SPLIT);
+                    this.panel5.setResizeWeight(0.6);
 
                     //======== panel4 ========
                     {
+                        this.panel4.setResizeWeight(0.5);
 
                         //---- editor ----
                         this.editor.addPropertyChangeListener(e -> editorPropertyChange(e));
@@ -815,59 +758,36 @@ public class Main implements PropertyChangeListener {
 
                         //======== panel1 ========
                         {
-                            this.panel1.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]"));
-                            this.panel1.add(this.objectEditorBase1, "cell 0 0 6 6,dock center");
+                            this.panel1.setLayout(new BorderLayout());
+                            this.panel1.add(this.objectEditorBase1, BorderLayout.CENTER);
                         }
                         this.tabbedPane1.addTab("Position", this.panel1);
 
                         //======== panel2 ========
                         {
-                            this.panel2.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel2.setLayout(new GridBagLayout());
 
                             //---- labelX ----
-                            this.labelX.setText("res.x");
-                            this.panel2.add(this.labelX, "cell 0 0");
-                            this.panel2.add(this.textFieldXres, "cell 1 0");
+                            this.panel2.add(this.labelX, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
+                            this.panel2.add(this.textFieldXres, new GridBagConstraints(1, 0, 1, 1, 1.0, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                             //---- checkBoxBindToPreview ----
-                            this.checkBoxBindToPreview.setText("Binds to preview");
                             this.checkBoxBindToPreview.setSelected(true);
                             this.checkBoxBindToPreview.addActionListener(e -> checkBoxBindToPreviewActionPerformed(e));
-                            this.panel2.add(this.checkBoxBindToPreview, "cell 2 0");
+                            this.panel2.add(this.checkBoxBindToPreview, new GridBagConstraints(2, 0, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                             //---- labelY ----
-                            this.labelY.setText("res.y");
-                            this.panel2.add(this.labelY, "cell 0 1");
-                            this.panel2.add(this.textFieldYres, "cell 1 1");
+                            this.panel2.add(this.labelY, new GridBagConstraints(0, 1, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
+                            this.panel2.add(this.textFieldYres, new GridBagConstraints(1, 1, 1, 1, 1.0, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                             //---- label3 ----
-                            this.label3.setText("Rendering type");
-                            this.panel2.add(this.label3, "cell 0 2");
+                            this.panel2.add(this.label3, new GridBagConstraints(0, 2, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                             //---- comboBox1 ----
                             this.comboBox1.setModel(new DefaultComboBoxModel<>(new String[]{
@@ -879,106 +799,63 @@ public class Main implements PropertyChangeListener {
                                     "SURFACE_DISPLAY_LINES",
                                     "SURFACE_DISPLAY_POINTS"
                             }));
-                            this.panel2.add(this.comboBox1, "cell 1 2");
+                            this.panel2.add(this.comboBox1, new GridBagConstraints(1, 2, 1, 1, 1.0, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                             //---- buttonRender ----
-                            this.buttonRender.setText("Render");
                             this.buttonRender.addActionListener(e -> buttonRenderActionPerformed(e));
-                            this.panel2.add(this.buttonRender, "cell 0 3");
+                            this.panel2.add(this.buttonRender, new GridBagConstraints(0, 3, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                             //---- buttonSaveR ----
-                            this.buttonSaveR.setText("Save");
                             this.buttonSaveR.addActionListener(e -> buttonSaveRActionPerformed(e));
-                            this.panel2.add(this.buttonSaveR, "cell 1 3");
+                            this.panel2.add(this.buttonSaveR, new GridBagConstraints(1, 3, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
                         }
                         this.tabbedPane1.addTab("Rendu", this.panel2);
 
                         //======== panel3 ========
                         {
-                            this.panel3.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]"));
-                            this.panel3.add(this.loadSave1, "cell 0 0 2 3,dock center");
+                            this.panel3.setLayout(new BorderLayout());
+                            this.panel3.add(this.loadSave1, BorderLayout.CENTER);
                         }
                         this.tabbedPane1.addTab("LOad/save/export", this.panel3);
 
                         //======== panel7 ========
                         {
-                            this.panel7.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel7.setLayout(new BorderLayout(4, 4));
+                            JPanel xmlTopPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
 
                             //---- buttonXML ----
-                            this.buttonXML.setText("Open");
                             this.buttonXML.addActionListener(e -> {
                                 buttonXMLActionPerformed(e);
                                 buttonXMLActionPerformed(e);
                             });
-                            this.panel7.add(this.buttonXML, "cell 0 0");
+                            xmlTopPanel.add(this.buttonXML);
 
                             //---- buttonRefreshXML ----
-                            this.buttonRefreshXML.setText("Refresh");
                             this.buttonRefreshXML.addActionListener(e -> buttonRefreshXMLActionPerformed(e));
-                            this.panel7.add(this.buttonRefreshXML, "cell 0 0");
+                            xmlTopPanel.add(this.buttonRefreshXML);
+
+                            this.panel7.add(xmlTopPanel, BorderLayout.NORTH);
 
                             //======== scrollPane1 ========
                             {
-
                                 //---- textAreaXML ----
                                 this.textAreaXML.setLineWrap(true);
                                 this.textAreaXML.setTabSize(4);
                                 this.textAreaXML.setWrapStyleWord(true);
                                 this.scrollPane1.setViewportView(this.textAreaXML);
                             }
-                            this.panel7.add(this.scrollPane1, "cell 1 0,dock center");
+                            this.panel7.add(this.scrollPane1, BorderLayout.CENTER);
                         }
                         this.tabbedPane1.addTab("XML", this.panel7);
 
                         //======== panel8 ========
                         {
-                            this.panel8.setLayout(new MigLayout(
-                                    "fill,hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel8.setLayout(new GridBagLayout());
 
                             //---- checkBoxActive ----
-                            this.checkBoxActive.setText("Active graphical markers");
                             this.checkBoxActive.setBorder(new SoftBevelBorder(SoftBevelBorder.LOWERED));
                             this.checkBoxActive.setBorderPainted(true);
                             this.checkBoxActive.addActionListener(e -> {
@@ -988,94 +865,95 @@ public class Main implements PropertyChangeListener {
                                 checkBoxActiveActionPerformed(e);
                                 checkBoxActiveActionPerformed(e);
                             });
-                            this.panel8.add(this.checkBoxActive, "cell 1 0");
+                            this.panel8.add(this.checkBoxActive, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- label1 ----
-                            this.label1.setText("Selections (1 & 2) options ");
-                            this.panel8.add(this.label1, "cell 3 0");
+                            this.panel8.add(this.label1, new GridBagConstraints(1, 0, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- radioButtonSel1 ----
-                            this.radioButtonSel1.setText("Selection 1 (IN)");
                             this.radioButtonSel1.setSelected(true);
                             this.radioButtonSel1.addActionListener(e -> {
                                 radioButtonSel1ActionPerformed(e);
                                 radioButtonSel1ActionPerformed(e);
                             });
-                            this.panel8.add(this.radioButtonSel1, "cell 4 0");
+                            this.panel8.add(this.radioButtonSel1, new GridBagConstraints(2, 0, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //======== scrollPane2 ========
                             {
-
                                 //---- treeSelIn ----
                                 this.treeSelIn.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
                                 this.scrollPane2.setViewportView(this.treeSelIn);
                             }
-                            this.panel8.add(this.scrollPane2, "cell 5 0 1 4");
+                            this.panel8.add(this.scrollPane2, new GridBagConstraints(3, 0, 1, 4, 1.0, 0.5,
+                                    GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- label2 ----
-                            this.label2.setText("Duplicate");
-                            this.panel8.add(this.label2, "cell 7 0");
+                            this.panel8.add(this.label2, new GridBagConstraints(4, 0, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- radioButton1 ----
-                            this.radioButton1.setText("S\u00e9lection");
                             this.radioButton1.setSelected(true);
                             this.radioButton1.addActionListener(e -> {
                                 radioButton1ActionPerformed(e);
                                 radioButton1ActionPerformed(e);
                             });
-                            this.panel8.add(this.radioButton1, "cell 1 1");
+                            this.panel8.add(this.radioButton1, new GridBagConstraints(0, 1, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- checkBoxSelMultipleObjects ----
-                            this.checkBoxSelMultipleObjects.setText("Selection Multiple objects");
                             this.checkBoxSelMultipleObjects.addActionListener(e -> {
                                 checkBoxSelMultipleObjectsActionPerformed(e);
                                 checkBoxSelMultipleObjectsActionPerformed(e);
                                 checkBoxSelMultipleObjectsActionPerformed(e);
                                 checkBoxSelMultipleObjectsActionPerformed(e);
                             });
-                            this.panel8.add(this.checkBoxSelMultipleObjects, "cell 3 1");
+                            this.panel8.add(this.checkBoxSelMultipleObjects, new GridBagConstraints(1, 1, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- radioButtonSel2 ----
-                            this.radioButtonSel2.setText("Selection 2 (OUT)");
                             this.radioButtonSel2.addActionListener(e -> {
                                 radioButtonSel2ActionPerformed(e);
                                 radioButtonSel2ActionPerformed(e);
                                 radioButtonSel2ActionPerformed(e);
                                 radioButtonSel2ActionPerformed(e);
                             });
-                            this.panel8.add(this.radioButtonSel2, "cell 4 1");
+                            this.panel8.add(this.radioButtonSel2, new GridBagConstraints(2, 1, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- buttonDuplicateOnPoints ----
-                            this.buttonDuplicateOnPoints.setText("Duplicate object on p");
                             this.buttonDuplicateOnPoints.addActionListener(e -> {
                                 buttonDuplicateOnPointsActionPerformed(e);
                                 buttonDuplicateOnPointsActionPerformed(e);
                             });
-                            this.panel8.add(this.buttonDuplicateOnPoints, "cell 7 1");
+                            this.panel8.add(this.buttonDuplicateOnPoints, new GridBagConstraints(4, 1, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- radioButtonTranslate ----
-                            this.radioButtonTranslate.setText("Translate");
                             this.radioButtonTranslate.addActionListener(e -> {
                                 radioButtonTranslateActionPerformed(e);
                                 radioButtonTranslateActionPerformed(e);
                                 radioButtonTranslateActionPerformed(e);
                                 radioButtonTranslateActionPerformed(e);
                             });
-                            this.panel8.add(this.radioButtonTranslate, "cell 1 2");
+                            this.panel8.add(this.radioButtonTranslate, new GridBagConstraints(0, 2, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- checkBoxSelMultiplePoints ----
-                            this.checkBoxSelMultiplePoints.setText("Select multiple (?)");
                             this.checkBoxSelMultiplePoints.setActionCommand("Select multiple points");
                             this.checkBoxSelMultiplePoints.addActionListener(e -> checkBoxSelMultiplePointsActionPerformed(e));
-                            this.panel8.add(this.checkBoxSelMultiplePoints, "cell 3 2");
+                            this.panel8.add(this.checkBoxSelMultiplePoints, new GridBagConstraints(1, 2, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- buttonDuplicateOnCurve ----
-                            this.buttonDuplicateOnCurve.setText("on curve");
                             this.buttonDuplicateOnCurve.addActionListener(e -> {
                                 buttonDuplicateOnCurveActionPerformed(e);
                                 buttonDuplicateOnCurveActionPerformed(e);
                             });
-                            this.panel8.add(this.buttonDuplicateOnCurve, "cell 7 2");
+                            this.panel8.add(this.buttonDuplicateOnCurve, new GridBagConstraints(4, 2, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- textFieldU ----
                             this.textFieldU.setToolTipText("u");
@@ -1084,144 +962,112 @@ public class Main implements PropertyChangeListener {
                                 textFieldOnCurveUActionPerformed(e);
                                 textField1ActionPerformed(e);
                             });
-                            this.panel8.add(this.textFieldU, "cell 8 2 2 1");
+                            this.panel8.add(this.textFieldU, new GridBagConstraints(5, 2, 1, 1, 0.5, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                            //---- label4 ----
-                            this.label4.setText("Translate all selection");
-                            this.panel8.add(this.label4, "cell 1 3");
-
-                            //---- toggleButtonTransSel ----
-                            this.toggleButtonTransSel.setText("Yes or no");
+                            //---- label4 & toggleButtonTransSel ----
                             this.toggleButtonTransSel.addActionListener(e -> toggleButtonTransSelActionPerformed(e));
-                            this.panel8.add(this.toggleButtonTransSel, "cell 1 3");
+                            JPanel transSelPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+                            transSelPanel.add(this.label4);
+                            transSelPanel.add(this.toggleButtonTransSel);
+                            this.panel8.add(transSelPanel, new GridBagConstraints(0, 3, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- checkBoxSelArbitraryPoints ----
-                            this.checkBoxSelArbitraryPoints.setText("Select arb points");
                             this.checkBoxSelArbitraryPoints.addActionListener(e -> checkBoxSelArbitraryPointsActionPerformed(e));
-                            this.panel8.add(this.checkBoxSelArbitraryPoints, "cell 3 3");
+                            this.panel8.add(this.checkBoxSelArbitraryPoints, new GridBagConstraints(1, 3, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- buttonDuplicateOnSurface ----
-                            this.buttonDuplicateOnSurface.setText("on surface");
                             this.buttonDuplicateOnSurface.addActionListener(e -> buttonDuplicateOnSurfaceActionPerformed(e));
-                            this.panel8.add(this.buttonDuplicateOnSurface, "cell 7 3");
+                            this.panel8.add(this.buttonDuplicateOnSurface, new GridBagConstraints(4, 3, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- textFieldU0 ----
                             this.textFieldU0.setToolTipText("u");
                             this.textFieldU0.setText("0.0");
                             this.textFieldU0.addActionListener(e -> textFieldOnSurfaceUActionPerformed(e));
-                            this.panel8.add(this.textFieldU0, "cell 8 3 2 1");
+                            this.panel8.add(this.textFieldU0, new GridBagConstraints(5, 3, 1, 1, 0.5, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- textField0V ----
                             this.textField0V.setToolTipText("v");
                             this.textField0V.setText("0.0");
                             this.textField0V.addActionListener(e -> textFieldOnSurfaceVActionPerformed(e));
-                            this.panel8.add(this.textField0V, "cell 10 3 2 1");
+                            this.panel8.add(this.textField0V, new GridBagConstraints(6, 3, 1, 1, 0.5, 0.0,
+                                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- radioButtonRotate ----
-                            this.radioButtonRotate.setText("Rotate");
                             this.radioButtonRotate.addActionListener(e -> {
                                 radioButtonRotateActionPerformed(e);
                                 radioButtonRotateActionPerformed(e);
                             });
-                            this.panel8.add(this.radioButtonRotate, "cell 1 4");
+                            this.panel8.add(this.radioButtonRotate, new GridBagConstraints(0, 4, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- checkBoxEndSel ----
-                            this.checkBoxEndSel.setText("End selection (?)");
                             this.checkBoxEndSel.addActionListener(e -> checkBoxEndSelActionPerformed(e));
-                            this.panel8.add(this.checkBoxEndSel, "cell 3 4");
+                            this.panel8.add(this.checkBoxEndSel, new GridBagConstraints(1, 4, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- buttonExtrudeSel ----
-                            this.buttonExtrudeSel.setText("Extrude selection");
                             this.buttonExtrudeSel.addActionListener(e -> buttonExtrudeSelActionPerformed(e));
-                            this.panel8.add(this.buttonExtrudeSel, "cell 7 4");
+                            this.panel8.add(this.buttonExtrudeSel, new GridBagConstraints(4, 4, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                            //---- label5 ----
-                            this.label5.setText("Rotate all selection");
-                            this.panel8.add(this.label5, "cell 1 5");
-
-                            //---- toggleButtonRotSel ----
-                            this.toggleButtonRotSel.setText("Yes or no");
+                            //---- label5 & toggleButtonRotSel ----
                             this.toggleButtonRotSel.addActionListener(e -> toggleButtonRotSelActionPerformed(e));
-                            this.panel8.add(this.toggleButtonRotSel, "cell 1 5");
+                            JPanel rotSelPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+                            rotSelPanel.add(this.label5);
+                            rotSelPanel.add(this.toggleButtonRotSel);
+                            this.panel8.add(rotSelPanel, new GridBagConstraints(0, 5, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //======== scrollPane3 ========
                             {
-
                                 //---- treeSelOut ----
                                 this.treeSelOut.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
                                 this.scrollPane3.setViewportView(this.treeSelOut);
                             }
-                            this.panel8.add(this.scrollPane3, "cell 5 5 1 3");
+                            this.panel8.add(this.scrollPane3, new GridBagConstraints(3, 5, 1, 3, 1.0, 0.5,
+                                    GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- buttonClearSel ----
-                            this.buttonClearSel.setText("Clear selection");
                             this.buttonClearSel.addActionListener(e -> buttonClearSelActionPerformed(e));
-                            this.panel8.add(this.buttonClearSel, "cell 1 6");
+                            this.panel8.add(this.buttonClearSel, new GridBagConstraints(0, 6, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                             //---- button1 ----
-                            this.button1.setText("GO");
                             this.button1.addActionListener(e -> buttonSelGoActionPerformed(e));
-                            this.panel8.add(this.button1, "cell 7 7");
+                            this.panel8.add(this.button1, new GridBagConstraints(4, 7, 1, 1, 0.0, 0.0,
+                                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
                         }
                         this.tabbedPane1.addTab("Modify", this.panel8);
 
                         //======== panel9 ========
                         {
-                            this.panel9.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel9.setLayout(new BorderLayout());
                         }
                         this.tabbedPane1.addTab("Copy/PasteTranslate/Rotate", this.panel9);
 
                         //======== panel10 ========
                         {
-                            this.panel10.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel10.setLayout(new BorderLayout());
                         }
                         this.tabbedPane1.addTab("Copy/Paste on Object", this.panel10);
 
                         //======== panel11 ========
                         {
-                            this.panel11.setLayout(new MigLayout(
-                                    "hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel11.setLayout(new BorderLayout());
                         }
                         this.tabbedPane1.addTab("Camera move & orientation", this.panel11);
 
                         //======== panel12 ========
                         {
-                            this.panel12.setLayout(new MigLayout(
-                                    "fill,hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                            "[fill]",
-                                    // rows
-                                    "[]" +
-                                            "[]" +
-                                            "[]"));
+                            this.panel12.setLayout(new BorderLayout(4, 4));
 
-                            //---- label6 ----
-                            this.label6.setText("New mesh");
-                            this.panel12.add(this.label6, "cell 0 0");
+                            JPanel meshTopPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
+                            meshTopPanel.add(this.label6);
 
                             //---- meshType ----
                             this.meshType.setModel(new DefaultComboBoxModel<>(new String[]{
@@ -1230,39 +1076,14 @@ public class Main implements PropertyChangeListener {
                                     "Cube",
                                     "Plane"
                             }));
-                            this.panel12.add(this.meshType, "cell 0 0");
+                            meshTopPanel.add(this.meshType);
+                            this.panel12.add(meshTopPanel, BorderLayout.NORTH);
 
                             //======== panelMeshEdit ========
                             {
-                                this.panelMeshEdit.setLayout(new MigLayout(
-                                        "fill,hidemode 3",
-                                        // columns
-                                        "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]" +
-                                                "[fill]",
-                                        // rows
-                                        "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]" +
-                                                "[]"));
+                                this.panelMeshEdit.setLayout(new GridBagLayout());
 
                                 //---- checkBoxActive2 ----
-                                this.checkBoxActive2.setText("Active graphical markers");
                                 this.checkBoxActive2.setBorder(new SoftBevelBorder(SoftBevelBorder.LOWERED));
                                 this.checkBoxActive2.setBorderPainted(true);
                                 this.checkBoxActive2.addActionListener(e -> {
@@ -1276,91 +1097,112 @@ public class Main implements PropertyChangeListener {
                                     checkBoxActive2ActionPerformed();
                                     checkBoxActive2ActionPerformed(e);
                                 });
-                                this.panelMeshEdit.add(this.checkBoxActive2, "cell 0 0");
+                                this.panelMeshEdit.add(this.checkBoxActive2, new GridBagConstraints(0, 0, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                                 //======== scrollPane6 ========
                                 {
                                     this.scrollPane6.setViewportView(this.list2);
                                 }
-                                this.panelMeshEdit.add(this.scrollPane6, "cell 1 0 1 3");
+                                this.panelMeshEdit.add(this.scrollPane6, new GridBagConstraints(1, 0, 1, 3, 0.33, 0.4,
+                                        GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
                                 //======== scrollPane4 ========
                                 {
                                     this.scrollPane4.setViewportView(this.list1);
                                 }
-                                this.panelMeshEdit.add(this.scrollPane4, "cell 2 0 1 3");
+                                this.panelMeshEdit.add(this.scrollPane4, new GridBagConstraints(2, 0, 1, 3, 0.33, 0.4,
+                                        GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
                                 //---- radioButton4 ----
-                                this.radioButton4.setText("Translate selection");
                                 this.radioButton4.setSelected(true);
                                 this.radioButton4.addActionListener(e -> radioButtonTranslateActionPerformed(e));
-                                this.panelMeshEdit.add(this.radioButton4, "cell 0 3");
+                                this.panelMeshEdit.add(this.radioButton4, new GridBagConstraints(0, 3, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                                 //---- radioButton5 ----
-                                this.radioButton5.setText("Create new row");
                                 this.radioButton5.addActionListener(e -> radioButton5ActionPerformed(e));
-                                this.panelMeshEdit.add(this.radioButton5, "cell 1 3");
+                                this.panelMeshEdit.add(this.radioButton5, new GridBagConstraints(1, 3, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                                 //---- radioButton6 ----
-                                this.radioButton6.setText("Translate p on S");
                                 this.radioButton6.addActionListener(e -> radioButton6ActionPerformed(e));
-                                this.panelMeshEdit.add(this.radioButton6, "cell 2 3");
+                                this.panelMeshEdit.add(this.radioButton6, new GridBagConstraints(2, 3, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label7 ----
-                                this.label7.setText("Translate new point X");
-                                this.panelMeshEdit.add(this.label7, "cell 0 5");
-                                this.panelMeshEdit.add(this.spinnerX, "cell 0 5");
+                                //---- label7 & spinnerX ----
+                                JPanel cell05 = new JPanel(new BorderLayout(4, 0));
+                                cell05.add(this.label7, BorderLayout.WEST);
+                                cell05.add(this.spinnerX, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell05, new GridBagConstraints(0, 5, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label13 ----
-                                this.label13.setText("new point or row");
-                                this.panelMeshEdit.add(this.label13, "cell 1 5");
-                                this.panelMeshEdit.add(this.textFieldRowI, "cell 1 5");
+                                //---- label13 & textFieldRowI ----
+                                JPanel cell15 = new JPanel(new BorderLayout(4, 0));
+                                cell15.add(this.label13, BorderLayout.WEST);
+                                cell15.add(this.textFieldRowI, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell15, new GridBagConstraints(1, 5, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label11 ----
-                                this.label11.setText("Translate u of p");
-                                this.panelMeshEdit.add(this.label11, "cell 2 5");
-                                this.panelMeshEdit.add(this.spinnerU, "cell 2 5");
+                                //---- label11 & spinnerU ----
+                                JPanel cell25 = new JPanel(new BorderLayout(4, 0));
+                                cell25.add(this.label11, BorderLayout.WEST);
+                                cell25.add(this.spinnerU, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell25, new GridBagConstraints(2, 5, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label9 ----
-                                this.label9.setText("Translate new point Y");
-                                this.panelMeshEdit.add(this.label9, "cell 0 6");
-                                this.panelMeshEdit.add(this.spinnerY, "cell 0 6");
+                                //---- label9 & spinnerY ----
+                                JPanel cell06 = new JPanel(new BorderLayout(4, 0));
+                                cell06.add(this.label9, BorderLayout.WEST);
+                                cell06.add(this.spinnerY, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell06, new GridBagConstraints(0, 6, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label8 ----
-                                this.label8.setText("new point or col");
-                                this.panelMeshEdit.add(this.label8, "cell 1 6");
-                                this.panelMeshEdit.add(this.textFieldRowJ, "cell 1 6");
+                                //---- label8 & textFieldRowJ ----
+                                JPanel cell16 = new JPanel(new BorderLayout(4, 0));
+                                cell16.add(this.label8, BorderLayout.WEST);
+                                cell16.add(this.textFieldRowJ, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell16, new GridBagConstraints(1, 6, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label12 ----
-                                this.label12.setText("translate v of p");
-                                this.panelMeshEdit.add(this.label12, "cell 2 6");
-                                this.panelMeshEdit.add(this.spinnerV, "cell 2 6");
+                                //---- label12 & spinnerV ----
+                                JPanel cell26 = new JPanel(new BorderLayout(4, 0));
+                                cell26.add(this.label12, BorderLayout.WEST);
+                                cell26.add(this.spinnerV, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell26, new GridBagConstraints(2, 6, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- label10 ----
-                                this.label10.setText("translate new point Z");
-                                this.panelMeshEdit.add(this.label10, "cell 0 7");
-                                this.panelMeshEdit.add(this.spinnerZ, "cell 0 7");
+                                //---- label10 & spinnerZ ----
+                                JPanel cell07 = new JPanel(new BorderLayout(4, 0));
+                                cell07.add(this.label10, BorderLayout.WEST);
+                                cell07.add(this.spinnerZ, BorderLayout.CENTER);
+                                this.panelMeshEdit.add(cell07, new GridBagConstraints(0, 7, 1, 1, 0.33, 0.0,
+                                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                                //---- button2 ----
-                                this.button2.setText("Ok");
-                                this.panelMeshEdit.add(this.button2, "cell 0 8 3 1");
-
-                                //---- button3 ----
-                                this.button3.setText("Cancel");
-                                this.panelMeshEdit.add(this.button3, "cell 0 8 3 1");
+                                //---- button2 & button3 ----
+                                JPanel meshBtnBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+                                meshBtnBar.add(this.button2);
+                                meshBtnBar.add(this.button3);
+                                this.panelMeshEdit.add(meshBtnBar, new GridBagConstraints(0, 8, 3, 1, 1.0, 0.0,
+                                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 2, 2, 2), 0, 0));
                             }
-                            this.panel12.add(this.panelMeshEdit, "cell 0 1");
+                            this.panel12.add(this.panelMeshEdit, BorderLayout.CENTER);
                         }
                         this.tabbedPane1.addTab("Mesh", this.panel12);
                         this.tabbedPane1.addTab("map edit draw", this.texturesDrawEditMapOnObjectPart1);
                     }
                     this.panel5.setBottomComponent(this.tabbedPane1);
                 }
-                this.panel6.add(this.panel5, "cell 0 2,dock center");
+                this.panel6.add(this.panel5, BorderLayout.CENTER);
             }
-            MainWindowContentPane.add(this.panel6, "cell 0 0,dock center");
+            MainWindowContentPane.add(this.panel6, BorderLayout.CENTER);
+
+            initComponentsI18n();
+            GuiI18nSettings.attachSettingsMenu(this.MainWindow, this::initComponentsI18n);
+
             this.MainWindow.setSize(1620, 1085);
             this.MainWindow.setLocationRelativeTo(this.MainWindow.getOwner());
+            this.MainWindow.setVisible(true);
         }
 
         //---- buttonGroup3 ----
@@ -1427,18 +1269,77 @@ public class Main implements PropertyChangeListener {
                 this.updateViewMain, BeanProperty.create("view.opType"),
                 this.radioButton4, BeanProperty.create("selected")));
         this.bindingGroup.bind();
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+    }
 
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        this.MainWindow.setTitle(GuiI18nSettings.getString(bundle, "Main.MainWindow.title", "Empty3"));
+        this.menu1.setText(GuiI18nSettings.getString(bundle, "Main.menu1.text", "File"));
+        this.menuItemNew.setText(GuiI18nSettings.getString(bundle, "Main.menuItemNew.text", "New"));
+        this.menuItemLoad.setText(GuiI18nSettings.getString(bundle, "Main.menuItemLoad.text", "Load"));
+        this.menuItemSave.setText(GuiI18nSettings.getString(bundle, "Main.menuItemSave.text", "Save"));
+        this.labelX.setText(GuiI18nSettings.getString(bundle, "Main.labelX.text", "res.x"));
+        this.checkBoxBindToPreview.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxBindToPreview.text", "Binds to preview"));
+        this.labelY.setText(GuiI18nSettings.getString(bundle, "Main.labelY.text", "res.y"));
+        this.label3.setText(GuiI18nSettings.getString(bundle, "Main.label3.text", "Rendering type"));
+        this.buttonRender.setText(GuiI18nSettings.getString(bundle, "Main.buttonRender.text", "Render"));
+        this.buttonSaveR.setText(GuiI18nSettings.getString(bundle, "Main.buttonSaveR.text", "Save"));
+        this.buttonXML.setText(GuiI18nSettings.getString(bundle, "Main.buttonXML.text", "Open"));
+        this.buttonRefreshXML.setText(GuiI18nSettings.getString(bundle, "Main.buttonRefreshXML.text", "Refresh"));
+        this.checkBoxActive.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxActive.text", "Active graphical markers"));
+        this.label1.setText(GuiI18nSettings.getString(bundle, "Main.label1.text", "Selections (1 & 2) options "));
+        this.radioButtonSel1.setText(GuiI18nSettings.getString(bundle, "Main.radioButtonSel1.text", "Selection 1 (IN)"));
+        this.label2.setText(GuiI18nSettings.getString(bundle, "Main.label2.text", "Duplicate"));
+        this.radioButton1.setText(GuiI18nSettings.getString(bundle, "Main.radioButton1.text", "Selection"));
+        this.checkBoxSelMultipleObjects.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxSelMultipleObjects.text", "Selection Multiple objects"));
+        this.radioButtonSel2.setText(GuiI18nSettings.getString(bundle, "Main.radioButtonSel2.text", "Selection 2 (OUT)"));
+        this.buttonDuplicateOnPoints.setText(GuiI18nSettings.getString(bundle, "Main.buttonDuplicateOnPoints.text", "Duplicate object on p"));
+        this.radioButtonTranslate.setText(GuiI18nSettings.getString(bundle, "Main.radioButtonTranslate.text", "Translate"));
+        this.checkBoxSelMultiplePoints.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxSelMultiplePoints.text", "Select multiple (?)"));
+        this.buttonDuplicateOnCurve.setText(GuiI18nSettings.getString(bundle, "Main.buttonDuplicateOnCurve.text", "on curve"));
+        this.label4.setText(GuiI18nSettings.getString(bundle, "Main.label4.text", "Translate all selection"));
+        this.toggleButtonTransSel.setText(GuiI18nSettings.getString(bundle, "Main.toggleButtonTransSel.text", "Yes or no"));
+        this.checkBoxSelArbitraryPoints.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxSelArbitraryPoints.text", "Select arb points"));
+        this.buttonDuplicateOnSurface.setText(GuiI18nSettings.getString(bundle, "Main.buttonDuplicateOnSurface.text", "on surface"));
+        this.radioButtonRotate.setText(GuiI18nSettings.getString(bundle, "Main.radioButtonRotate.text", "Rotate"));
+        this.checkBoxEndSel.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxEndSel.text", "End selection (?)"));
+        this.buttonExtrudeSel.setText(GuiI18nSettings.getString(bundle, "Main.buttonExtrudeSel.text", "Extrude selection"));
+        this.label5.setText(GuiI18nSettings.getString(bundle, "Main.label5.text", "Rotate all selection"));
+        this.toggleButtonRotSel.setText(GuiI18nSettings.getString(bundle, "Main.toggleButtonRotSel.text", "Yes or no"));
+        this.buttonClearSel.setText(GuiI18nSettings.getString(bundle, "Main.buttonClearSel.text", "Clear selection"));
+        this.button1.setText(GuiI18nSettings.getString(bundle, "Main.button1.text", "GO"));
+        this.label6.setText(GuiI18nSettings.getString(bundle, "Main.label6.text", "New mesh"));
+        this.checkBoxActive2.setText(GuiI18nSettings.getString(bundle, "Main.checkBoxActive2.text", "Active graphical markers"));
+        this.radioButton4.setText(GuiI18nSettings.getString(bundle, "Main.radioButton4.text", "Translate selection"));
+        this.radioButton5.setText(GuiI18nSettings.getString(bundle, "Main.radioButton5.text", "Create new row"));
+        this.radioButton6.setText(GuiI18nSettings.getString(bundle, "Main.radioButton6.text", "Translate p on S"));
+        this.label7.setText(GuiI18nSettings.getString(bundle, "Main.label7.text", "Translate new point X"));
+        this.label13.setText(GuiI18nSettings.getString(bundle, "Main.label13.text", "new point or row"));
+        this.label11.setText(GuiI18nSettings.getString(bundle, "Main.label11.text", "Translate u of p"));
+        this.label9.setText(GuiI18nSettings.getString(bundle, "Main.label9.text", "Translate new point Y"));
+        this.label8.setText(GuiI18nSettings.getString(bundle, "Main.label8.text", "new point or col"));
+        this.label12.setText(GuiI18nSettings.getString(bundle, "Main.label12.text", "translate v of p"));
+        this.label10.setText(GuiI18nSettings.getString(bundle, "Main.label10.text", "translate new point Z"));
+        this.button2.setText(GuiI18nSettings.getString(bundle, "Main.button2.text", "Ok"));
+        this.button3.setText(GuiI18nSettings.getString(bundle, "Main.button3.text", "Cancel"));
+        if (this.tabbedPane1.getTabCount() >= 11) {
+            this.tabbedPane1.setTitleAt(0, GuiI18nSettings.getString(bundle, "Main.tab.textures", "Textures"));
+            this.tabbedPane1.setTitleAt(1, GuiI18nSettings.getString(bundle, "Main.tab.position", "Position"));
+            this.tabbedPane1.setTitleAt(2, GuiI18nSettings.getString(bundle, "Main.tab.rendu", "Render"));
+            this.tabbedPane1.setTitleAt(3, GuiI18nSettings.getString(bundle, "Main.tab.loadSave", "Load/save/export"));
+            this.tabbedPane1.setTitleAt(4, GuiI18nSettings.getString(bundle, "Main.tab.xml", "XML"));
+            this.tabbedPane1.setTitleAt(5, GuiI18nSettings.getString(bundle, "Main.tab.modify", "Modify"));
+            this.tabbedPane1.setTitleAt(6, GuiI18nSettings.getString(bundle, "Main.tab.copyPasteTR", "Copy/PasteTranslate/Rotate"));
+            this.tabbedPane1.setTitleAt(7, GuiI18nSettings.getString(bundle, "Main.tab.copyPasteObj", "Copy/Paste on Object"));
+            this.tabbedPane1.setTitleAt(8, GuiI18nSettings.getString(bundle, "Main.tab.camera", "Camera move & orientation"));
+            this.tabbedPane1.setTitleAt(9, GuiI18nSettings.getString(bundle, "Main.tab.mesh", "Mesh"));
+            this.tabbedPane1.setTitleAt(10, GuiI18nSettings.getString(bundle, "Main.tab.mapEditDraw", "map edit draw"));
+        }
     }
 
     private void initComponentBindings() {
-        // JFormDesigner - Component bindings initialization - DO NOT MODIFY  //GEN-BEGIN:initBindings
-        // Generated using JFormDesigner non-commercial license
-        // JFormDesigner - End of component bindings initialization  //GEN-END:initBindings
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
-    // Generated using JFormDesigner non-commercial license
     private JFrame MainWindow;
     private JPanel panel6;
     private JMenu menu1;
@@ -1535,7 +1436,6 @@ public class Main implements PropertyChangeListener {
     private one.empty3.apps.gui.MyObservableList myObservableListSelIn;
     private MyObservableList myObservableListSelOut;
     private BindingGroup bindingGroup;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 
     public void setEditor(REditor editor) {
         this.editor = editor;
@@ -1543,7 +1443,6 @@ public class Main implements PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        //Logger.getAnonymousLogger().info("Property main changed= "+evt.getPropertyName());
         if (evt.getPropertyName().equals("representable")) {
             Logger.getAnonymousLogger().info("representable changed");
             RepresentableEditor[] representableEditors = {getREditor(), getUpdateView(), getPositionEditor()};

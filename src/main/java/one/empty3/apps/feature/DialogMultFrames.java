@@ -27,16 +27,12 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Fri Apr 07 14:28:25 CEST 2023
- */
-
 package one.empty3.apps.feature;
 
 
 import javax.swing.event.*;
 
-import net.miginfocom.swing.MigLayout;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.feature.process.InProcessCode;
 import one.empty3.io.ObjectWithProperties;
 import one.empty3.io.ProcessFile;
@@ -61,6 +57,7 @@ import java.util.function.Consumer;
  * @author Manuel Dahmen dathewolf@gmail.com
  */
 public class DialogMultFrames extends JDialog {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.Bundle";
     private final ClassSchemaBuilder owner;
     private ProcessFile classInstance;
     private ClassSchemaBuilder.DiagramElement current = null;
@@ -290,8 +287,6 @@ public class DialogMultFrames extends JDialog {
 
     }
 
-
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLabel labelClassProperties;
@@ -309,11 +304,8 @@ public class DialogMultFrames extends JDialog {
     private JPanel buttonBar;
     private JButton okButton;
     private JButton cancelButton;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.library.core.testing.Bundle");
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         labelClassProperties = new JLabel();
@@ -340,94 +332,87 @@ public class DialogMultFrames extends JDialog {
         //======== dialogPane ========
         {
             dialogPane.setLayout(new BorderLayout());
+            dialogPane.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
             //======== contentPanel ========
             {
-                contentPanel.setLayout(new MigLayout(
-                    "fill,insets dialog,hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]"));
+                contentPanel.setLayout(new GridBagLayout());
 
                 //---- labelClassProperties ----
-                labelClassProperties.setText(bundle.getString("DialogMultFrames.labelClassProperties.text"));
-                contentPanel.add(labelClassProperties, "cell 0 0");
+                contentPanel.add(labelClassProperties, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                 //---- comboBox1 ----
                 comboBox1.addActionListener(e -> comboBox1(e));
-                contentPanel.add(comboBox1, "cell 2 0");
+                contentPanel.add(comboBox1, new GridBagConstraints(2, 0, 1, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                 //======== scrollPane1 ========
                 {
-
                     //---- textAreaCodeEditorSimple ----
                     textAreaCodeEditorSimple.addCaretListener(e -> textAreaCodeEditorSimpleCaretUpdate(e));
                     scrollPane1.setViewportView(textAreaCodeEditorSimple);
                 }
-                contentPanel.add(scrollPane1, "cell 3 0 2 8,grow");
+                contentPanel.add(scrollPane1, new GridBagConstraints(3, 0, 2, 8, 1.0, 1.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(4, 4, 4, 4), 0, 0));
 
                 //---- labelName ----
-                labelName.setText(bundle.getString("DialogMultFrames.labelName.text"));
-                contentPanel.add(labelName, "cell 0 1");
-                contentPanel.add(textFieldName, "cell 1 1");
+                contentPanel.add(labelName, new GridBagConstraints(0, 1, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
+                contentPanel.add(textFieldName, new GridBagConstraints(1, 1, 1, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                 //---- buttonUpdate ----
-                buttonUpdate.setText(bundle.getString("DialogMultFrames.buttonUpdate.text"));
                 buttonUpdate.addActionListener(e -> updateData(e));
-                contentPanel.add(buttonUpdate, "cell 2 1");
+                contentPanel.add(buttonUpdate, new GridBagConstraints(2, 1, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                 //---- labelVakue ----
-                labelVakue.setText(bundle.getString("DialogMultFrames.labelVakue.text"));
-                contentPanel.add(labelVakue, "cell 0 2");
-                contentPanel.add(textFieldValue, "cell 1 2");
+                contentPanel.add(labelVakue, new GridBagConstraints(0, 2, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
+                contentPanel.add(textFieldValue, new GridBagConstraints(1, 2, 1, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                 //---- buttonApply ----
-                buttonApply.setText(bundle.getString("DialogMultFrames.buttonApply.text"));
                 buttonApply.addActionListener(e -> applyChanges(e));
-                contentPanel.add(buttonApply, "cell 2 2");
+                contentPanel.add(buttonApply, new GridBagConstraints(2, 2, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
                 //---- labelClassname ----
-                labelClassname.setText(bundle.getString("DialogMultFrames.labelClassname.text"));
-                contentPanel.add(labelClassname, "cell 0 3");
-                contentPanel.add(textFieldClassname, "cell 1 3 2 1");
+                contentPanel.add(labelClassname, new GridBagConstraints(0, 3, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
+                contentPanel.add(textFieldClassname, new GridBagConstraints(1, 3, 2, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
 
             //======== buttonBar ========
             {
-                buttonBar.setLayout(new MigLayout(
-                    "insets dialog,alignx right",
-                    // columns
-                    "[button,fill]" +
-                    "[button,fill]",
-                    // rows
-                    null));
-
-                //---- okButton ----
-                okButton.setText(bundle.getString("DialogMultFrames.okButton.text"));
-                buttonBar.add(okButton, "cell 0 0");
-
-                //---- cancelButton ----
-                cancelButton.setText(bundle.getString("DialogMultFrames.cancelButton.text"));
-                buttonBar.add(cancelButton, "cell 1 0");
+                buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT));
+                buttonBar.add(okButton);
+                buttonBar.add(cancelButton);
             }
             dialogPane.add(buttonBar, BorderLayout.SOUTH);
         }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "DialogMultFrames.this.title", "Class Properties"));
+        labelClassProperties.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.labelClassProperties.text", "Class properties"));
+        labelName.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.labelName.text", "Name"));
+        buttonUpdate.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.buttonUpdate.text", "Update"));
+        labelVakue.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.labelVakue.text", "Value"));
+        buttonApply.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.buttonApply.text", "Apply"));
+        labelClassname.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.labelClassname.text", "Class name"));
+        okButton.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "DialogMultFrames.cancelButton.text", "Cancel"));
     }
 }

@@ -27,13 +27,7 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sun Jun 30 18:42:27 CEST 2019
- */
-
 package one.empty3.apps.gui;
-
-import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 
@@ -52,6 +46,7 @@ import java.util.ResourceBundle;
  * @author Manuel Dahmen dathewolf@gmail.com
  */
 public class Calculatrice extends JDialog {
+    private static final String BUNDLE_NAME = "one.empty3.apps.gui.gui";
     private final JTextField textField0;
 
     public Calculatrice(Window owner, JTextField text) {
@@ -101,8 +96,6 @@ public class Calculatrice extends JDialog {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.apps.gui.gui");
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         textField1 = new JTextField();
@@ -139,135 +132,106 @@ public class Calculatrice extends JDialog {
 
         //======== dialogPane ========
         {
-            dialogPane.setLayout(new MigLayout(
-                    "insets 0,hidemode 3,gap 0 0",
-                    // columns
-                    "[grow,fill]",
-                    // rows
-                    "[grow,fill]" +
-                            "[fill]"));
+            dialogPane.setLayout(new BorderLayout());
+            dialogPane.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
             //======== contentPanel ========
             {
-                contentPanel.setLayout(new MigLayout(
-                        "fill,insets dialog,hidemode 3",
-                        // columns
-                        "[fill]",
-                        // rows
-                        "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]" +
-                                "[]"));
-                contentPanel.add(textField1, "cell 0 0");
+                contentPanel.setLayout(new BorderLayout(5, 5));
+                contentPanel.add(textField1, BorderLayout.NORTH);
+
+                JPanel keypadPanel = new JPanel(new GridLayout(6, 4, 4, 4));
 
                 //---- button2 ----
                 button2.setText("1");
                 button2.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button2, "cell 0 1");
+                keypadPanel.add(button2);
 
                 //---- button3 ----
                 button3.setText("2");
                 button3.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button3, "cell 0 1");
+                keypadPanel.add(button3);
 
                 //---- button1 ----
-                button1.setText(bundle.getString("Calculatrice.button1.text"));
                 button1.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button1, "cell 0 1");
-
-                //---- button8 ----
-                button8.setText(bundle.getString("Calculatrice.button8.text"));
-                button8.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button8, "cell 0 2");
-
-                //---- button7 ----
-                button7.setText(bundle.getString("Calculatrice.button7.text"));
-                button7.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button7, "cell 0 2");
-
-                //---- button6 ----
-                button6.setText(bundle.getString("Calculatrice.button6.text"));
-                button6.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button6, "cell 0 2");
-
-                //---- button9 ----
-                button9.setText(bundle.getString("Calculatrice.button9.text"));
-                button9.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button9, "cell 0 3");
-
-                //---- button5 ----
-                button5.setText(bundle.getString("Calculatrice.button5.text"));
-                button5.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button5, "cell 0 3");
-
-                //---- button4 ----
-                button4.setText(bundle.getString("Calculatrice.button4.text"));
-                button4.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button4, "cell 0 3");
-
-                //---- button0 ----
-                button0.setText(bundle.getString("Calculatrice.button0.text"));
-                button0.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button0, "cell 0 4");
-
-                //---- buttonPoint ----
-                buttonPoint.setText(bundle.getString("Calculatrice.buttonPoint.text"));
-                buttonPoint.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(buttonPoint, "cell 0 4");
-
-                //---- buttonDEL ----
-                buttonDEL.setText(bundle.getString("Calculatrice.buttonDEL.text"));
-                buttonDEL.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(buttonDEL, "cell 0 4");
+                keypadPanel.add(button1);
 
                 //---- button13 ----
-                button13.setText(bundle.getString("Calculatrice.button13.text"));
                 button13.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button13, "cell 0 5");
+                keypadPanel.add(button13);
+
+                //---- button8 ----
+                button8.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button8);
+
+                //---- button7 ----
+                button7.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button7);
+
+                //---- button6 ----
+                button6.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button6);
 
                 //---- button12 ----
-                button12.setText(bundle.getString("Calculatrice.button12.text"));
                 button12.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button12, "cell 0 5");
+                keypadPanel.add(button12);
+
+                //---- button9 ----
+                button9.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button9);
+
+                //---- button5 ----
+                button5.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button5);
+
+                //---- button4 ----
+                button4.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button4);
 
                 //---- button11 ----
-                button11.setText(bundle.getString("Calculatrice.button11.text"));
                 button11.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button11, "cell 0 5");
+                keypadPanel.add(button11);
+
+                //---- button0 ----
+                button0.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(button0);
+
+                //---- buttonPoint ----
+                buttonPoint.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(buttonPoint);
+
+                //---- buttonDEL ----
+                buttonDEL.addActionListener(e -> appendEventButtonActionPerformed(e));
+                keypadPanel.add(buttonDEL);
 
                 //---- button10 ----
-                button10.setText(bundle.getString("Calculatrice.button10.text"));
                 button10.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button10, "cell 0 5");
+                keypadPanel.add(button10);
 
                 //---- button14 ----
                 button14.setText("u");
                 button14.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button14, "cell 0 6");
+                keypadPanel.add(button14);
 
                 //---- button15 ----
                 button15.setText("v");
                 button15.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button15, "cell 0 6");
+                keypadPanel.add(button15);
 
                 //---- button16 ----
                 button16.setText("(");
                 button16.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button16, "cell 0 7");
+                keypadPanel.add(button16);
 
                 //---- button17 ----
                 button17.setText(")");
                 button17.addActionListener(e -> appendEventButtonActionPerformed(e));
-                contentPanel.add(button17, "cell 0 7");
+                keypadPanel.add(button17);
+
+                contentPanel.add(keypadPanel, BorderLayout.CENTER);
 
                 //======== scrollPane1 ========
                 {
-
                     //---- listFunction ----
                     listFunction.setModel(new AbstractListModel<String>() {
                         String[] values = {
@@ -299,44 +263,58 @@ public class Calculatrice extends JDialog {
                     });
                     scrollPane1.setViewportView(listFunction);
                 }
-                contentPanel.add(scrollPane1, "cell 0 7");
+                contentPanel.add(scrollPane1, BorderLayout.SOUTH);
             }
-            dialogPane.add(contentPanel, "cell 0 0");
+            dialogPane.add(contentPanel, BorderLayout.CENTER);
 
             //======== buttonBar ========
             {
-                buttonBar.setLayout(new MigLayout(
-                        "insets dialog,alignx right",
-                        // columns
-                        "[button,fill]" +
-                                "[button,fill]" +
-                                "[button,fill]",
-                        // rows
-                        null));
+                buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT));
 
                 //---- okButton ----
-                okButton.setText(bundle.getString("Calculatrice.okButton.text"));
                 okButton.addActionListener(e -> okButtonActionPerformed(e));
-                buttonBar.add(okButton, "cell 0 0");
+                buttonBar.add(okButton);
 
                 //---- cancelButton ----
-                cancelButton.setText(bundle.getString("Calculatrice.cancelButton.text"));
                 cancelButton.addActionListener(e -> cancelButtonActionPerformed(e));
-                buttonBar.add(cancelButton, "cell 1 0");
+                buttonBar.add(cancelButton);
 
                 //---- helpButton ----
-                helpButton.setText(bundle.getString("Calculatrice.helpButton.text"));
-                buttonBar.add(helpButton, "cell 2 0");
+                buttonBar.add(helpButton);
             }
-            dialogPane.add(buttonBar, "cell 0 1");
+            dialogPane.add(buttonBar, BorderLayout.SOUTH);
         }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "Calculatrice.this.title", "Calculator"));
+        button1.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button1.text", "3"));
+        button8.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button8.text", "4"));
+        button7.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button7.text", "5"));
+        button6.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button6.text", "6"));
+        button9.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button9.text", "7"));
+        button5.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button5.text", "8"));
+        button4.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button4.text", "9"));
+        button0.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button0.text", "0"));
+        buttonPoint.setText(GuiI18nSettings.getString(bundle, "Calculatrice.buttonPoint.text", "."));
+        buttonDEL.setText(GuiI18nSettings.getString(bundle, "Calculatrice.buttonDEL.text", "DELETE"));
+        button13.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button13.text", "+"));
+        button12.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button12.text", "-"));
+        button11.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button11.text", "*"));
+        button10.setText(GuiI18nSettings.getString(bundle, "Calculatrice.button10.text", "/"));
+        okButton.setText(GuiI18nSettings.getString(bundle, "Calculatrice.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "Calculatrice.cancelButton.text", "Cancel"));
+        helpButton.setText(GuiI18nSettings.getString(bundle, "Calculatrice.helpButton.text", "Help"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JTextField textField1;
@@ -366,5 +344,4 @@ public class Calculatrice extends JDialog {
     private JButton okButton;
     private JButton cancelButton;
     private JButton helpButton;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

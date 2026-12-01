@@ -27,10 +27,6 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat May 18 12:25:12 CEST 2024
- */
-
 package one.empty3.apps.facedetect;
 
 import com.formdev.flatlaf.FlatDarkLaf;
@@ -46,10 +42,10 @@ import com.google.api.client.json.JsonFactory;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.client.util.store.FileDataStoreFactory;
 import com.google.api.services.vision.v1.VisionScopes;
-import net.miginfocom.swing.MigLayout;
 import one.empty3.apps.facedetect.gcp.DistanceProxLinear44;
 import one.empty3.apps.facedetect.vecmesh.Rotate;
 import one.empty3.apps.facedetect.vecmesh.VecMeshEditor;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.library.Config;
 import one.empty3.library.Point3D;
 import one.empty3.library.Scene;
@@ -78,6 +74,7 @@ import java.util.logging.Logger;
  * @author manue
  */
 public class JFrameEditPolygonsMappings extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.apps.facedetect.Bundle";
     EditPolygonsMappings editPolygonsMappings2;
     private static final String CREDENTIALS_FILE_PATH = "/resources/credentials.json";
     private static final JsonFactory JSON_FACTORY = GsonFactory.getDefaultInstance();
@@ -733,43 +730,9 @@ public class JFrameEditPolygonsMappings extends JFrame {
     private void faceDetector(ActionEvent e) {
 
 
-        try {/*
-            // Si l'utilisateur n'est pas encore connecté, on lui propose de se connecter
-            if (credential == null) {
-                int choice = JOptionPane.showConfirmDialog(
-                        this,
-                        "Vous devez d'abord vous connecter avec Google pour utiliser la détection de visages.\n" +
-                                "Voulez-vous vous connecter maintenant ?",
-                        "Connexion Google requise",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                if (choice == JOptionPane.YES_OPTION) {
-                    // Réutilise la logique existante de connexion
-                    loginWithGoogle(e);
-                } else {
-//                    return;
-                }
-            }
-
-            // On vérifie à nouveau après la tentative de login
-            if (credential == null) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Connexion Google non effectuée. Impossible de lancer la détection.",
-                        "Erreur",
-                        JOptionPane.ERROR_MESSAGE
-                );
-            }
-*/
+        try {
             String s1 = new LoadTxtFromImage().loadText(editPolygonsMappings2.image);
             String s = editPolygonsMappings2.imageFile.getAbsolutePath() + ".txt";
-/*            FaceDetectApp.main(
-                    editPolygonsMappings2.imageFile.getAbsolutePath(),
-                    editPolygonsMappings2.imageFile.getAbsolutePath() + ".jpg",
-                    s
-            );*/
             File file = new File(s);
             PrintWriter printWriter = new PrintWriter(file);
             printWriter.println(s1);
@@ -779,24 +742,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
         } catch (IOException ex) {
             Logger.getAnonymousLogger().severe("Cannot save/read" + ex.getMessage());
         }
-/*
-        // ... existing code ... try {
-        if (credential == null) {
-            JOptionPane.showMessageDialog(this, "Please login with Google first.");
-            return;
-        }
-        try {
-            String s = (editPolygonsMappings2.txtFile != null ? editPolygonsMappings2.txtFile.getAbsolutePath() :
-                    editPolygonsMappings2.imageFile.getAbsolutePath()) + ".txt";
-            FaceDetectApp.main(editPolygonsMappings2.imageFile.getAbsolutePath(), editPolygonsMappings2.imageFile.getAbsolutePath() + ".jpg", s);
-            editPolygonsMappings2.loadTxt(new
-
-                    File(s));
-        } catch (RuntimeException ex) {
-            Logger.getAnonymousLogger().severe("Cannot save/read" + ex.getMessage());
-        } catch (GeneralSecurityException | IOException ex) {
-            throw new RuntimeException(ex);
-        }*/
     }
 
 
@@ -809,15 +754,7 @@ public class JFrameEditPolygonsMappings extends JFrame {
         } else {
             TestHumanHeadTexturing.startAll(editPolygonsMappings2, editPolygonsMappings2.image,
                     editPolygonsMappings2.imageFileRight, editPolygonsMappings2.model, null);
-        }/*
-        if(editPolygonsMappings2.hdTextures) {
-            editPolygonsMappings2.testHumanHeadTexturing.setDimension(Resolution.HD1080RESOLUTION);
-        } else {
-            editPolygonsMappings2.testHumanHeadTexturing.setDimension(new Resolution(
-                    editPolygonsMappings2.panelModelView.getWidth(),
-                    editPolygonsMappings2.panelModelView.getHeight()));
         }
-        */
         editPolygonsMappings2.hasChangedAorB = true;
 
     }
@@ -917,12 +854,12 @@ public class JFrameEditPolygonsMappings extends JFrame {
     }
 
     private synchronized void moveLinesDown(ActionEvent e) {
-        final String key = getSelectedPointKey(); // Méthode pour obtenir la clé sélectionnée
+        final String key = getSelectedPointKey();
         if (key == null || key.isEmpty()) {
             return;
         }
 
-        int maxRetries = 100;  // Limite pour éviter boucle infinie
+        int maxRetries = 100;
         int retries = 0;
 
         while (retries < maxRetries) {
@@ -948,14 +885,13 @@ public class JFrameEditPolygonsMappings extends JFrame {
             }
 
             if (!removedFromImage && !removedFromModel) {
-                // La clé n'existe plus dans aucune map, on peut sortir
                 break;
             }
 
             try {
-                Thread.sleep(10); // Pause pour laisser d'autres threads continuer
+                Thread.sleep(10);
             } catch (InterruptedException ex) {
-                Thread.currentThread().interrupt(); // Respecter l'interruption
+                Thread.currentThread().interrupt();
                 break;
             }
 
@@ -966,7 +902,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
             System.out.println("Maximum de tentatives atteint pour supprimer la clé : " + key);
         }
 
-        // Réinitialisation du point sélectionné
         editPolygonsMappings2.selectedPointNo = -1;
     }
 
@@ -991,8 +926,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
 
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.apps.facedetect.Bundle");
         menuBar1 = new JMenuBar();
         menu2 = new JMenu();
         menuItem1 = new JMenuItem();
@@ -1065,7 +998,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
 
         //======== this ========
         setMinimumSize(new Dimension(830, 600));
-        setTitle(bundle.getString("JFrameEditPolygonsMappings.this.title"));
         setMaximizedBounds(null);
         setIconImage(new ImageIcon("D:\\Current\\empty3-library-generic\\mite.png").getImage());
         setFocusTraversalPolicyProvider(true);
@@ -1076,13 +1008,7 @@ public class JFrameEditPolygonsMappings extends JFrame {
             }
         });
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-            "fill,novisualpadding,hidemode 3",
-            // columns
-            "[fill]",
-            // rows
-            "[]" +
-            "[]"));
+        contentPane.setLayout(new BorderLayout());
 
         //======== menuBar1 ========
         {
@@ -1099,151 +1025,117 @@ public class JFrameEditPolygonsMappings extends JFrame {
 
             //======== menu2 ========
             {
-                menu2.setText(bundle.getString("JFrameEditPolygonsMappings.menu2.text"));
-
                 //---- menuItem1 ----
-                menuItem1.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem1.text"));
                 menuItem1.addActionListener(e -> menuItemLoadImage(e));
                 menu2.add(menuItem1);
 
                 //======== menu10 ========
                 {
-                    menu10.setText(bundle.getString("JFrameEditPolygonsMappings.menu10.text"));
-
                     //---- menuItem19 ----
-                    menuItem19.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem19.text"));
                     menuItem19.addActionListener(e -> loadImageRight(e));
                     menu10.add(menuItem19);
 
                     //---- menuItem20 ----
-                    menuItem20.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem20.text"));
                     menuItem20.addActionListener(e -> menuItemModifiedVertex3(e));
                     menu10.add(menuItem20);
                 }
                 menu2.add(menu10);
 
                 //---- menuItemChargeVideoDirectory ----
-                menuItemChargeVideoDirectory.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemChargeVideoDirectory.text"));
                 menuItemChargeVideoDirectory.addActionListener(e -> chargeVideoDirectory(e));
                 menu2.add(menuItemChargeVideoDirectory);
 
                 //---- menuItem4 ----
-                menuItem4.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem4.text"));
                 menuItem4.addActionListener(e -> menuItemAdd3DModel(e));
                 menu2.add(menuItem4);
 
                 //---- menuItem3 ----
-                menuItem3.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem3.text"));
                 menuItem3.addActionListener(e -> menuItemLoadTxt(e));
                 menu2.add(menuItem3);
 
                 //---- menuItemLoadResultsFromVideoLeft ----
-                menuItemLoadResultsFromVideoLeft.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemLoadResultsFromVideoLeft.text"));
                 menuItemLoadResultsFromVideoLeft.addActionListener(e -> {
-			loadResultsFromVideoLeft(e);
-			loadResultsFromVideoLeft(e);
-		});
+                    loadResultsFromVideoLeft(e);
+                });
                 menu2.add(menuItemLoadResultsFromVideoLeft);
 
                 //---- menuItemLoadTxtOut ----
-                menuItemLoadTxtOut.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemLoadTxtOut.text"));
                 menuItemLoadTxtOut.addActionListener(e -> loadTxtOut(e));
                 menu2.add(menuItemLoadTxtOut);
 
                 //---- menuItemLoadResultsFromVideoRight ----
-                menuItemLoadResultsFromVideoRight.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemLoadResultsFromVideoRight.text"));
                 menuItemLoadResultsFromVideoRight.addActionListener(e -> loadResultsFromVideoRight(e));
                 menu2.add(menuItemLoadResultsFromVideoRight);
 
                 //---- menuItem12 ----
-                menuItem12.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem12.text"));
                 menuItem12.addActionListener(e -> menuItemLandmarksLeft(e));
                 menu2.add(menuItem12);
 
                 //---- menuItem8 ----
-                menuItem8.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem8.text"));
                 menuItem8.addActionListener(e -> menuItemSaveModifiedVertex(e));
                 menu2.add(menuItem8);
 
                 //---- menuItemSaveImageLeft ----
-                menuItemSaveImageLeft.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemSaveImageLeft.text"));
                 menuItemSaveImageLeft.addActionListener(e -> saveImageLeft(e));
                 menu2.add(menuItemSaveImageLeft);
 
                 //---- menuItemSaveImageRight ----
-                menuItemSaveImageRight.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemSaveImageRight.text"));
                 menuItemSaveImageRight.addActionListener(e -> saveImageRight(e));
                 menu2.add(menuItemSaveImageRight);
 
                 //---- menuItemFaceDetector ----
-                menuItemFaceDetector.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemFaceDetector.text"));
                 menuItemFaceDetector.addActionListener(e -> faceDetector(e));
                 menu2.add(menuItemFaceDetector);
 
                 //---- menuItemLoginWithGoogle ----
-                menuItemLoginWithGoogle.setText("Login with Google");
                 menuItemLoginWithGoogle.addActionListener(e -> loginWithGoogle(e));
                 menu2.add(menuItemLoginWithGoogle);
             }
             menuBar1.add(menu2);
 
             //======== menu7 ========
-            {
-                menu7.setText(bundle.getString("JFrameEditPolygonsMappings.menu7.text"));
-            }
             menuBar1.add(menu7);
 
             //======== menu1 ========
             {
-                menu1.setText(bundle.getString("JFrameEditPolygonsMappings.menu1.text"));
-
                 //---- menuItemAddPoint ----
-                menuItemAddPoint.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemAddPoint.text"));
                 menuItemAddPoint.addActionListener(e -> {
-			addPoint(e);
-			addPoint(e);
-		});
+                    addPoint(e);
+                    addPoint(e);
+                });
                 menu1.add(menuItemAddPoint);
 
                 //---- menuItemMoveLinesDown ----
-                menuItemMoveLinesDown.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveLinesDown.text"));
                 menuItemMoveLinesDown.addActionListener(e -> moveLinesDown(e));
                 menu1.add(menuItemMoveLinesDown);
 
                 //---- menuItemMoveLinesLeft ----
-                menuItemMoveLinesLeft.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveLinesLeft.text"));
                 menu1.add(menuItemMoveLinesLeft);
 
                 //---- menuItemMoveColumnsRight ----
-                menuItemMoveColumnsRight.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveColumnsRight.text"));
                 menu1.add(menuItemMoveColumnsRight);
 
                 //---- menuItemMoveRectangle ----
-                menuItemMoveRectangle.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveRectangle.text"));
                 menu1.add(menuItemMoveRectangle);
 
                 //---- menuItem5 ----
-                menuItem5.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem5.text"));
                 menu1.add(menuItem5);
 
                 //---- menuItem6 ----
-                menuItem6.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem6.text"));
                 menuItem6.setFocusable(true);
                 menuItem6.setFocusCycleRoot(true);
                 menuItem6.setFocusPainted(true);
                 menuItem6.setFocusTraversalPolicyProvider(true);
                 menuItem6.addActionListener(e -> {
-			menuItemSelectPoint(e);
-			panelModelViewMouseClicked(e);
-		});
+                    menuItemSelectPoint(e);
+                    panelModelViewMouseClicked(e);
+                });
                 menu1.add(menuItem6);
 
                 //---- menuItem7 ----
-                menuItem7.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem7.text"));
                 menu1.add(menuItem7);
 
                 //---- menuItemwiredTextures ----
-                menuItemwiredTextures.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemwiredTextures.text"));
                 menuItemwiredTextures.addActionListener(e -> wiredTextures(e));
                 menu1.add(menuItemwiredTextures);
             }
@@ -1251,55 +1143,43 @@ public class JFrameEditPolygonsMappings extends JFrame {
 
             //======== menu6 ========
             {
-                menu6.setText(bundle.getString("JFrameEditPolygonsMappings.menu6.text"));
-
                 //---- menuItemLoadedModel ----
-                menuItemLoadedModel.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemLoadedModel.text"));
                 menu6.add(menuItemLoadedModel);
 
                 //---- menuItemAddPlane ----
-                menuItemAddPlane.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemAddPlane.text"));
                 menuItemAddPlane.addActionListener(e -> {
-			photoPlaneRepresentable(e);
-			addPlane(e);
-		});
+                    photoPlaneRepresentable(e);
+                    addPlane(e);
+                });
                 menu6.add(menuItemAddPlane);
             }
             menuBar1.add(menu6);
 
             //======== menu4 ========
             {
-                menu4.setText(bundle.getString("JFrameEditPolygonsMappings.menu4.text"));
-
                 //---- menuItem10 ----
-                menuItem10.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem10.text"));
                 menuItem10.addActionListener(e -> menuItemHD(e, resolutionOut));
                 menu4.add(menuItem10);
 
                 //---- menuItem11 ----
-                menuItem11.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem11.text"));
                 menuItem11.addActionListener(e -> menuItem4K(e));
                 menu4.add(menuItem11);
 
                 //---- menuItemStartRenderer ----
-                menuItemStartRenderer.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemStartRenderer.text"));
                 menuItemStartRenderer.setBackground(new Color(0x00ff66));
                 menuItemStartRenderer.addActionListener(e -> startRenderer(e));
                 menu4.add(menuItemStartRenderer);
 
                 //---- menuItemRenderVideo ----
-                menuItemRenderVideo.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemRenderVideo.text"));
                 menuItemRenderVideo.addActionListener(e -> renderVideo(e));
                 menu4.add(menuItemRenderVideo);
 
                 //---- menuItemStopRenderer ----
-                menuItemStopRenderer.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemStopRenderer.text"));
                 menuItemStopRenderer.setBackground(new Color(0xff3300));
                 menuItemStopRenderer.addActionListener(e -> stopRenderer(e));
                 menu4.add(menuItemStopRenderer);
 
                 //---- menuItemStopRender ----
-                menuItemStopRender.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemStopRender.text"));
                 menuItemStopRender.addActionListener(e -> stopRender(e));
                 menu4.add(menuItemStopRender);
             }
@@ -1307,134 +1187,104 @@ public class JFrameEditPolygonsMappings extends JFrame {
 
             //======== menu5 ========
             {
-                menu5.setText(bundle.getString("JFrameEditPolygonsMappings.menu5.text"));
-
                 //---- menuItemHDTextures ----
-                menuItemHDTextures.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemHDTextures.text"));
                 menuItemHDTextures.addActionListener(e -> menuItemHDTextures(e));
                 menu5.add(menuItemHDTextures);
 
                 //---- checkBoxMenuItemTypeShapePolyogns ----
-                checkBoxMenuItemTypeShapePolyogns.setText(bundle.getString("JFrameEditPolygonsMappings.checkBoxMenuItemTypeShapePolyogns.text"));
                 checkBoxMenuItemTypeShapePolyogns.setSelected(true);
                 checkBoxMenuItemTypeShapePolyogns.addActionListener(e -> checkBoxMenuItemPoly(e));
                 menu5.add(checkBoxMenuItemTypeShapePolyogns);
 
                 //---- checkBoxMenuItemTypeShapeBezier ----
-                checkBoxMenuItemTypeShapeBezier.setText(bundle.getString("JFrameEditPolygonsMappings.checkBoxMenuItemTypeShapeBezier.text"));
                 checkBoxMenuItemTypeShapeBezier.addActionListener(e -> checkBoxMenuItemBezier(e));
                 menu5.add(checkBoxMenuItemTypeShapeBezier);
 
                 //---- checkBoxMenuItem1 ----
-                checkBoxMenuItem1.setText(bundle.getString("JFrameEditPolygonsMappings.checkBoxMenuItem1.text"));
                 checkBoxMenuItem1.addActionListener(e -> {
-			checkBoxMenuItem1(e);
-			checkBoxMenuItem1(e);
-			checkBoxMenuItem1(e);
-			checkBoxMenuItem1(e);
-		});
+                    checkBoxMenuItem1(e);
+                });
                 menu5.add(checkBoxMenuItem1);
 
                 //---- checkBoxMenuItemOptimizeGrid ----
-                checkBoxMenuItemOptimizeGrid.setText(bundle.getString("JFrameEditPolygonsMappings.checkBoxMenuItemOptimizeGrid.text"));
                 checkBoxMenuItemOptimizeGrid.addActionListener(e -> optimizeGrid(e));
                 menu5.add(checkBoxMenuItemOptimizeGrid);
 
                 //---- checkBoxRefiineMatrix ----
-                checkBoxRefiineMatrix.setText(bundle.getString("JFrameEditPolygonsMappings.checkBoxRefiineMatrix.text"));
                 checkBoxRefiineMatrix.addActionListener(e -> refiineMatrix(e));
                 menu5.add(checkBoxRefiineMatrix);
 
                 //---- menuItemDivideItem ----
-                menuItemDivideItem.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDivideItem.text"));
                 menuItemDivideItem.addActionListener(e -> divideItem(e));
                 menu5.add(menuItemDivideItem);
 
                 //---- menuItemDistanceBB ----
-                menuItemDistanceBB.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDistanceBB.text"));
                 menuItemDistanceBB.addActionListener(e -> menuItem1DistanceBB(e));
                 menu5.add(menuItemDistanceBB);
 
                 //---- menuItemTextureDict ----
-                menuItemTextureDict.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemTextureDict.text"));
                 menuItemTextureDict.addActionListener(e -> textureDirect(e));
                 menu5.add(menuItemTextureDict);
 
                 //---- menuItemDistBezier2 ----
-                menuItemDistBezier2.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDistBezier2.text"));
                 menuItemDistBezier2.addActionListener(e -> {
-			menuItemClassBezier2(e);
-			menuItemDistBezier2(e);
-		});
+                    menuItemClassBezier2(e);
+                    menuItemDistBezier2(e);
+                });
                 menu5.add(menuItemDistBezier2);
 
                 //---- menuItemDistLinearProx1 ----
-                menuItemDistLinearProx1.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDistLinearProx1.text"));
                 menuItemDistLinearProx1.addActionListener(e -> menuItemLinearProx1(e));
                 menu5.add(menuItemDistLinearProx1);
 
                 //---- menuItemDistLinearProx2 ----
-                menuItemDistLinearProx2.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDistLinearProx2.text"));
                 menuItemDistLinearProx2.setSelected(true);
                 menuItemDistLinearProx2.addActionListener(e -> menuItemLinearProx2(e));
                 menu5.add(menuItemDistLinearProx2);
 
                 //---- menuItemDistLinearProx3 ----
-                menuItemDistLinearProx3.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDistLinearProx3.text"));
                 menuItemDistLinearProx3.addActionListener(e -> menuItemLinearProx3(e));
                 menu5.add(menuItemDistLinearProx3);
 
                 //---- menuItemDistanceLinear4 ----
-                menuItemDistanceLinear4.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemDistanceLinear4.text"));
                 menuItemDistanceLinear4.addActionListener(e -> distanceLinear4(e));
                 menu5.add(menuItemDistanceLinear4);
 
                 //======== menu9 ========
                 {
-                    menu9.setText(bundle.getString("JFrameEditPolygonsMappings.menu9.text"));
-
                     //---- menuItem2 ----
-                    menuItem2.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem2.text"));
                     menuItem2.addActionListener(e -> menuItem4Plus(e));
                     menu9.add(menuItem2);
 
                     //---- menuItem13 ----
-                    menuItem13.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem13.text"));
                     menuItem13.addActionListener(e -> menuItem13(e));
                     menu9.add(menuItem13);
                     menu9.add(label1);
 
                     //---- menuItem21 ----
-                    menuItem21.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem21.text"));
                     menuItem21.addActionListener(e -> menuItemDistance43computeTImeMax(e));
                     menu9.add(menuItem21);
 
                     //---- textField1 ----
-                    textField1.setText(bundle.getString("JFrameEditPolygonsMappings.textField1.text"));
                     menu9.add(textField1);
 
                     //---- menuItem14 ----
-                    menuItem14.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem14.text"));
                     menuItem14.addActionListener(e -> menuItem4Plus(e));
                     menu9.add(menuItem14);
 
                     //---- menuItem15 ----
-                    menuItem15.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem15.text"));
                     menuItem15.addActionListener(e -> menuItem4Plus(e));
                     menu9.add(menuItem15);
 
                     //---- menuItem16 ----
-                    menuItem16.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem16.text"));
                     menuItem16.addActionListener(e -> menuItem4Plus(e));
                     menu9.add(menuItem16);
 
                     //---- menuItem17 ----
-                    menuItem17.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem17.text"));
                     menuItem17.addActionListener(e -> menuItem4Plus(e));
                     menu9.add(menuItem17);
 
                     //---- menuItem18 ----
-                    menuItem18.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem18.text"));
                     menuItem18.addActionListener(e -> menuItem4Plus(e));
                     menu9.add(menuItem18);
                 }
@@ -1443,28 +1293,20 @@ public class JFrameEditPolygonsMappings extends JFrame {
             menuBar1.add(menu5);
 
             //---- menuItem9 ----
-            menuItem9.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem9.text"));
             menuItem9.addActionListener(e -> ok(e));
             menuBar1.add(menuItem9);
         }
         setJMenuBar(menuBar1);
 
-        //======== menu8 ========
-        {
-            menu8.setText(bundle.getString("JFrameEditPolygonsMappings.menu8.text"));
-        }
-        contentPane.add(menu8, "cell 0 1");
-
         //---- editPolygonsMappings2 ----
         editPolygonsMappings2.setMinimumSize(new Dimension(800, 600));
-        contentPane.add(editPolygonsMappings2, "cell 0 1");
+        contentPane.add(editPolygonsMappings2, BorderLayout.CENTER);
 
         //======== menu3 ========
         {
-            menu3.setText(bundle.getString("JFrameEditPolygonsMappings.menu3.text"));
             menu3.setVisible(false);
         }
-        contentPane.add(menu3, "cell 0 0");
+        contentPane.add(menu3, BorderLayout.NORTH);
         setLocationRelativeTo(getOwner());
 
         //---- buttonGroup1 ----
@@ -1480,14 +1322,86 @@ public class JFrameEditPolygonsMappings extends JFrame {
         buttonGroup2.add(menuItemDistLinearProx2);
         buttonGroup2.add(menuItemDistLinearProx3);
         buttonGroup2.add(menuItemDistanceLinear4);
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.this.title", "Morphing"));
+        menu2.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu2.text", "File"));
+        menuItem1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem1.text", "Load image"));
+        menu10.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu10.text", "Distance43 optional file right"));
+        menuItem19.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem19.text", "Load right image"));
+        menuItem20.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem20.text", "Load right text"));
+        menuItemChargeVideoDirectory.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemChargeVideoDirectory.text", "Load video / image directory"));
+        menuItem4.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem4.text", "Load 3D model"));
+        menuItem3.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem3.text", "Load landmarks (left)"));
+        menuItemLoadResultsFromVideoLeft.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemLoadResultsFromVideoLeft.text", "Load video landmarks (left)"));
+        menuItemLoadTxtOut.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemLoadTxtOut.text", "Load landmarks (right)"));
+        menuItemLoadResultsFromVideoRight.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemLoadResultsFromVideoRight.text", "Load video landmarks (right)"));
+        menuItem12.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem12.text", "Save landmarks (left)"));
+        menuItem8.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem8.text", "Save landmarks (right)"));
+        menuItemSaveImageLeft.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemSaveImageLeft.text", "Save image (left)"));
+        menuItemSaveImageRight.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemSaveImageRight.text", "Save image (right)"));
+        menuItemFaceDetector.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemFaceDetector.text", "Face detector"));
+        menuItemLoginWithGoogle.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemLoginWithGoogle.text", "Login with Google"));
+        menu7.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu7.text", "Edit"));
+        menu1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu1.text", "Landmarks"));
+        menuItemAddPoint.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemAddPoint.text", "Add point"));
+        menuItemMoveLinesDown.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveLinesDown.text", "Delete point"));
+        menuItemMoveLinesLeft.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveLinesLeft.text", "Move lines left"));
+        menuItemMoveColumnsRight.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveColumnsRight.text", "Move columns right"));
+        menuItemMoveRectangle.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveRectangle.text", "Move rectangle"));
+        menuItem5.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem5.text", "Edit point position"));
+        menuItem6.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem6.text", "Select point"));
+        menuItem7.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem7.text", "Move point"));
+        menuItemwiredTextures.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemwiredTextures.text", "Wired textures"));
+        menu6.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu6.text", "3D Objects"));
+        menuItemLoadedModel.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemLoadedModel.text", "Loaded model"));
+        menuItemAddPlane.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemAddPlane.text", "Add plane"));
+        menu4.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu4.text", "Render"));
+        menuItem10.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem10.text", "HD"));
+        menuItem11.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem11.text", "4K"));
+        menuItemStartRenderer.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemStartRenderer.text", "Start renderer"));
+        menuItemRenderVideo.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemRenderVideo.text", "Render video"));
+        menuItemStopRenderer.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemStopRenderer.text", "Stop renderer"));
+        menuItemStopRender.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemStopRender.text", "Stop render"));
+        menu5.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu5.text", "Parameters"));
+        menuItemHDTextures.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemHDTextures.text", "HD Textures"));
+        checkBoxMenuItemTypeShapePolyogns.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.checkBoxMenuItemTypeShapePolyogns.text", "Polygons"));
+        checkBoxMenuItemTypeShapeBezier.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.checkBoxMenuItemTypeShapeBezier.text", "Bezier"));
+        checkBoxMenuItem1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.checkBoxMenuItem1.text", "Option 1"));
+        checkBoxMenuItemOptimizeGrid.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.checkBoxMenuItemOptimizeGrid.text", "Optimize grid"));
+        checkBoxRefiineMatrix.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.checkBoxRefiineMatrix.text", "Refine matrix"));
+        menuItemDivideItem.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDivideItem.text", "Divide matrix"));
+        menuItemDistanceBB.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDistanceBB.text", "Distance BB"));
+        menuItemTextureDict.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemTextureDict.text", "Direct texture"));
+        menuItemDistBezier2.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDistBezier2.text", "Distance Bezier 2"));
+        menuItemDistLinearProx1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDistLinearProx1.text", "Distance Linear 1"));
+        menuItemDistLinearProx2.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDistLinearProx2.text", "Distance Linear 2"));
+        menuItemDistLinearProx3.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDistLinearProx3.text", "Distance Linear 3"));
+        menuItemDistanceLinear4.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemDistanceLinear4.text", "Distance Linear 4"));
+        menu9.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu9.text", "Distance 4+"));
+        menuItem2.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem2.text", "42"));
+        menuItem13.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem13.text", "43"));
+        menuItem21.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem21.text", "Max compute time"));
+        textField1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.textField1.text", "0"));
+        menuItem14.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem14.text", "44"));
+        menuItem15.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem15.text", "5"));
+        menuItem16.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem16.text", "6"));
+        menuItem17.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem17.text", "41"));
+        menuItem18.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem18.text", "43"));
+        menuItem9.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem9.text", "3D Editor"));
+        menu8.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu8.text", "View"));
+        menu3.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu3.text", "Menu"));
     }
 
     private void stopRender(ActionEvent e) {
         stopRenderer(e);
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
     private JMenuBar menuBar1;
     private JMenu menu2;
     private JMenuItem menuItem1;
@@ -1556,7 +1470,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
     private JMenuItem menuItem9;
     private JMenu menu8;
     private JMenu menu3;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 
     public static void main(String[] args) {
         FlatLaf.setUseNativeWindowDecorations(true);

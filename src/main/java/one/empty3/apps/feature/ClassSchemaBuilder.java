@@ -30,10 +30,9 @@
 package one.empty3.apps.feature;
 
 import one.empty3.apps.feature.facemorph.RunFeatures;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.feature.*;
 
-
-import net.miginfocom.swing.MigLayout;
 import one.empty3.apps.feature.*;
 import one.empty3.apps.feature.Hist4Contour2;
 //import one.empty3.feature.MagnitudeProcess;
@@ -82,6 +81,7 @@ import java.util.logging.Logger;
  * @author Manuel Dahmen
  */
 public class ClassSchemaBuilder extends JFrame implements Serializable {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.jvm.Bundle";
 
     private static UUID uuid = UUID.randomUUID();
     private int idFrame = 0;
@@ -531,7 +531,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
     private void buttonFilesActionPerformed(ActionEvent e) {
         ListFilesElement listFilesElement = new ListFilesElement();
         FileDialog fileDialog = new FileDialog(this, "Select file to open/save", FileDialog.LOAD);
-        //fileDialog.setLayout(new MigLayout());
         fileDialog.setMultipleMode(true);
         fileDialog.setVisible(true);
         if ((fileDialog.getFiles()) != null) {
@@ -586,7 +585,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
                 last = ce;
             }
         }
-        //ResourceBundle globalSettings = ResourceBundle.getBundle("settings.properties");
         Properties globalSettings = new Properties();
         try {
             if (!new File("settings.properties").exists()) {
@@ -664,9 +662,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
                             ce.addSource(f);//???
                             ce.addSource(fileIn);//???
                             try {
-                              /*  if (!fileOut.exists()) {
-                                    fileOut.mkdirs();
-                                }*/
                                 nunEffect++;
                                 getParentFile(fileOut).mkdirs();
                                 if (ce.process(fileIn, fileOut)) {
@@ -721,18 +716,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
                 }
             }
         }
-/*        if(fileOut!=null) {
-            Logger.getAnonymousLogger().log(Level.INFO, "fileOut : " + fileOut.getAbsolutePath());
-            Logger.getAnonymousLogger().log(Level.INFO, "Exists? : " + fileOut.exists());
-            if (fileOut.exists()) {
-                //liveEffect.setFileIn(fileOut);
-                processed = true;
-            } else {
-                System.err.println("Le fichier fileOut n'existe pas");
-            }
-        } else {
-            System.err.println("Le fichier fileOut est null");
-        }*/
     }
 
     public static File getParentFile(File file) {
@@ -749,7 +732,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
     }
 
     private void buttonAddLinkActionPerformed(ActionEvent e) {
-        //buttonAddLink.setSelected(!buttonAddLink.isSelected());
         if (buttonAddLink.isSelected()) {
             selectsAddLink = true;
             labelStatus.setText("Method: Use click on class1, then class2 ");
@@ -894,11 +876,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
 
         liveEffect.setVisible(cam);
         liveEffect.setMainWindow(this);
-        /*if (cam)
-            if (!direstEffect.threadEffectDisplay.busy && direstEffect.threadEffectDisplay.isAlive())
-                direstEffect.threadEffectDisplay.start();
-                +/
-         */
 
         liveEffect.setVisible(true);
     }
@@ -927,11 +904,8 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
         final File[] selectedFiles = jFileChooser.getSelectedFiles();
 
         if (selectedFiles != null) {
-            //for (int i = 0; i < selectedFiles.length; i++) {
-            //File selectedFile = selectedFiles[i];
             this.files.add(selectedFiles);
             buttonGOActionPerformed(null);
-            //}
         } else {
             Logger.getAnonymousLogger().log(Level.INFO, "Nothing chosen");
         }
@@ -948,7 +922,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
 
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         comboBox1 = new JComboBox();
         button2 = new JButton();
         comboBox2 = new JComboBox();
@@ -969,31 +942,12 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
 
         //======== this ========
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Filter stack constructor");
-        setVisible(true);
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-                "insets 0,hidemode 3,gap 5 5",
-                // columns
-                "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]",
-                // rows
-                "[]" +
-                        "[fill]" +
-                        "[]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[]" +
-                        "[]"));
+        contentPane.setLayout(new BorderLayout(5, 5));
+
+        JPanel topPanel = new JPanel(new GridLayout(2, 1, 5, 5));
+        JPanel topRow1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2));
+        JPanel topRow2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2));
 
         //---- comboBox1 ----
         comboBox1.setMaximumRowCount(20);
@@ -1001,110 +955,103 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
         comboBox1.setLightWeightPopupEnabled(false);
         comboBox1.setDoubleBuffered(true);
         comboBox1.setForeground(new Color(0x6666ff));
-        contentPane.add(comboBox1, "cell 0 1");
+        topRow1.add(comboBox1);
 
         //---- button2 ----
-        button2.setText("Add");
         button2.setForeground(new Color(0x6666ff));
         button2.addActionListener(e -> buttonAddToActionPerformed(e));
-        contentPane.add(button2, "cell 0 1");
+        topRow1.add(button2);
 
         //---- comboBox2 ----
         comboBox2.setForeground(new Color(0x6666ff));
-        contentPane.add(comboBox2, "cell 0 1");
+        topRow1.add(comboBox2);
 
         //---- button3 ----
-        button3.setText("Add + filter");
         button3.setForeground(new Color(0x6666ff));
         button3.addActionListener(e -> buttonAdd2filters(e));
-        contentPane.add(button3, "cell 0 1");
+        topRow1.add(button3);
 
         //---- buttonLoad ----
-        buttonLoad.setText("Load");
         buttonLoad.setBackground(Color.green);
         buttonLoad.addActionListener(e -> buttonLoadActionPerformed(e));
-        contentPane.add(buttonLoad, "cell 1 1");
+        topRow1.add(buttonLoad);
 
         //---- button1 ----
-        button1.setText("Open movie/recode");
         button1.setBackground(Color.green);
-        contentPane.add(button1, "cell 0 2");
+        topRow2.add(button1);
 
         //---- buttonPictureRecode ----
-        buttonPictureRecode.setText("Open picture/recode");
         buttonPictureRecode.setBackground(Color.green);
         buttonPictureRecode.addActionListener(e -> buttonPictureRecodeActionPerformed(e));
-        contentPane.add(buttonPictureRecode, "cell 0 2");
+        topRow2.add(buttonPictureRecode);
 
         //---- buttonCam ----
-        buttonCam.setText("Open webcam");
         buttonCam.setBackground(new Color(0x0066cc));
         buttonCam.addActionListener(e -> buttonCamActionPerformed(e));
-        contentPane.add(buttonCam, "cell 0 2");
+        topRow2.add(buttonCam);
 
         //---- buttonSave ----
-        buttonSave.setText("Save");
         buttonSave.setBackground(Color.green);
         buttonSave.addActionListener(e -> buttonSaveActionPerformed(e));
-        contentPane.add(buttonSave, "cell 1 2");
+        topRow2.add(buttonSave);
+
+        topPanel.add(topRow1);
+        topPanel.add(topRow2);
+        contentPane.add(topPanel, BorderLayout.NORTH);
 
         //======== panel1 ========
         {
-            panel1.setLayout(new MigLayout(
-                    "hidemode 3",
-                    // columns
-                    "[fill]" +
-                            "[fill]",
-                    // rows
-                    "[]" +
-                            "[]" +
-                            "[]"));
+            panel1.setLayout(new BorderLayout());
         }
-        contentPane.add(panel1, "cell 0 3 11 2,dock center");
+        contentPane.add(panel1, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(5, 2));
 
         //---- labelStatus ----
-        labelStatus.setText("Label Status");
         labelStatus.setForeground(new Color(0x6666ff));
-        contentPane.add(labelStatus, "cell 0 5");
+        bottomPanel.add(labelStatus, BorderLayout.NORTH);
+
+        JPanel bottomRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2));
 
         //---- buttonAddLink ----
-        buttonAddLink.setText("Add link");
         buttonAddLink.setBackground(Color.green);
         buttonAddLink.addActionListener(e -> buttonAddLinkActionPerformed(e));
-        contentPane.add(buttonAddLink, "cell 0 6");
+        bottomRow.add(buttonAddLink);
 
         //---- buttonFiles ----
-        buttonFiles.setText("Add input files");
         buttonFiles.setBackground(Color.green);
         buttonFiles.addActionListener(e -> buttonFilesActionPerformed(e));
-        contentPane.add(buttonFiles, "cell 0 6");
+        bottomRow.add(buttonFiles);
 
         //---- buttonDeleteClass ----
-        buttonDeleteClass.setText("Delete class");
         buttonDeleteClass.setBackground(Color.green);
         buttonDeleteClass.addActionListener(e -> buttonDeleteClassActionPerformed(e));
-        contentPane.add(buttonDeleteClass, "cell 0 6");
+        bottomRow.add(buttonDeleteClass);
 
         //---- buttonDeleteLink ----
-        buttonDeleteLink.setText("Delete link");
         buttonDeleteLink.setBackground(Color.green);
         buttonDeleteLink.addActionListener(e -> buttonDeleteLinkActionPerformed(e));
-        contentPane.add(buttonDeleteLink, "cell 0 6");
+        bottomRow.add(buttonDeleteLink);
 
         //---- buttonGO ----
-        buttonGO.setText("Process GO");
         buttonGO.setBackground(Color.green);
         buttonGO.addActionListener(e -> buttonGOActionPerformed(e));
-        contentPane.add(buttonGO, "cell 1 6");
+        bottomRow.add(buttonGO);
 
         //---- button4 ----
-        button4.setText("Properties");
         button4.setBackground(Color.green);
         button4.addActionListener(e -> buttonParameters(e));
-        contentPane.add(button4, "cell 2 6");
+        bottomRow.add(button4);
+
+        bottomPanel.add(bottomRow, BorderLayout.SOUTH);
+        contentPane.add(bottomPanel, BorderLayout.SOUTH);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         setSize(1225, 540);
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+        setVisible(true);
 
         try {
             listProcessClasses.add(one.empty3.apps.feature.Classification.class.newInstance());
@@ -1173,6 +1120,25 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
         }
     }
 
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.this.title", "Filter stack constructor"));
+        button2.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.button2.text", "Add"));
+        button3.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.button3.text", "Add + filter"));
+        buttonLoad.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonLoad.text", "Load"));
+        button1.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.button1.text", "Open movie/recode"));
+        buttonPictureRecode.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonPictureRecode.text", "Open picture/recode"));
+        buttonCam.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonCam.text", "Open webcam"));
+        buttonSave.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonSave.text", "Save"));
+        labelStatus.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.labelStatus.text", "Label Status"));
+        buttonAddLink.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonAddLink.text", "Add link"));
+        buttonFiles.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonFiles.text", "Add input files"));
+        buttonDeleteClass.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonDeleteClass.text", "Delete class"));
+        buttonDeleteLink.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonDeleteLink.text", "Delete link"));
+        buttonGO.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.buttonGO.text", "Process GO"));
+        button4.setText(GuiI18nSettings.getString(bundle, "ClassSchemaBuilder.button4.text", "Properties"));
+    }
+
     public void drawElement(Graphics g, DiagramElement diagramElement) {
         g.drawString(diagramElement.label, diagramElement.x, diagramElement.y);
         if (diagramElement instanceof ClassElement) {
@@ -1230,11 +1196,11 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
     public void drawAllElements() {
         try {
             trees();
-
-            //Logger.getAnonymousLogger().log(Level.INFO, treeDiagram);
         } catch (Throwable throwable) {
             throwable.printStackTrace(System.out);
-            //throw throwable;
+        }
+        if (panel1.getWidth() <= 0 || panel1.getHeight() <= 0) {
+            return;
         }
         BufferedImage bi = new BufferedImage(panel1.getWidth(), panel1.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics g = bi.getGraphics();
@@ -1321,7 +1287,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
     }
 
     private JButton buttonStop;
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
     private JComboBox comboBox1;
     private JButton button2;
     private JComboBox comboBox2;
@@ -1339,7 +1304,6 @@ public class ClassSchemaBuilder extends JFrame implements Serializable {
     private JToggleButton buttonDeleteLink;
     private JButton buttonGO;
     private JButton button4;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 
 
     public List<DiagramElement> getDiagramElements() {

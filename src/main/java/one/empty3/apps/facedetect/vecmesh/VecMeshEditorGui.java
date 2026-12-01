@@ -27,15 +27,11 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat Dec 16 16:30:23 CET 2023
- */
-
 package one.empty3.apps.facedetect.vecmesh;
 
 import one.empty3.apps.facedetect.JFrameEditPolygonsMappings;
 import one.empty3.apps.feature.app.replace.javax.imageio.ImageIO;
-import net.miginfocom.swing.MigLayout;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.library.*;
 import one.empty3.library.ZBufferImpl;
 import one.empty3.library.core.export.ObjExport;
@@ -65,6 +61,7 @@ import java.util.logging.Logger;
  * 18-12-2023
  */
 public class VecMeshEditorGui extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.apps.facedetect.Bundle";
     private static final int TYPE_CONTAINER_CLASS_VEC_HEIGHT_MAP = 0;
     private static final int TYPE_CONTAINER_CLASS_VORONOI_HEIGHTS = 1;
     private static int instanceCount = 0;
@@ -87,7 +84,6 @@ public class VecMeshEditorGui extends JFrame {
     public VecMeshEditorGui(E3Model model, JFrameEditPolygonsMappings parent2) {
         initComponents();
 
-
         this.parent2 = parent2;
         config = new Config();
 
@@ -101,7 +97,6 @@ public class VecMeshEditorGui extends JFrame {
         Logger.getAnonymousLogger().log(Level.INFO, "Instance==1 : " + (instanceCount == 1));
 
         setVisible(true);
-
     }
 
     private void menuItemSave(ActionEvent e) {
@@ -116,7 +111,6 @@ public class VecMeshEditorGui extends JFrame {
                 throw new RuntimeException(ex);
             }
         }
-
     }
 
     public void setDefaultFile() {
@@ -187,9 +181,7 @@ public class VecMeshEditorGui extends JFrame {
 
             } catch (FileNotFoundException ex) {
                 throw new RuntimeException(ex);
-
             }
-
         }
     }
 
@@ -199,9 +191,6 @@ public class VecMeshEditorGui extends JFrame {
         ui.setDialogTitle("Load text");
         if (ui.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File selectedFile = ui.getSelectedFile();
-            String text = getTextAreaCode().getText();
-
-            int columns = getTextFieldRows();
 
             try (BufferedReader reader = Files.newBufferedReader(currentFile.toPath(), Charset.defaultCharset())) {
                 String line = "";
@@ -221,7 +210,7 @@ public class VecMeshEditorGui extends JFrame {
                 }
                 if (representableClass == null && defaultClassRepresentable != null)
                     representableClass = defaultClassRepresentable;
-                else if (representableClass == null && defaultClassRepresentable == null) {
+                else if (representableClass == null) {
                     defaultClassRepresentable = Tubulaire3.class;
                     representableClass = defaultClassRepresentable;
                 }
@@ -231,13 +220,11 @@ public class VecMeshEditorGui extends JFrame {
                     sb.append(line);
                 }
                 getTextAreaCode().setText(sb.toString());
-                reader.close();
             } catch (RuntimeException | IOException ex) {
                 ex.printStackTrace();
             }
 
             currentFile = selectedFile;
-
         }
     }
 
@@ -267,17 +254,14 @@ public class VecMeshEditorGui extends JFrame {
 
     private void renderQuadsCol(ActionEvent e) {
         getZBuffer().setDisplayType(ZBufferImpl.SURFACE_DISPLAY_COL_QUADS);
-
     }
 
     private void renderQuadsTextured(ActionEvent e) {
         getZBuffer().setDisplayType(ZBufferImpl.SURFACE_DISPLAY_TEXT_QUADS);
-
     }
 
     private void renderAll(ActionEvent e) {
         getZBuffer().setDisplayType(ZBufferImpl.DISPLAY_ALL);
-
     }
 
     private void menuItemExportAs(ActionEvent e) {
@@ -322,8 +306,6 @@ public class VecMeshEditorGui extends JFrame {
     private void resolution(ActionEvent e) {
         DimensionZBuffer dimension = new DimensionZBuffer(this);
         dimension.setVisible(true);
-        int x = dimension.getX();
-        int y = dimension.getY();
     }
 
     private void menuItemSettings(ActionEvent e) {
@@ -345,17 +327,11 @@ public class VecMeshEditorGui extends JFrame {
             @Override
             public String getDescription() {
                 return null;
-
             }
         });
         if (jFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File f1 = jFileChooser.getSelectedFile();
-            File[] selectedFiles = null;
-            if (f1 != null) {
-                selectedFiles = new File[]{f1};
-            } else {
-                selectedFiles = jFileChooser.getSelectedFiles();
-            }
+            File[] selectedFiles = f1 != null ? new File[]{f1} : jFileChooser.getSelectedFiles();
             for (File f : selectedFiles) {
                 if (!getImages().contains(f) && f != null) {
                     if (getImages().add(f)) {
@@ -373,9 +349,7 @@ public class VecMeshEditorGui extends JFrame {
                             }
                         });
                         menuImages.add(jMenuItem);
-
                     }
-
                 }
             }
         }
@@ -386,7 +360,6 @@ public class VecMeshEditorGui extends JFrame {
     }
 
     private void menuAddImage(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void menuItemHeightMap(ActionEvent e) {
@@ -398,11 +371,10 @@ public class VecMeshEditorGui extends JFrame {
     }
 
     private void menuItemEditMeshHeightsForm(ActionEvent e) {
-
     }
 
     private void ok(ActionEvent e) {
-        if(model!=null) {
+        if (model != null) {
             parent2.validateCameraPosition(model);
             model.setRunningDisplay(false);
             this.setVisible(false);
@@ -411,7 +383,7 @@ public class VecMeshEditorGui extends JFrame {
     }
 
     private void cancel(ActionEvent e) {
-        if(model!=null) {
+        if (model != null) {
             model.setRunningDisplay(false);
             this.setVisible(false);
             this.dispose();
@@ -419,8 +391,7 @@ public class VecMeshEditorGui extends JFrame {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.apps.facedetect.Bundle");
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
         menuBar1 = new JMenuBar();
         menu1 = new JMenu();
         menuItem12 = new JMenuItem();
@@ -466,317 +437,158 @@ public class VecMeshEditorGui extends JFrame {
         cancelButton = new JButton();
         buttonOutput = new JLabel();
 
-        //======== this ========
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         var contentPane = getContentPane();
         contentPane.setLayout(new BorderLayout());
 
-        //======== menuBar1 ========
-        {
+        menu1.add(menuItem12);
+        menuItem1.addActionListener(this::menuItemOpen);
+        menu1.add(menuItem1);
+        menuItem2.addActionListener(this::menuItemSave);
+        menu1.add(menuItem2);
+        menuItem3.addActionListener(this::menuItemSaveAs);
+        menu1.add(menuItem3);
+        menuItem11.addActionListener(this::menuItemExportAs);
+        menu1.add(menuItem11);
+        menuItem5.addActionListener(this::menuItemSettings);
+        menu1.add(menuItem5);
+        menu1.add(menuItem6);
+        menuBar1.add(menu1);
 
-            //======== menu1 ========
-            {
-                menu1.setText(bundle.getString("VecMeshEditorGui.menu1.text"));
+        menuItem4.addActionListener(this::menuItemSphere);
+        menu3.add(menuItem4);
+        menuItem7.addActionListener(this::menuItemTube);
+        menu3.add(menuItem7);
+        menuItem8.addActionListener(this::menuItemRectangle);
+        menu3.add(menuItem8);
+        menuItem9.addActionListener(this::menuItemCube);
+        menu3.add(menuItem9);
+        menuItem10.addActionListener(this::menuItemEditMeshHeightsForm);
+        menu3.add(menuItem10);
+        menuBar1.add(menu3);
 
-                //---- menuItem12 ----
-                menuItem12.setText(bundle.getString("VecMeshEditorGui.menuItem12.text"));
-                menu1.add(menuItem12);
+        menuItem13.addActionListener(this::menuItemHeightMap);
+        menu5.add(menuItem13);
+        menu5.add(menuItem14);
+        menuBar1.add(menu5);
 
-                //---- menuItem1 ----
-                menuItem1.setText(bundle.getString("VecMeshEditorGui.menuItem1.text"));
-                menuItem1.addActionListener(e -> menuItemOpen(e));
-                menu1.add(menuItem1);
+        menu2.add(menuItemRender);
+        menuItemResolution.addActionListener(this::resolution);
+        menu2.add(menuItemResolution);
+        menuItemRenderPoints.addActionListener(this::renderPoints);
+        menu2.add(menuItemRenderPoints);
+        menuItemRenderLines.addActionListener(this::renderLines);
+        menu2.add(menuItemRenderLines);
+        menuItemRenderQuadsCol.addActionListener(this::renderQuadsCol);
+        menu2.add(menuItemRenderQuadsCol);
+        menuItemRenderQuadsTextured.addActionListener(this::renderQuadsTextured);
+        menu2.add(menuItemRenderQuadsTextured);
+        menuItemRenderAll.addActionListener(this::renderAll);
+        menu2.add(menuItemRenderAll);
+        menuBar1.add(menu2);
 
-                //---- menuItem2 ----
-                menuItem2.setText(bundle.getString("VecMeshEditorGui.menuItem2.text"));
-                menuItem2.addActionListener(e -> menuItemSave(e));
-                menu1.add(menuItem2);
+        menu7.addActionListener(e -> {
+            menuAddImage(e);
+            menuAddImages(e);
+        });
+        menuImages.add(menu7);
+        menu4.add(menuImages);
+        menu6.add(menuItem15);
+        menu4.add(menu6);
+        menuBar1.add(menu4);
 
-                //---- menuItem3 ----
-                menuItem3.setText(bundle.getString("VecMeshEditorGui.menuItem3.text"));
-                menuItem3.addActionListener(e -> menuItemSaveAs(e));
-                menu1.add(menuItem3);
-
-                //---- menuItem11 ----
-                menuItem11.setText(bundle.getString("VecMeshEditorGui.menuItem11.text"));
-                menuItem11.addActionListener(e -> menuItemExportAs(e));
-                menu1.add(menuItem11);
-
-                //---- menuItem5 ----
-                menuItem5.setText(bundle.getString("VecMeshEditorGui.menuItem5.text"));
-                menuItem5.addActionListener(e -> menuItemSettings(e));
-                menu1.add(menuItem5);
-
-                //---- menuItem6 ----
-                menuItem6.setText(bundle.getString("VecMeshEditorGui.menuItem6.text"));
-                menu1.add(menuItem6);
-            }
-            menuBar1.add(menu1);
-
-            //======== menu3 ========
-            {
-                menu3.setText(bundle.getString("VecMeshEditorGui.menu3.text"));
-
-                //---- menuItem4 ----
-                menuItem4.setText(bundle.getString("VecMeshEditorGui.menuItem4.text"));
-                menuItem4.addActionListener(e -> {
-			menuItemSphere(e);
-			menuItemSphere(e);
-		});
-                menu3.add(menuItem4);
-
-                //---- menuItem7 ----
-                menuItem7.setText(bundle.getString("VecMeshEditorGui.menuItem7.text"));
-                menuItem7.addActionListener(e -> menuItemTube(e));
-                menu3.add(menuItem7);
-
-                //---- menuItem8 ----
-                menuItem8.setText(bundle.getString("VecMeshEditorGui.menuItem8.text"));
-                menuItem8.addActionListener(e -> menuItemRectangle(e));
-                menu3.add(menuItem8);
-
-                //---- menuItem9 ----
-                menuItem9.setText(bundle.getString("VecMeshEditorGui.menuItem9.text"));
-                menuItem9.addActionListener(e -> menuItemCube(e));
-                menu3.add(menuItem9);
-
-                //---- menuItem10 ----
-                menuItem10.setText(bundle.getString("VecMeshEditorGui.menuItem10.text"));
-                menuItem10.addActionListener(e -> menuItemEditMeshHeightsForm(e));
-                menu3.add(menuItem10);
-            }
-            menuBar1.add(menu3);
-
-            //======== menu5 ========
-            {
-                menu5.setText(bundle.getString("VecMeshEditorGui.menu5.text"));
-
-                //---- menuItem13 ----
-                menuItem13.setText(bundle.getString("VecMeshEditorGui.menuItem13.text"));
-                menuItem13.addActionListener(e -> menuItemHeightMap(e));
-                menu5.add(menuItem13);
-
-                //---- menuItem14 ----
-                menuItem14.setText(bundle.getString("VecMeshEditorGui.menuItem14.text"));
-                menu5.add(menuItem14);
-            }
-            menuBar1.add(menu5);
-
-            //======== menu2 ========
-            {
-                menu2.setText(bundle.getString("VecMeshEditorGui.menu2.text"));
-
-                //---- menuItemRender ----
-                menuItemRender.setText(bundle.getString("VecMeshEditorGui.menuItemRender.text"));
-                menu2.add(menuItemRender);
-
-                //---- menuItemResolution ----
-                menuItemResolution.setText(bundle.getString("VecMeshEditorGui.menuItemResolution.text"));
-                menuItemResolution.addActionListener(e -> resolution(e));
-                menu2.add(menuItemResolution);
-
-                //---- menuItemRenderPoints ----
-                menuItemRenderPoints.setText(bundle.getString("VecMeshEditorGui.menuItemRenderPoints.text"));
-                menuItemRenderPoints.addActionListener(e -> {
-			renderPoints(e);
-		});
-                menu2.add(menuItemRenderPoints);
-
-                //---- menuItemRenderLines ----
-                menuItemRenderLines.setText(bundle.getString("VecMeshEditorGui.menuItemRenderLines.text"));
-                menuItemRenderLines.addActionListener(e -> renderLines(e));
-                menu2.add(menuItemRenderLines);
-
-                //---- menuItemRenderQuadsCol ----
-                menuItemRenderQuadsCol.setText(bundle.getString("VecMeshEditorGui.menuItemRenderQuadsCol.text"));
-                menuItemRenderQuadsCol.addActionListener(e -> renderQuadsCol(e));
-                menu2.add(menuItemRenderQuadsCol);
-
-                //---- menuItemRenderQuadsTextured ----
-                menuItemRenderQuadsTextured.setText(bundle.getString("VecMeshEditorGui.menuItemRenderQuadsTextured.text"));
-                menuItemRenderQuadsTextured.addActionListener(e -> renderQuadsTextured(e));
-                menu2.add(menuItemRenderQuadsTextured);
-
-                //---- menuItemRenderAll ----
-                menuItemRenderAll.setText(bundle.getString("VecMeshEditorGui.menuItemRenderAll.text"));
-                menuItemRenderAll.addActionListener(e -> renderAll(e));
-                menu2.add(menuItemRenderAll);
-            }
-            menuBar1.add(menu2);
-
-            //======== menu4 ========
-            {
-                menu4.setText(bundle.getString("VecMeshEditorGui.menu4.text"));
-
-                //======== menuImages ========
-                {
-                    menuImages.setText(bundle.getString("VecMeshEditorGui.menuImages.text"));
-
-                    //---- menu7 ----
-                    menu7.setText(bundle.getString("VecMeshEditorGui.menu7.text"));
-                    menu7.addActionListener(e -> {
-			menuAddImage(e);
-			menuAddImage(e);
-			menuAddImages(e);
-		});
-                    menuImages.add(menu7);
-                }
-                menu4.add(menuImages);
-
-                //======== menu6 ========
-                {
-                    menu6.setText(bundle.getString("VecMeshEditorGui.menu6.text"));
-
-                    //---- menuItem15 ----
-                    menuItem15.setText(bundle.getString("VecMeshEditorGui.menuItem15.text"));
-                    menu6.add(menuItem15);
-                }
-                menu4.add(menu6);
-            }
-            menuBar1.add(menu4);
-        }
         setJMenuBar(menuBar1);
 
-        //======== dialogPane ========
-        {
-            dialogPane.setLayout(new BorderLayout());
+        dialogPane.setLayout(new BorderLayout());
+        contentPanel.setLayout(new BorderLayout());
 
-            //======== contentPanel ========
-            {
-                contentPanel.setLayout(new MigLayout(
-                    "fill,insets dialog,hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]"));
+        splitPane1.setMinimumSize(new Dimension(640, 480));
+        splitPane1.setPreferredSize(new Dimension(800, 600));
+        splitPane1.setResizeWeight(0.5);
 
-                //======== splitPane1 ========
-                {
-                    splitPane1.setMinimumSize(new Dimension(640, 480));
-                    splitPane1.setResizeWeight(0.5);
+        textAreaCode.setMinimumSize(new Dimension(320, 480));
+        textAreaCode.setRows(20);
+        textAreaCode.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.textAreaCode.text", "heights = ((1,1),(1,1))\nheights.cols = 2"));
+        scrollPane1.setViewportView(textAreaCode);
+        splitPane1.setLeftComponent(scrollPane1);
 
-                    //======== scrollPane1 ========
-                    {
+        panelGraphics.setMinimumSize(new Dimension(640, 480));
+        panelGraphics.setLayout(new BorderLayout());
+        splitPane1.setRightComponent(panelGraphics);
 
-                        //---- textAreaCode ----
-                        textAreaCode.setMinimumSize(new Dimension(320, 480));
-                        textAreaCode.setRows(20);
-                        textAreaCode.setText(bundle.getString("VecMeshEditorGui.textAreaCode.text"));
-                        scrollPane1.setViewportView(textAreaCode);
-                    }
-                    splitPane1.setLeftComponent(scrollPane1);
+        contentPanel.add(splitPane1, BorderLayout.CENTER);
+        dialogPane.add(contentPanel, BorderLayout.CENTER);
 
-                    //======== panelGraphics ========
-                    {
-                        panelGraphics.setMinimumSize(new Dimension(640, 480));
-                        panelGraphics.setLayout(new MigLayout(
-                            "fill,hidemode 3",
-                            // columns
-                            "[fill]" +
-                            "[fill]",
-                            // rows
-                            "[]" +
-                            "[]" +
-                            "[]"));
-                    }
-                    splitPane1.setRightComponent(panelGraphics);
-                }
-                contentPanel.add(splitPane1, "cell 0 0 3 4,dock center,wmin 800,hmin 600");
-            }
-            dialogPane.add(contentPanel, BorderLayout.CENTER);
+        buttonBar.setLayout(new BorderLayout(6, 4));
+        buttonBar.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
 
-            //======== buttonBar ========
-            {
-                buttonBar.setLayout(new MigLayout(
-                    "insets dialog,alignx right",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[button,fill]" +
-                    "[button,fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]"));
+        JPanel topButtonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
+        textAreaColumsCount.setCursor(Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
+        textAreaColumsCount.setColumns(8);
+        textAreaColumsCount.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.textAreaColumsCount.text", "2"));
+        scrollPane2.setViewportView(textAreaColumsCount);
+        topButtonRow.add(scrollPane2);
+        topButtonRow.add(comboBox1);
+        okButton.addActionListener(this::ok);
+        topButtonRow.add(okButton);
+        cancelButton.addActionListener(this::cancel);
+        topButtonRow.add(cancelButton);
 
-                //======== scrollPane2 ========
-                {
+        buttonBar.add(topButtonRow, BorderLayout.NORTH);
+        buttonBar.add(buttonOutput, BorderLayout.SOUTH);
+        dialogPane.add(buttonBar, BorderLayout.PAGE_END);
 
-                    //---- textAreaColumsCount ----
-                    textAreaColumsCount.setCursor(Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
-                    textAreaColumsCount.setText(bundle.getString("VecMeshEditorGui.textAreaColumsCount.text"));
-                    scrollPane2.setViewportView(textAreaColumsCount);
-                }
-                buttonBar.add(scrollPane2, "cell 0 0 11 1");
-                buttonBar.add(comboBox1, "cell 11 0");
-
-                //---- okButton ----
-                okButton.setText(bundle.getString("VecMeshEditorGui.okButton.text"));
-                okButton.addActionListener(e -> ok(e));
-                buttonBar.add(okButton, "cell 34 0");
-
-                //---- cancelButton ----
-                cancelButton.setText(bundle.getString("VecMeshEditorGui.cancelButton.text"));
-                cancelButton.addActionListener(e -> cancel(e));
-                buttonBar.add(cancelButton, "cell 35 0");
-
-                //---- buttonOutput ----
-                buttonOutput.setText(bundle.getString("VecMeshEditorGui.buttonOutput.text"));
-                buttonBar.add(buttonOutput, "cell 0 1 44 1");
-            }
-            dialogPane.add(buttonBar, BorderLayout.PAGE_END);
-        }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+        initComponentsI18n();
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        menu1.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu1.text", "File"));
+        menuItem12.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem12.text", "Save project"));
+        menuItem1.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem1.text", "Open"));
+        menuItem2.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem2.text", "Save"));
+        menuItem3.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem3.text", "Save as..."));
+        menuItem11.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem11.text", "Export as ..."));
+        menuItem5.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem5.text", "Settings"));
+        menuItem6.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem6.text", "Exit"));
+
+        menu3.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu3.text", "Edit"));
+        menuItem4.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem4.text", "Shape sphere"));
+        menuItem7.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem7.text", "Shape tube"));
+        menuItem8.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem8.text", "Shape rectangle"));
+        menuItem9.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem9.text", "Shape cube"));
+        menuItem10.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem10.text", "Edit mesh heights"));
+
+        menu5.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu5.text", "Height type"));
+        menuItem13.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem13.text", "Height map"));
+        menuItem14.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem14.text", "Voronoï points"));
+
+        menu2.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu2.text", "Render"));
+        menuItemRender.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemRender.text", "Render"));
+        menuItemResolution.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemResolution.text", "Render resolution"));
+        menuItemRenderPoints.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemRenderPoints.text", "Points"));
+        menuItemRenderLines.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemRenderLines.text", "Lines"));
+        menuItemRenderQuadsCol.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemRenderQuadsCol.text", "Quads col"));
+        menuItemRenderQuadsTextured.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemRenderQuadsTextured.text", "Quad textured"));
+        menuItemRenderAll.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItemRenderAll.text", "Display all"));
+
+        menu4.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu4.text", "Resources"));
+        menuImages.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuImages.text", "Textures images"));
+        menu7.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu7.text", "Add image"));
+        menu6.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menu6.text", "Textures vidéos"));
+        menuItem15.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.menuItem15.text", "Add vidéo"));
+
+        okButton.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.cancelButton.text", "Cancel"));
+        buttonOutput.setText(GuiI18nSettings.getString(bundle, "VecMeshEditorGui.buttonOutput.text", "Output"));
+    }
+
     private JMenuBar menuBar1;
     private JMenu menu1;
     private JMenuItem menuItem12;
@@ -821,7 +633,6 @@ public class VecMeshEditorGui extends JFrame {
     private JButton okButton;
     private JButton cancelButton;
     private JLabel buttonOutput;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 
     public JTextArea getTextAreaCode() {
         return textAreaCode;

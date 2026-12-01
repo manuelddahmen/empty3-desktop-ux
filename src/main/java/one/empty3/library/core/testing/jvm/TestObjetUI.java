@@ -27,15 +27,12 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Fri Mar 24 20:45:31 CET 2023
- */
-
 package one.empty3.library.core.testing.jvm;
 
-import java.awt.*;
-import net.miginfocom.swing.MigLayout;
+import one.empty3.apps.gui.GuiI18nSettings;
 
+import java.awt.*;
+import java.util.ResourceBundle;
 import javax.swing.*;
 
 /**
@@ -44,47 +41,38 @@ import javax.swing.*;
  * @author Manuel Dahmen dathewolf@gmail.com
  */
 public class TestObjetUI extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.jvm.Bundle";
+
     public TestObjetUI() {
         initComponents();
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
         panel1 = new JPanel();
 
         //======== this ========
         setMaximumSize(new Dimension(0, 2147483647));
         setMinimumSize(new Dimension(400, 300));
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-            "hidemode 3",
-            // columns
-            "[fill]" +
-            "[fill]",
-            // rows
-            "[]" +
-            "[]" +
-            "[]"));
+        contentPane.setLayout(new BorderLayout());
 
         //======== panel1 ========
         {
-            panel1.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]" +
-                "[]"));
+            panel1.setLayout(new BorderLayout());
         }
-        contentPane.add(panel1, "cell 0 1 2 1");
+        contentPane.add(panel1, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "TestObjetUI.this.title", "Test Object UI"));
+    }
+
     private JPanel panel1;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 }

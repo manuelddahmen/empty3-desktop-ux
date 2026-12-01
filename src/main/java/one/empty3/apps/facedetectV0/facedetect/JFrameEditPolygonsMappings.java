@@ -27,19 +27,16 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat May 18 12:25:12 CEST 2024
- */
-
 package one.empty3.apps.facedetectV0.facedetect;
 
-import net.miginfocom.swing.MigLayout;
 import one.empty3.apps.feature.app.replace.javax.imageio.ImageIO;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.library.Config;
 import one.empty3.library.core.testing.jvm.Resolution;
 import one.empty3.library.ZBufferFactory;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.Dimension;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
@@ -50,7 +47,7 @@ import java.util.ResourceBundle;
  * @author manue
  */
 public class JFrameEditPolygonsMappings extends JFrame {
-
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.Bundle";
     private static final int EDIT_POINT_POSITION = 1;
     File lastDirectory;
     private Config config;
@@ -77,7 +74,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
         lastDirectory = new File(lastDirectoryTmpStr);
         if (!lastDirectory.exists())
             config.save();
-        //editPolygonsMappings2.testHumanHeadTexturing.setGenerate(editPolygonsMappings2.testHumanHeadTexturing);
         setContentPane(editPolygonsMappings2);
         pack();
         setVisible(true);
@@ -187,14 +183,12 @@ public class JFrameEditPolygonsMappings extends JFrame {
                     String absolutePath = selectedFile.getAbsolutePath();
                     String extension = absolutePath.substring(absolutePath.lastIndexOf("."), absolutePath.length());
                     ImageIO.write(currentHD, extension, selectedFile);
-
                 }
             }
         }
     }
 
     private void menuItem4K(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void menuBar1FocusGained(FocusEvent e) {
@@ -206,8 +200,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.library.core.testing.Bundle");
         menuBar1 = new JMenuBar();
         menu2 = new JMenu();
         menuItem1 = new JMenuItem();
@@ -231,9 +223,7 @@ public class JFrameEditPolygonsMappings extends JFrame {
         editPolygonsMappings2 = new EditPolygonsMappings();
         menu3 = new JMenu();
 
-        //======== this ========
         setMinimumSize(new Dimension(830, 600));
-        setTitle(bundle.getString("JFrameEditPolygonsMappings.this.title"));
         setMaximizedBounds(null);
         setIconImage(new ImageIcon("D:\\Current\\empty3-library-generic\\mite.png").getImage());
         setFocusTraversalPolicyProvider(true);
@@ -244,140 +234,96 @@ public class JFrameEditPolygonsMappings extends JFrame {
             }
         });
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-            "fill,novisualpadding,hidemode 3",
-            // columns
-            "[fill]",
-            // rows
-            "[]"));
+        contentPane.setLayout(new BorderLayout());
 
-        //======== menuBar1 ========
-        {
-            menuBar1.addFocusListener(new FocusAdapter() {
-                @Override
-                public void focusGained(FocusEvent e) {
-                    menuBar1FocusGained(e);
-                }
-                @Override
-                public void focusLost(FocusEvent e) {
-                    menuBar1FocusLost(e);
-                }
-            });
-
-            //======== menu2 ========
-            {
-                menu2.setText(bundle.getString("JFrameEditPolygonsMappings.menu2.text"));
-
-                //---- menuItem1 ----
-                menuItem1.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem1.text"));
-                menuItem1.addActionListener(e -> menuItemLoadImage(e));
-                menu2.add(menuItem1);
-
-                //---- menuItem3 ----
-                menuItem3.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem3.text"));
-                menuItem3.addActionListener(e -> menuItemLoadTxt(e));
-                menu2.add(menuItem3);
-
-                //---- menuItem8 ----
-                menuItem8.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem8.text"));
-                menuItem8.addActionListener(e -> menuItemSaveModifiedVertex(e));
-                menu2.add(menuItem8);
-
-                //---- menuItem9 ----
-                menuItem9.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem9.text"));
-                menuItem9.addActionListener(e -> menuItemLoadModifiedVertex(e));
-                menu2.add(menuItem9);
-
-                //---- menuItem2 ----
-                menuItem2.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem2.text"));
-                menu2.add(menuItem2);
-
-                //---- menuItem4 ----
-                menuItem4.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem4.text"));
-                menuItem4.addActionListener(e -> menuItemAdd3DModel(e));
-                menu2.add(menuItem4);
+        menuBar1.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                menuBar1FocusGained(e);
             }
-            menuBar1.add(menu2);
-
-            //======== menu1 ========
-            {
-                menu1.setText(bundle.getString("JFrameEditPolygonsMappings.menu1.text"));
-
-                //---- menuItemMoveLinesUp ----
-                menuItemMoveLinesUp.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveLinesUp.text"));
-                menu1.add(menuItemMoveLinesUp);
-
-                //---- menuItemMoveLinesDown ----
-                menuItemMoveLinesDown.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveLinesDown.text"));
-                menu1.add(menuItemMoveLinesDown);
-
-                //---- menuItemMoveLinesLeft ----
-                menuItemMoveLinesLeft.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveLinesLeft.text"));
-                menu1.add(menuItemMoveLinesLeft);
-
-                //---- menuItemMoveColumnsRight ----
-                menuItemMoveColumnsRight.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveColumnsRight.text"));
-                menu1.add(menuItemMoveColumnsRight);
-
-                //---- menuItemMoveRectangle ----
-                menuItemMoveRectangle.setText(bundle.getString("JFrameEditPolygonsMappings.menuItemMoveRectangle.text"));
-                menu1.add(menuItemMoveRectangle);
-
-                //---- menuItem5 ----
-                menuItem5.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem5.text"));
-                menu1.add(menuItem5);
-
-                //---- menuItem6 ----
-                menuItem6.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem6.text"));
-                menuItem6.setFocusable(true);
-                menuItem6.setFocusCycleRoot(true);
-                menuItem6.setFocusPainted(true);
-                menuItem6.setFocusTraversalPolicyProvider(true);
-                menuItem6.addActionListener(e -> {
-			menuItemSelectPoint(e);
-			panelModelViewMouseClicked(e);
-		});
-                menu1.add(menuItem6);
-
-                //---- menuItem7 ----
-                menuItem7.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem7.text"));
-                menu1.add(menuItem7);
+            @Override
+            public void focusLost(FocusEvent e) {
+                menuBar1FocusLost(e);
             }
-            menuBar1.add(menu1);
+        });
 
-            //======== menu4 ========
-            {
-                menu4.setText(bundle.getString("JFrameEditPolygonsMappings.menu4.text"));
+        menuItem1.addActionListener(this::menuItemLoadImage);
+        menu2.add(menuItem1);
+        menuItem3.addActionListener(this::menuItemLoadTxt);
+        menu2.add(menuItem3);
+        menuItem8.addActionListener(this::menuItemSaveModifiedVertex);
+        menu2.add(menuItem8);
+        menuItem9.addActionListener(this::menuItemLoadModifiedVertex);
+        menu2.add(menuItem9);
+        menu2.add(menuItem2);
+        menuItem4.addActionListener(this::menuItemAdd3DModel);
+        menu2.add(menuItem4);
+        menuBar1.add(menu2);
 
-                //---- menuItem10 ----
-                menuItem10.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem10.text"));
-                menuItem10.addActionListener(e -> menuItemHD(e));
-                menu4.add(menuItem10);
+        menu1.add(menuItemMoveLinesUp);
+        menu1.add(menuItemMoveLinesDown);
+        menu1.add(menuItemMoveLinesLeft);
+        menu1.add(menuItemMoveColumnsRight);
+        menu1.add(menuItemMoveRectangle);
+        menu1.add(menuItem5);
+        menuItem6.setFocusable(true);
+        menuItem6.setFocusCycleRoot(true);
+        menuItem6.setFocusPainted(true);
+        menuItem6.setFocusTraversalPolicyProvider(true);
+        menuItem6.addActionListener(e -> {
+            menuItemSelectPoint(e);
+            panelModelViewMouseClicked(e);
+        });
+        menu1.add(menuItem6);
+        menu1.add(menuItem7);
+        menuBar1.add(menu1);
 
-                //---- menuItem11 ----
-                menuItem11.setText(bundle.getString("JFrameEditPolygonsMappings.menuItem11.text"));
-                menuItem11.addActionListener(e -> menuItem4K(e));
-                menu4.add(menuItem11);
-            }
-            menuBar1.add(menu4);
-        }
+        menuItem10.addActionListener(this::menuItemHD);
+        menu4.add(menuItem10);
+        menuItem11.addActionListener(this::menuItem4K);
+        menu4.add(menuItem11);
+        menuBar1.add(menu4);
+
         setJMenuBar(menuBar1);
 
-        //---- editPolygonsMappings2 ----
         editPolygonsMappings2.setMinimumSize(new Dimension(800, 600));
-        contentPane.add(editPolygonsMappings2, "cell 0 0");
+        contentPane.add(editPolygonsMappings2, BorderLayout.CENTER);
 
-        //======== menu3 ========
-        {
-            menu3.setText(bundle.getString("JFrameEditPolygonsMappings.menu3.text"));
-            menu3.setVisible(false);
-        }
-        contentPane.add(menu3, "cell 0 0");
+        menu3.setVisible(false);
+
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+        initComponentsI18n();
+
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.this.title", "mapping texture form"));
+        menu2.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu2.text", "Files"));
+        menuItem1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem1.text", "Charge image"));
+        menuItem3.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem3.text", "Load results from Face Detector (txt) (LEFT)"));
+        menuItem8.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem8.text", "Save modified vertex in model (RIGHT)"));
+        menuItem9.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem9.text", "Edit position/camera"));
+        menuItem2.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem2.text", "42"));
+        menuItem4.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem4.text", "Add 3D model"));
+
+        menu1.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu1.text", "Texture Edit"));
+        menuItemMoveLinesUp.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveLinesUp.text", "Move lines up"));
+        menuItemMoveLinesDown.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveLinesDown.text", "Remove point"));
+        menuItemMoveLinesLeft.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveLinesLeft.text", "Move columns left"));
+        menuItemMoveColumnsRight.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveColumnsRight.text", "Move columns right"));
+        menuItemMoveRectangle.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItemMoveRectangle.text", "Move Polygon"));
+        menuItem5.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem5.text", "Select Vertex"));
+        menuItem6.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem6.text", "Select Point"));
+        menuItem7.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem7.text", "Unselect"));
+
+        menu4.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu4.text", "Render"));
+        menuItem10.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem10.text", "HD"));
+        menuItem11.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menuItem11.text", "4K"));
+        menu3.setText(GuiI18nSettings.getString(bundle, "JFrameEditPolygonsMappings.menu3.text", "Edit"));
+    }
+
     private JMenuBar menuBar1;
     private JMenu menu2;
     private JMenuItem menuItem1;
@@ -400,7 +346,6 @@ public class JFrameEditPolygonsMappings extends JFrame {
     private JMenuItem menuItem11;
     private EditPolygonsMappings editPolygonsMappings2;
     private JMenu menu3;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 
     public static void main(String[] args) {
         JFrameEditPolygonsMappings jFrameEditPolygonsMappings = new JFrameEditPolygonsMappings();

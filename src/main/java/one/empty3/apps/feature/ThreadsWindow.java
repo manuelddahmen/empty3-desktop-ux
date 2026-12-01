@@ -27,62 +27,54 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Thu Aug 12 13:00:35 CEST 2021
- */
-
 package one.empty3.apps.feature;
+
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.feature.*;
-
-
-import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import one.empty3.library.Point;
 import one.empty3.libs.*;
 
 import java.awt.*;
+import java.util.ResourceBundle;
 
 /*
  * @author Manuel Dahmen
  */
 public class ThreadsWindow extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.jvm.Bundle";
+
     public ThreadsWindow() {
         initComponents();
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        // Generated using JFormDesigner non-commercial license
         scrollPane1 = new JScrollPane();
         tree1 = new JTree();
 
         //======== this ========
-        setTitle("Thread's Window");
         Container contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                        "[fill]",
-                // rows
-                "[]" +
-                        "[]" +
-                        "[]"));
+        contentPane.setLayout(new BorderLayout());
 
         //======== scrollPane1 ========
         {
             scrollPane1.setViewportView(tree1);
         }
-        contentPane.add(scrollPane1, "cell 0 1 2 1,dock center");
+        contentPane.add(scrollPane1, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
-    // Generated using JFormDesigner non-commercial license
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "ThreadsWindow.this.title", "Thread's Window"));
+    }
+
     private JScrollPane scrollPane1;
     private JTree tree1;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

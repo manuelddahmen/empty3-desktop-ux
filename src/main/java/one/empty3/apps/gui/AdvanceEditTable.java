@@ -27,13 +27,8 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Tue Jul 02 12:51:07 CEST 2019
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
 import one.empty3.library.Representable;
 
 import javax.swing.*;
@@ -52,6 +47,7 @@ import java.util.ResourceBundle;
  * @author Manuel Dahmen dathewolf@gmail.com
  */
 public class AdvanceEditTable<T> extends JDialog {
+    private static final String BUNDLE_NAME = "one.empty3.apps.gui.gui";
     private final Representable representable;
     private final HashMap<String, T> fields;
 
@@ -70,8 +66,6 @@ public class AdvanceEditTable<T> extends JDialog {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.apps.gui.gui");
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         label1 = new JLabel();
@@ -90,24 +84,17 @@ public class AdvanceEditTable<T> extends JDialog {
         //======== dialogPane ========
         {
             dialogPane.setLayout(new BorderLayout());
+            dialogPane.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
             //======== contentPanel ========
             {
-                contentPanel.setLayout(new MigLayout(
-                        "fill,insets dialog,hidemode 3",
-                        // columns
-                        "[fill]",
-                        // rows
-                        "[]" +
-                                "[]"));
+                contentPanel.setLayout(new BorderLayout(5, 5));
 
                 //---- label1 ----
-                label1.setText(bundle.getString("AdvanceEditTable.label1.text"));
-                contentPanel.add(label1, "cell 0 0");
+                contentPanel.add(label1, BorderLayout.NORTH);
 
                 //======== scrollPane1 ========
                 {
-
                     //---- table1 ----
                     table1.addMouseListener(new MouseAdapter() {
                         @Override
@@ -117,42 +104,37 @@ public class AdvanceEditTable<T> extends JDialog {
                     });
                     scrollPane1.setViewportView(table1);
                 }
-                contentPanel.add(scrollPane1, "cell 0 1");
+                contentPanel.add(scrollPane1, BorderLayout.CENTER);
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
 
             //======== buttonBar ========
             {
-                buttonBar.setLayout(new MigLayout(
-                        "insets dialog,alignx right",
-                        // columns
-                        "[button,fill]" +
-                                "[button,fill]" +
-                                "[button,fill]",
-                        // rows
-                        null));
-
-                //---- okButton ----
-                okButton.setText(bundle.getString("AdvanceEditTable.okButton.text"));
-                buttonBar.add(okButton, "cell 0 0");
-
-                //---- cancelButton ----
-                cancelButton.setText(bundle.getString("AdvanceEditTable.cancelButton.text"));
-                buttonBar.add(cancelButton, "cell 1 0");
-
-                //---- helpButton ----
-                helpButton.setText(bundle.getString("AdvanceEditTable.helpButton.text"));
-                buttonBar.add(helpButton, "cell 2 0");
+                buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT));
+                buttonBar.add(okButton);
+                buttonBar.add(cancelButton);
+                buttonBar.add(helpButton);
             }
             dialogPane.add(buttonBar, BorderLayout.SOUTH);
         }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "AdvanceEditTable.this.title", "Advanced Edit Table"));
+        label1.setText(GuiI18nSettings.getString(bundle, "AdvanceEditTable.label1.text", "Object Properties"));
+        okButton.setText(GuiI18nSettings.getString(bundle, "AdvanceEditTable.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "AdvanceEditTable.cancelButton.text", "Cancel"));
+        helpButton.setText(GuiI18nSettings.getString(bundle, "AdvanceEditTable.helpButton.text", "Help"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLabel label1;
@@ -163,5 +145,4 @@ public class AdvanceEditTable<T> extends JDialog {
     private JButton cancelButton;
     private JButton helpButton;
     private JPopupMenu popupMenuOptions;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

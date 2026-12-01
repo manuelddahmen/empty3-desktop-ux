@@ -27,18 +27,14 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat Dec 10 12:00:49 CET 2022
- */
-
 package one.empty3.apps.morph;
 
-import com.jgoodies.forms.factories.DefaultComponentFactory;
-import net.miginfocom.swing.MigLayout;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.library.*;
 import one.empty3.library.core.nurbs.ParametricSurface;
 import one.empty3.library.core.nurbs.SurfaceParametriquePolynomiale;
 import one.empty3.library.core.tribase.Plan3D;
+import one.empty3.libs.Image;
 import org.jcodec.api.awt.AWTSequenceEncoder;
 import org.jcodec.common.io.FileChannelWrapper;
 import org.jcodec.common.model.Rational;
@@ -47,8 +43,7 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.filechooser.FileFilter;
-import one.empty3.library.Point;
-import one.empty3.libs.*;
+import java.awt.*;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
@@ -58,6 +53,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -69,6 +65,7 @@ import static org.jcodec.common.io.NIOUtils.writableFileChannel;
  * It provides methods for initializing the UI components, handling user actions, and performing image morphing operations.
  */
 public class MorphUI extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.apps.gui.gui";
     private final StructureMatrix<Point3D> gridUV1;
     private final StructureMatrix<Point3D> gridUV2;
     private final StructureMatrix<Point3D> grid1;
@@ -82,7 +79,6 @@ public class MorphUI extends JFrame {
     private File image2;
     private BufferedImage imageRead1;
     private BufferedImage imageRead2;
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
     private JMenuBar menuBar1;
     private JMenu menu1;
     private JMenuItem menuItemNew;
@@ -126,7 +122,6 @@ public class MorphUI extends JFrame {
     private JTextField textFieldAddRow;
     private JTextField textFieldDelRow;
     private JLabel label6;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
     private ZBufferImpl zBufferComputing;
     private ITexture text1;
     private ITexture text2;
@@ -142,11 +137,8 @@ public class MorphUI extends JFrame {
     private boolean renderHd;
 
     public MorphUI() {
-//
-
         initComponents();
 
-//Ask for window decorations provided by the look and feel.
         JFrame.setDefaultLookAndFeelDecorated(true);
         grid2 = new StructureMatrix<Point3D>(2, Point3D.class);
         grid1 = new StructureMatrix<Point3D>(2, Point3D.class);
@@ -172,15 +164,12 @@ public class MorphUI extends JFrame {
                         gridUV.setElem(Point3D.n(1.0 * i / i1, 1.0 * j / j1, 0d), i, j);
                     }
             }
-        } catch (NumberFormatException ex) {
-            ex.printStackTrace();
-        } catch (NullPointerException ex) {
+        } catch (NumberFormatException | NullPointerException ex) {
             ex.printStackTrace();
         }
     }
 
     private void buttonLoadImage1(ActionEvent e) {
-        boolean isLoaded = false;
         JFileChooser jFileChooser = new JFileChooser();
         jFileChooser.setFileFilter(new FileFilter() {
             @Override
@@ -215,7 +204,6 @@ public class MorphUI extends JFrame {
 
         if (jFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             chooseFile1(jFileChooser.getSelectedFile());
-
         }
     }
 
@@ -234,7 +222,6 @@ public class MorphUI extends JFrame {
 
         initialization();
 
-
         initGrids(grid1, gridUV1, imageRead1, panel1);
         if (imageControl1 != null) {
             imageControl1.setDisplaying(false);
@@ -243,13 +230,11 @@ public class MorphUI extends JFrame {
         imageControl1 = new ImageControls(this, grid1, gridUV1,
                 imageRead1, panel1, text1, panelPoint3DUVGridIJ1);
         imageControl1.setMorphUI(this);
-        //imageControl1.initUv(gridUV1);
         new Thread(imageControl1).start();
     }
 
 
     private void buttonLoadImage2(ActionEvent e) {
-        boolean isLoaded = false;
         JFileChooser jFileChooser = new JFileChooser();
         jFileChooser.setFileFilter(new FileFilter() {
             @Override
@@ -284,8 +269,6 @@ public class MorphUI extends JFrame {
         if (jFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             chooseFile2(jFileChooser.getSelectedFile());
         }
-
-
     }
 
     public void chooseFile2(File selectedFile) {
@@ -300,7 +283,6 @@ public class MorphUI extends JFrame {
         }
         currentDirectory = selectedFile.getParentFile();
 
-
         initialization();
         initGrids(grid2, gridUV2, imageRead2, panel2);
         if (imageControl2 != null) {
@@ -310,7 +292,6 @@ public class MorphUI extends JFrame {
         imageControl2 = new ImageControls(this, grid2, gridUV2, imageRead2,
                 panel2, text2, panelPoint3DUVGridIJ2);
         imageControl2.setMorphUI(this);
-        //imageControl2.initUv(gridUV2);
         new Thread(imageControl2).start();
     }
 
@@ -341,37 +322,31 @@ public class MorphUI extends JFrame {
     }
 
     private void buttonGo(ActionEvent e) {
+        new Thread(() -> {
+            if (imageRead1 != null && imageRead2 != null) {
+                File avif = new File("morphing-" + UUID.randomUUID() + ".avi");
+                FileChannelWrapper out = null;
+                try {
+                    out = writableFileChannel(avif.getAbsolutePath());
+                    AWTSequenceEncoder encoder = new AWTSequenceEncoder(out, Rational.R(25, 1));
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                if (imageRead1 != null && imageRead2 != null) {
-                    File avif = new File("morphing-" + UUID.randomUUID() + ".avi");
-                    FileChannelWrapper out = null;
-                    try {
-                        out = writableFileChannel(avif.getAbsolutePath());
-                        AWTSequenceEncoder encoder = new AWTSequenceEncoder(out, Rational.R(25, 1));
+                    Logger.getAnonymousLogger().log(Level.INFO, "STARTING. File = " + avif.getAbsolutePath());
+                    int frame = 0;
+                    while (frame < getFps() * getSeconds()) {
+                        Logger.getAnonymousLogger()
+                                .log(Level.FINE, "FrameNo" + frame);
+                        BufferedImage bufferedImage = computeFrame(frame);
+                        encoder.encodeImage(bufferedImage);
 
-                        Logger.getAnonymousLogger().log(Level.INFO, "STARTING. File = " + avif.getAbsolutePath());
-                        int frame = 0;
-                        while (frame < getFps() * getSeconds()) {
-                            Logger.getAnonymousLogger()
-                                    .log(Level.FINE, "FrameNo" + frame);
-                            BufferedImage bufferedImage = computeFrame(frame);
-                            encoder.encodeImage(bufferedImage);
-
-                            frame++;
-                        }
-                        Logger.getAnonymousLogger().log(Level.INFO, "DONE. File = " + avif.getAbsolutePath());
-
-                        encoder.finish();
-                        out.close();
-
-                    } catch (FileNotFoundException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
+                        frame++;
                     }
+                    Logger.getAnonymousLogger().log(Level.INFO, "DONE. File = " + avif.getAbsolutePath());
+
+                    encoder.finish();
+                    out.close();
+
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
                 }
             }
         }).start();
@@ -382,15 +357,12 @@ public class MorphUI extends JFrame {
     }
 
     private void panelResultMouseClicked(MouseEvent e) {
-        //Logger.getAnonymousLogger().log(Level.INFO, "Click on image mouseClick");
     }
 
     private void panelResultMouseDragged(MouseEvent e) {
-        //Logger.getAnonymousLogger().log(Level.INFO, "Click on image= mouseDragged");
     }
 
     private void panelResultMouseMoved(MouseEvent e) {
-        //Logger.getAnonymousLogger().log(Level.INFO, "Click on image= mouseMoved");
     }
 
     private void slider1StateChanged(ChangeEvent e) {
@@ -436,7 +408,6 @@ public class MorphUI extends JFrame {
 
                 Scene scene = new Scene();
 
-
                 if (text1 instanceof TextureMov) {
                     new Thread(instance1).start();
                 }
@@ -449,26 +420,21 @@ public class MorphUI extends JFrame {
                 if (copy != null) {
                     setComputing(true);
 
-
                     textureMorphing = new TextureMorphing(text1, text2);
                     textureMorphing.setT(t);
-
 
                     for (int x = 0; x < copy.getData2d().size(); x++)
                         for (int y = 0; y < copy.getData2d().get(x).size(); y++) {
                             copy.setElem(transitionPoint(grid1.getElem(x, y), grid2.getElem(x, y), t), x, y);
                         }
 
-                    int resX = getFinalResX();//imageRead1.getWidth();
-                    int resY = getFinalResY();//imageRead1.getHeight();
+                    int resX = getFinalResX();
+                    int resY = getFinalResY();
 
                     Representable polygons = null;
-
                     MixPolygons mixPolygons = null;
 
-
                     if (shapeType == 0) {
-
                         if (imageControl1.getPointView().getCheckBoxNoDeformation().isSelected()
                                 && imageControl2.getPointView().getCheckBoxNoDeformation().isSelected()) {
 
@@ -499,7 +465,6 @@ public class MorphUI extends JFrame {
                                         break;
                                 }
                                 i++;
-
                             }
                             mixPolygons = new MixPolygons(surfaces[0], surfaces[1], text1, text2);
                         } else if (imageControl1.getPointView().getCheckBoxMorphing().isSelected()
@@ -521,9 +486,6 @@ public class MorphUI extends JFrame {
                             ((PolygonsDistinctUV) polygons).setTexture2(textureMorphing);
                         }
 
-                        //polygons.texture(textureMorphing);
-                        //scene.add(polygons);
-
                         if (mixPolygons != null) {
                             mixPolygons.texture(textureMorphing);
                             mixPolygons.setTime(t);
@@ -534,13 +496,6 @@ public class MorphUI extends JFrame {
                         } else {
                             Logger.getAnonymousLogger().log(Level.SEVERE, "Polygons==null && mixPolygons==null");
                         }
-
-
-                    /*
-                    if (polygons instanceof ShapeMorph1) {
-                        ((ShapeMorph1) polygons).setT(1.0 * frameNo / fps / seconds);
-                    }
-*/
                     } else {
                         polygons = new ShapeMorph1(text1, text2, grid1, grid2);
                         ((ShapeMorph1) polygons).setT(t);
@@ -555,13 +510,7 @@ public class MorphUI extends JFrame {
 
                     scene.cameraActive(camera);
 
-                    //if (zBufferComputing == null)
                     zBufferComputing = new ZBufferImpl(resX, resY);
-                    //else
-                    //    zBufferComputing.idzpp();
-
-                    //zBufferComputing.setDisplayType(ZBufferImpl.SURFACE_DISPLAY_TEXT_QUADS);
-
                     zBufferComputing.scene(scene);
                     zBufferComputing.camera(camera);
 
@@ -569,24 +518,20 @@ public class MorphUI extends JFrame {
                     if (mixPolygons != null)
                         mixPolygons.setTime(t);
                     if (zBufferComputing != null) {
-
                         zBufferComputing.draw(scene);
 
                         image = zBufferComputing.imageInvX();
 
                         ImageIcon imageIcon = new ImageIcon(image);
-
-
                         JLabel jLabelResult = new JLabel(imageIcon);
 
                         if (panelResult.getComponents().length > 0) {
                             panelResult.remove(0);
                         }
 
-                        panelResult.add(jLabelResult);
+                        panelResult.add(jLabelResult, BorderLayout.CENTER);
 
                         pack();
-
 
                         Logger.getLogger(this.getClass().getSimpleName())
                                 .log(Level.INFO, "Image " + frameNo + "\tEvolution: " + t);
@@ -604,16 +549,13 @@ public class MorphUI extends JFrame {
 
     public int getFps() {
         return Integer.parseInt(textFieldFps.getText());
-
     }
 
     public int getSeconds() {
         return Integer.parseInt(textFieldSeconds.getText());
-
     }
 
     private void buttonSave(ActionEvent e) {
-
         new Thread(() -> {
             try {
                 FileChannelWrapper out = writableFileChannel(new File("Video--" + UUID.randomUUID()).getAbsolutePath());
@@ -626,8 +568,6 @@ public class MorphUI extends JFrame {
                 }
                 encoder.finish();
                 out.close();
-            } catch (FileNotFoundException ex) {
-                throw new RuntimeException(ex);
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }
@@ -673,11 +613,9 @@ public class MorphUI extends JFrame {
     }
 
     private void loadPoint(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void savePoint(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void method(ActionEvent e) {
@@ -722,9 +660,9 @@ public class MorphUI extends JFrame {
             }
         });
         jFileChooser.showOpenDialog(this);
-        File f = null;
+        File f = jFileChooser.getSelectedFile();
 
-        if ((f = jFileChooser.getSelectedFile()) != null) {
+        if (f != null) {
             File finalF = f;
             new Thread(() -> {
                 Logger.getAnonymousLogger().log(Level.INFO,
@@ -745,13 +683,14 @@ public class MorphUI extends JFrame {
                 morphUI.setVisible(true);
             }).start();
         }
-
     }
 
     public void dispose() {
         super.dispose();
-        imageControl1.setDisplaying(false);
-        imageControl2.setDisplaying(false);
+        if (imageControl1 != null)
+            imageControl1.setDisplaying(false);
+        if (imageControl2 != null)
+            imageControl2.setDisplaying(false);
     }
 
     private void save(ActionEvent e) {
@@ -784,15 +723,10 @@ public class MorphUI extends JFrame {
     }
 
     private void shapeType(ActionEvent e) {
-        switch (((JComboBox) (e.getSource())).getSelectedIndex()) {
-            case 0:
-                shapeType = 0;
-                break;
-            case 1:
-                shapeType = 1;
-                break;
-            default:
-                throw new IllegalStateException("Unexpected value: " + ((JComboBox) (e.getSource())));
+        switch (((JComboBox<?>) (e.getSource())).getSelectedIndex()) {
+            case 0 -> shapeType = 0;
+            case 1 -> shapeType = 1;
+            default -> throw new IllegalStateException("Unexpected value: " + e.getSource());
         }
     }
 
@@ -978,9 +912,20 @@ public class MorphUI extends JFrame {
         return label6;
     }
 
+    private static GridBagConstraints gbc(int x, int y, int w, int h, double wx, double wy) {
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = x;
+        c.gridy = y;
+        c.gridwidth = w;
+        c.gridheight = h;
+        c.weightx = wx;
+        c.weighty = wy;
+        c.fill = GridBagConstraints.BOTH;
+        c.insets = new Insets(3, 3, 3, 3);
+        return c;
+    }
+
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        DefaultComponentFactory compFactory = DefaultComponentFactory.getInstance();
         menuBar1 = new JMenuBar();
         menu1 = new JMenu();
         menuItemNew = new JMenuItem();
@@ -990,14 +935,14 @@ public class MorphUI extends JFrame {
         comboBoxShapeType = new JComboBox<>();
         comboBoxMethod = new JComboBox<>();
         label7 = new JLabel();
-        textFieldResX = new JTextField();
+        textFieldResX = new JTextField(4);
         label8 = new JLabel();
-        textFieldResY = new JTextField();
+        textFieldResY = new JTextField(4);
         panel3 = new JPanel();
         labelFinalResX = new JLabel();
-        textFieldFinalResX = new JTextField();
+        textFieldFinalResX = new JTextField(5);
         labelFinalResY = new JLabel();
-        textFieldFinalResY = new JTextField();
+        textFieldFinalResY = new JTextField(5);
         checkBoxHd = new JCheckBox();
         checkBox1 = new JCheckBox();
         button4 = new JButton();
@@ -1005,9 +950,9 @@ public class MorphUI extends JFrame {
         panel2 = new JPanel();
         panelResult = new JPanel();
         label1 = new JLabel();
-        textFieldSeconds = new JTextField();
+        textFieldSeconds = new JTextField(5);
         label3 = new JLabel();
-        textFieldFps = new JTextField();
+        textFieldFps = new JTextField(5);
         button3 = new JButton();
         button1 = new JButton();
         button2 = new JButton();
@@ -1019,304 +964,164 @@ public class MorphUI extends JFrame {
         button6 = new JButton();
         label4 = new JButton();
         label5 = new JButton();
-        textFieldAddCol = new JTextField();
-        textFieldDelCol = new JTextField();
-        textFieldAddRow = new JTextField();
-        textFieldDelRow = new JTextField();
-        label6 = compFactory.createLabel("Bottom bar");
+        textFieldAddCol = new JTextField(4);
+        textFieldDelCol = new JTextField(4);
+        textFieldAddRow = new JTextField(4);
+        textFieldDelRow = new JTextField(4);
+        label6 = new JLabel();
 
-        //======== this ========
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-            "fill,hidemode 3",
-            // columns
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]",
-            // rows
-            "[]" +
-            "[]" +
-            "[]" +
-            "[]" +
-            "[]" +
-            "[]" +
-            "[]" +
-            "[]"));
+        contentPane.setLayout(new GridBagLayout());
 
-        //======== menuBar1 ========
-        {
-
-            //======== menu1 ========
-            {
-                menu1.setText("File");
-
-                //---- menuItemNew ----
-                menuItemNew.setText("New");
-                menu1.add(menuItemNew);
-
-                //---- menuItemOpen ----
-                menuItemOpen.setText("Open");
-                menuItemOpen.addActionListener(e -> open(e));
-                menu1.add(menuItemOpen);
-
-                //---- menuItemSave ----
-                menuItemSave.setText("Save");
-                menuItemSave.addActionListener(e -> save(e));
-                menu1.add(menuItemSave);
-            }
-            menuBar1.add(menu1);
-        }
+        menu1.add(menuItemNew);
+        menuItemOpen.addActionListener(this::open);
+        menu1.add(menuItemOpen);
+        menuItemSave.addActionListener(this::save);
+        menu1.add(menuItemSave);
+        menuBar1.add(menu1);
         setJMenuBar(menuBar1);
 
-        //======== panel5 ========
-        {
-            panel5.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]" +
-                "[fill]" +
-                "[fill]" +
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]"));
-
-            //---- comboBoxShapeType ----
-            comboBoxShapeType.setModel(new DefaultComboBoxModel<>(new String[] {
+        panel5.setLayout(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        comboBoxShapeType.setModel(new DefaultComboBoxModel<>(new String[]{
                 "Polygons",
                 "ShapeMorph1"
-            }));
-            panel5.add(comboBoxShapeType, "cell 0 0");
+        }));
+        panel5.add(comboBoxShapeType);
 
-            //---- comboBoxMethod ----
-            comboBoxMethod.setModel(new DefaultComboBoxModel<>(new String[] {
+        comboBoxMethod.setModel(new DefaultComboBoxModel<>(new String[]{
                 "Morphing",
                 "Tirer les points",
                 "Tirer et Stitch U,V"
-            }));
-            comboBoxMethod.addActionListener(e -> {
-			method(e);
-			shapeType(e);
-		});
-            panel5.add(comboBoxMethod, "cell 0 0");
+        }));
+        comboBoxMethod.addActionListener(e -> {
+            method(e);
+            shapeType(e);
+        });
+        panel5.add(comboBoxMethod);
+        panel5.add(label7);
+        textFieldResX.setText("4");
+        panel5.add(textFieldResX);
+        panel5.add(label8);
+        textFieldResY.setText("4");
+        panel5.add(textFieldResY);
 
-            //---- label7 ----
-            label7.setText("Grid X");
-            panel5.add(label7, "cell 0 0");
+        panel3.setLayout(new FlowLayout(FlowLayout.LEFT, 4, 2));
+        panel3.add(labelFinalResX);
+        textFieldFinalResX.setText("400");
+        panel3.add(textFieldFinalResX);
+        panel3.add(labelFinalResY);
+        textFieldFinalResY.setText("400");
+        panel3.add(textFieldFinalResY);
+        checkBoxHd.addActionListener(this::checkBoxHd);
+        panel3.add(checkBoxHd);
 
-            //---- textFieldResX ----
-            textFieldResX.setText("4");
-            panel5.add(textFieldResX, "cell 1 0");
+        panel5.add(panel3);
+        checkBox1.addActionListener(this::checkBoxDisplayGrids);
+        panel5.add(checkBox1);
 
-            //---- label8 ----
-            label8.setText("Grid Y");
-            panel5.add(label8, "cell 2 0");
+        contentPane.add(panel5, gbc(0, 0, 2, 1, 1.0, 0.0));
 
-            //---- textFieldResY ----
-            textFieldResY.setText("4");
-            panel5.add(textFieldResY, "cell 3 0");
+        button4.addActionListener(this::buttonGo);
+        contentPane.add(button4, gbc(2, 0, 1, 1, 0.2, 0.0));
 
-            //======== panel3 ========
-            {
-                panel3.setLayout(new MigLayout(
-                    "hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]"));
-
-                //---- labelFinalResX ----
-                labelFinalResX.setText("Final Res X");
-                panel3.add(labelFinalResX, "cell 0 1");
-
-                //---- textFieldFinalResX ----
-                textFieldFinalResX.setText("400");
-                panel3.add(textFieldFinalResX, "cell 1 1");
-
-                //---- labelFinalResY ----
-                labelFinalResY.setText("Final Res Y");
-                panel3.add(labelFinalResY, "cell 2 1");
-
-                //---- textFieldFinalResY ----
-                textFieldFinalResY.setText("400");
-                panel3.add(textFieldFinalResY, "cell 3 1");
-
-                //---- checkBoxHd ----
-                checkBoxHd.setText("HD");
-                checkBoxHd.addActionListener(e -> checkBoxHd(e));
-                panel3.add(checkBoxHd, "cell 4 1");
+        panel1.setMinimumSize(new Dimension(400, 400));
+        panel1.setPreferredSize(new Dimension(400, 400));
+        panel1.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                panel1ComponentResized(e);
             }
-            panel5.add(panel3, "cell 4 0");
+        });
+        panel1.setLayout(new BorderLayout());
+        contentPane.add(panel1, gbc(0, 1, 1, 3, 1.0, 1.0));
 
-            //---- checkBox1 ----
-            checkBox1.setText("Display grid");
-            checkBox1.addActionListener(e -> checkBoxDisplayGrids(e));
-            panel5.add(checkBox1, "cell 5 0");
-        }
-        contentPane.add(panel5, "cell 0 0 2 1");
+        panel2.setMinimumSize(new Dimension(400, 400));
+        panel2.setPreferredSize(new Dimension(400, 400));
+        panel2.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                panel2ComponentResized(e);
+            }
+        });
+        panel2.setLayout(new BorderLayout());
+        contentPane.add(panel2, gbc(1, 1, 1, 3, 1.0, 1.0));
 
-        //---- button4 ----
-        button4.setText("GO");
-        button4.addActionListener(e -> buttonGo(e));
-        contentPane.add(button4, "cell 2 0");
+        panelResult.setMinimumSize(new Dimension(400, 400));
+        panelResult.setPreferredSize(new Dimension(400, 400));
+        panelResult.setLayout(new BorderLayout());
+        contentPane.add(panelResult, gbc(2, 1, 1, 3, 1.0, 1.0));
 
-        //======== panel1 ========
-        {
-            panel1.setMinimumSize(new Dimension(400, 400));
-            panel1.setMaximumSize(new Dimension(400, 400));
-            panel1.addComponentListener(new ComponentAdapter() {
-                @Override
-                public void componentResized(ComponentEvent e) {
-                    panel1ComponentResized(e);
-                }
-            });
-            panel1.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]" +
-                "[]"));
-        }
-        contentPane.add(panel1, "cell 0 1 1 3");
-
-        //======== panel2 ========
-        {
-            panel2.setMaximumSize(new Dimension(400, 400));
-            panel2.setMinimumSize(new Dimension(400, 400));
-            panel2.addComponentListener(new ComponentAdapter() {
-                @Override
-                public void componentResized(ComponentEvent e) {
-                    panel2ComponentResized(e);
-                }
-            });
-            panel2.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]" +
-                "[]"));
-        }
-        contentPane.add(panel2, "cell 1 1 1 3");
-
-        //======== panelResult ========
-        {
-            panelResult.setMaximumSize(new Dimension(400, 400));
-            panelResult.setMinimumSize(new Dimension(400, 400));
-            panelResult.setLayout(new MigLayout(
-                "fill,hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]" +
-                "[]"));
-        }
-        contentPane.add(panelResult, "cell 2 1 1 3");
-
-        //---- label1 ----
-        label1.setText("Seconds");
-        contentPane.add(label1, "cell 3 1");
-
-        //---- textFieldSeconds ----
+        contentPane.add(label1, gbc(3, 1, 1, 1, 0.0, 0.0));
         textFieldSeconds.setText("10");
-        contentPane.add(textFieldSeconds, "cell 4 1");
+        contentPane.add(textFieldSeconds, gbc(4, 1, 1, 1, 0.2, 0.0));
 
-        //---- label3 ----
-        label3.setText("FPS");
-        contentPane.add(label3, "cell 3 2");
-
-        //---- textFieldFps ----
+        contentPane.add(label3, gbc(3, 2, 1, 1, 0.0, 0.0));
         textFieldFps.setText("25");
-        contentPane.add(textFieldFps, "cell 4 2");
+        contentPane.add(textFieldFps, gbc(4, 2, 1, 1, 0.2, 0.0));
 
-        //---- button3 ----
-        button3.setText("Save as");
-        button3.addActionListener(e -> buttonSave(e));
-        contentPane.add(button3, "cell 3 3 2 1");
+        button3.addActionListener(this::buttonSave);
+        contentPane.add(button3, gbc(3, 3, 2, 1, 0.2, 0.0));
 
-        //---- button1 ----
-        button1.setText("Load 1");
-        button1.addActionListener(e -> buttonLoadImage1(e));
-        contentPane.add(button1, "cell 0 4");
+        button1.addActionListener(this::buttonLoadImage1);
+        contentPane.add(button1, gbc(0, 4, 1, 1, 1.0, 0.0));
 
-        //---- button2 ----
-        button2.setText("Load 2");
-        button2.addActionListener(e -> buttonLoadImage2(e));
-        contentPane.add(button2, "cell 1 4");
+        button2.addActionListener(this::buttonLoadImage2);
+        contentPane.add(button2, gbc(1, 4, 1, 1, 1.0, 0.0));
 
-        //---- slider1 ----
-        slider1.addChangeListener(e -> slider1StateChanged(e));
-        contentPane.add(slider1, "cell 2 4");
-        contentPane.add(panelPoint3DUVGridIJ1, "cell 0 5");
-        contentPane.add(panelPoint3DUVGridIJ2, "cell 1 5");
+        slider1.addChangeListener(this::slider1StateChanged);
+        contentPane.add(slider1, gbc(2, 4, 1, 1, 1.0, 0.0));
 
-        //======== panel4 ========
-        {
-            panel4.setLayout(new MigLayout(
-                "fill,hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]" +
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]"));
+        contentPane.add(panelPoint3DUVGridIJ1, gbc(0, 5, 1, 1, 1.0, 0.0));
+        contentPane.add(panelPoint3DUVGridIJ2, gbc(1, 5, 1, 1, 1.0, 0.0));
 
-            //---- button5 ----
-            button5.setText("Add col");
-            panel4.add(button5, "cell 0 0");
+        panel4.setLayout(new GridLayout(2, 4, 4, 4));
+        textFieldAddCol.setText("1");
+        textFieldDelCol.setText("1");
+        textFieldAddRow.setText("1");
+        textFieldDelRow.setText("1");
+        panel4.add(button5);
+        panel4.add(button6);
+        panel4.add(label4);
+        panel4.add(label5);
+        panel4.add(textFieldAddCol);
+        panel4.add(textFieldDelCol);
+        panel4.add(textFieldAddRow);
+        panel4.add(textFieldDelRow);
 
-            //---- button6 ----
-            button6.setText("Del col");
-            panel4.add(button6, "cell 1 0");
+        contentPane.add(panel4, gbc(2, 5, 1, 1, 1.0, 0.0));
+        contentPane.add(label6, gbc(0, 6, 5, 1, 1.0, 0.0));
 
-            //---- label4 ----
-            label4.setText("Add row");
-            panel4.add(label4, "cell 2 0");
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+        initComponentsI18n();
 
-            //---- label5 ----
-            label5.setText("Del row");
-            panel4.add(label5, "cell 3 0");
-
-            //---- textFieldAddCol ----
-            textFieldAddCol.setText("1");
-            panel4.add(textFieldAddCol, "cell 0 1");
-
-            //---- textFieldDelCol ----
-            textFieldDelCol.setText("1");
-            panel4.add(textFieldDelCol, "cell 1 1");
-
-            //---- textFieldAddRow ----
-            textFieldAddRow.setText("1");
-            panel4.add(textFieldAddRow, "cell 2 1");
-
-            //---- textFieldDelRow ----
-            textFieldDelRow.setText("1");
-            panel4.add(textFieldDelRow, "cell 3 1");
-        }
-        contentPane.add(panel4, "cell 2 5");
-        contentPane.add(label6, "cell 0 6 5 1");
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "MorphUI.this.title", "Morph UI"));
+        menu1.setText(GuiI18nSettings.getString(bundle, "MorphUI.menu1.text", "File"));
+        menuItemNew.setText(GuiI18nSettings.getString(bundle, "MorphUI.menuItemNew.text", "New"));
+        menuItemOpen.setText(GuiI18nSettings.getString(bundle, "MorphUI.menuItemOpen.text", "Open"));
+        menuItemSave.setText(GuiI18nSettings.getString(bundle, "MorphUI.menuItemSave.text", "Save"));
+        label7.setText(GuiI18nSettings.getString(bundle, "MorphUI.label7.text", "Grid X"));
+        label8.setText(GuiI18nSettings.getString(bundle, "MorphUI.label8.text", "Grid Y"));
+        labelFinalResX.setText(GuiI18nSettings.getString(bundle, "MorphUI.labelFinalResX.text", "Final Res X"));
+        labelFinalResY.setText(GuiI18nSettings.getString(bundle, "MorphUI.labelFinalResY.text", "Final Res Y"));
+        checkBoxHd.setText(GuiI18nSettings.getString(bundle, "MorphUI.checkBoxHd.text", "HD"));
+        checkBox1.setText(GuiI18nSettings.getString(bundle, "MorphUI.checkBox1.text", "Display grid"));
+        button4.setText(GuiI18nSettings.getString(bundle, "MorphUI.button4.text", "GO"));
+        label1.setText(GuiI18nSettings.getString(bundle, "MorphUI.label1.text", "Seconds"));
+        label3.setText(GuiI18nSettings.getString(bundle, "MorphUI.label3.text", "FPS"));
+        button3.setText(GuiI18nSettings.getString(bundle, "MorphUI.button3.text", "Save as"));
+        button1.setText(GuiI18nSettings.getString(bundle, "MorphUI.button1.text", "Load 1"));
+        button2.setText(GuiI18nSettings.getString(bundle, "MorphUI.button2.text", "Load 2"));
+        button5.setText(GuiI18nSettings.getString(bundle, "MorphUI.button5.text", "Add col"));
+        button6.setText(GuiI18nSettings.getString(bundle, "MorphUI.button6.text", "Del col"));
+        label4.setText(GuiI18nSettings.getString(bundle, "MorphUI.label4.text", "Add row"));
+        label5.setText(GuiI18nSettings.getString(bundle, "MorphUI.label5.text", "Del row"));
+        label6.setText(GuiI18nSettings.getString(bundle, "MorphUI.label6.text", "Bottom bar"));
     }
 
     public ImageControls getImageControls1() {

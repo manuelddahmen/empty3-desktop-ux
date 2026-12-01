@@ -27,26 +27,20 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Thu Dec 28 17:19:26 CET 2023
- */
-
 package one.empty3.apps.facedetect.vecmesh;
 
-import one.empty3.library.Point;
-import one.empty3.libs.*;
+import one.empty3.apps.gui.GuiI18nSettings;
 
-import java.awt.*;
-import java.awt.event.*;
-import java.util.*;
 import javax.swing.*;
-
-import net.miginfocom.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.util.ResourceBundle;
 
 /**
  * @author Manuel Dahmen dathewolf@gmail.com
  */
 public class DimensionZBuffer extends JDialog {
+    private static final String BUNDLE_NAME = "one.empty3.apps.facedetect.Bundle";
     private int resX;
     private int resY;
 
@@ -65,88 +59,70 @@ public class DimensionZBuffer extends JDialog {
         this.dispose();
     }
 
+    private static GridBagConstraints gbc(int x, int y, double wx) {
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = x;
+        c.gridy = y;
+        c.weightx = wx;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(6, 6, 6, 6);
+        return c;
+    }
+
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.library.core.testing.Bundle");
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         label1 = new JLabel();
-        textFieldX = new JTextField();
+        textFieldX = new JTextField(10);
         label2 = new JLabel();
-        textFieldY = new JTextField();
+        textFieldY = new JTextField(10);
         buttonBar = new JPanel();
         okButton = new JButton();
         cancelButton = new JButton();
 
-        //======== this ========
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         var contentPane = getContentPane();
         contentPane.setLayout(new BorderLayout());
 
-        //======== dialogPane ========
-        {
-            dialogPane.setLayout(new BorderLayout());
+        dialogPane.setLayout(new BorderLayout());
+        dialogPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-            //======== contentPanel ========
-            {
-                contentPanel.setLayout(new MigLayout(
-                    "insets dialog,hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]"));
+        contentPanel.setLayout(new GridBagLayout());
+        contentPanel.add(label1, gbc(0, 0, 0.0));
+        contentPanel.add(textFieldX, gbc(1, 0, 1.0));
+        contentPanel.add(label2, gbc(0, 1, 0.0));
+        contentPanel.add(textFieldY, gbc(1, 1, 1.0));
+        dialogPane.add(contentPanel, BorderLayout.CENTER);
 
-                //---- label1 ----
-                label1.setText(bundle.getString("Dimension.label1.text"));
-                contentPanel.add(label1, "cell 0 0 2 1");
+        buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+        okButton.addActionListener(this::ok);
+        buttonBar.add(okButton);
+        cancelButton.addActionListener(this::cancel);
+        buttonBar.add(cancelButton);
+        dialogPane.add(buttonBar, BorderLayout.SOUTH);
 
-                //---- textFieldX ----
-                textFieldX.setText(bundle.getString("Dimension.textFieldX.text"));
-                contentPanel.add(textFieldX, "cell 0 0 2 1");
-
-                //---- label2 ----
-                label2.setText(bundle.getString("Dimension.label2.text"));
-                contentPanel.add(label2, "cell 0 1");
-
-                //---- textFieldY ----
-                textFieldY.setText(bundle.getString("Dimension.textFieldY.text"));
-                contentPanel.add(textFieldY, "cell 1 1");
-            }
-            dialogPane.add(contentPanel, BorderLayout.CENTER);
-
-            //======== buttonBar ========
-            {
-                buttonBar.setLayout(new MigLayout(
-                    "insets dialog,alignx right",
-                    // columns
-                    "[button,fill]" +
-                    "[button,fill]",
-                    // rows
-                    null));
-
-                //---- okButton ----
-                okButton.setText(bundle.getString("Dimension.okButton.text"));
-                okButton.addActionListener(e -> ok(e));
-                buttonBar.add(okButton, "cell 0 0");
-
-                //---- cancelButton ----
-                cancelButton.setText(bundle.getString("Dimension.cancelButton.text"));
-                cancelButton.addActionListener(e -> cancel(e));
-                buttonBar.add(cancelButton, "cell 1 0");
-            }
-            dialogPane.add(buttonBar, BorderLayout.SOUTH);
-        }
         contentPane.add(dialogPane, BorderLayout.CENTER);
+
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        textFieldX.setText(GuiI18nSettings.getString(bundle, "Dimension.textFieldX.text", "0"));
+        textFieldY.setText(GuiI18nSettings.getString(bundle, "Dimension.textFieldY.text", "0"));
+
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+        initComponentsI18n();
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "Dimension.title", "Render Resolution"));
+        label1.setText(GuiI18nSettings.getString(bundle, "Dimension.label1.text", "X (width)"));
+        label2.setText(GuiI18nSettings.getString(bundle, "Dimension.label2.text", "Y (height)"));
+        okButton.setText(GuiI18nSettings.getString(bundle, "Dimension.okButton.text", "OK"));
+        cancelButton.setText(GuiI18nSettings.getString(bundle, "Dimension.cancelButton.text", "Cancel"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLabel label1;
@@ -156,5 +132,4 @@ public class DimensionZBuffer extends JDialog {
     private JPanel buttonBar;
     private JButton okButton;
     private JButton cancelButton;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 }

@@ -29,18 +29,9 @@
 
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-
 import javax.swing.*;
-
-import one.empty3.library.Point;
-import one.empty3.libs.*;
-
 import java.awt.*;
-/*
- * Created by JFormDesigner on Fri Jun 21 08:40:28 CEST 2019
- */
-
+import java.util.ResourceBundle;
 
 /**
  * My class description missing
@@ -53,25 +44,19 @@ public class LayerView extends JFrame {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        //======== this ========
-
         Container contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-                "fill,hidemode 3",
-                // columns
-                "[fill]" +
-                        "[fill]",
-                // rows
-                "[]" +
-                        "[]" +
-                        "[]"));
+        contentPane.setLayout(new BorderLayout(4, 4));
+        setPreferredSize(new Dimension(400, 300));
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
 
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        setTitle(GuiI18nSettings.getString(bundle, "LayerView.this.title", "Layer View"));
+    }
 }

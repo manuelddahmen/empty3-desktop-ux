@@ -29,8 +29,6 @@
 
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-
 import javax.swing.*;
 
 import one.empty3.library.Point;
@@ -38,10 +36,6 @@ import one.empty3.libs.*;
 
 import java.awt.*;
 import java.util.ResourceBundle;
-/*
- * Created by JFormDesigner on Thu Jun 27 11:40:57 CEST 2019
- */
-
 
 /**
  * My class description missing
@@ -49,32 +43,32 @@ import java.util.ResourceBundle;
  * @author Manuel Dahmen dathewolf@gmail.com
  */
 public class FormFunctionGUI {
+    private static final String BUNDLE_NAME = "one.empty3.apps.gui.gui";
+
+    public FormFunctionGUI() {
+        initComponents();
+    }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        ResourceBundle bundle = ResourceBundle.getBundle("gui");
         FormFunctionGUI = new JFrame();
 
         //======== FormFunctionGUI ========
         {
-            FormFunctionGUI.setTitle(bundle.getString("FormFunctionGUI.title"));
             Container FormFunctionGUIContentPane = FormFunctionGUI.getContentPane();
-            FormFunctionGUIContentPane.setLayout(new MigLayout(
-                    "hidemode 3",
-                    // columns
-                    "[fill]" +
-                            "[fill]",
-                    // rows
-                    "[]" +
-                            "[]" +
-                            "[]"));
+            FormFunctionGUIContentPane.setLayout(new BorderLayout());
+            initComponentsI18n();
+            GuiI18nSettings.attachSettingsMenu(FormFunctionGUI, this::initComponentsI18n);
             FormFunctionGUI.pack();
             FormFunctionGUI.setLocationRelativeTo(FormFunctionGUI.getOwner());
         }
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        if (FormFunctionGUI != null) {
+            FormFunctionGUI.setTitle(GuiI18nSettings.getString(bundle, "FormFunctionGUI.title", "Function GUI"));
+        }
+    }
+
     private JFrame FormFunctionGUI;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

@@ -27,15 +27,8 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sun Aug 11 14:34:54 CEST 2019
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-import one.empty3.apps.gui.DataModel;
-import one.empty3.apps.gui.Main;
 import one.empty3.library.Scene;
 import one.empty3.library.core.export.ObjExport;
 import one.empty3.library.core.export.STLExport;
@@ -43,9 +36,11 @@ import one.empty3.library.core.export.STLExport;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.IOException;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -125,17 +120,14 @@ public class LoadSave extends JPanel {
     }
 
     private void buttonEobjActionPerformed(ActionEvent e) {
-        // TODO FIND CLASS
         ObjExport objExport = new ObjExport();
     }
 
     private void button2ActionPerformed(ActionEvent e) {
-        // TODO add your code here
     }
 
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         buttonNew = new JButton();
         scrollPane1 = new JScrollPane();
         tableLatest = new JTable();
@@ -145,33 +137,45 @@ public class LoadSave extends JPanel {
         buttonEstl = new JButton();
         buttonEobj = new JButton();
 
-        //======== this ========
-        setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                        "[fill]",
-                // rows
-                "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]"));
+        setLayout(new BorderLayout(6, 6));
+
+        JPanel buttonPanel = new JPanel(new GridLayout(6, 1, 4, 4));
 
         //---- buttonNew ----
-        buttonNew.setText("new");
         buttonNew.addActionListener(e -> {
             buttonNewActionPerformed(e);
             buttonNewActionPerformed(e);
         });
-        add(buttonNew, "cell 0 0");
+        buttonPanel.add(buttonNew);
+
+        //---- buttonLoad ----
+        buttonLoad.addActionListener(e -> buttonLoadActionPerformed(e));
+        buttonPanel.add(buttonLoad);
+
+        //---- button3 ----
+        button3.addActionListener(e -> buttonSaveActionPerformed(e));
+        buttonPanel.add(button3);
+
+        //---- button4 ----
+        buttonPanel.add(button4);
+
+        //---- buttonEstl ----
+        buttonEstl.addActionListener(e -> {
+            buttonEstlActionPerformed(e);
+            buttonEstlActionPerformed(e);
+        });
+        buttonPanel.add(buttonEstl);
+
+        //---- buttonEobj ----
+        buttonEobj.addActionListener(e -> buttonEobjActionPerformed(e));
+        buttonPanel.add(buttonEobj);
+
+        JPanel leftWrapper = new JPanel(new BorderLayout());
+        leftWrapper.add(buttonPanel, BorderLayout.NORTH);
+        add(leftWrapper, BorderLayout.WEST);
 
         //======== scrollPane1 ========
         {
-
             //---- tableLatest ----
             tableLatest.setModel(new DefaultTableModel(
                     new Object[][]{
@@ -193,48 +197,32 @@ public class LoadSave extends JPanel {
             {
                 TableColumnModel cm = tableLatest.getColumnModel();
                 cm.getColumn(0).setCellEditor(new DefaultCellEditor(
-                        new JComboBox(new DefaultComboBoxModel(new String[]{
+                        new JComboBox<>(new DefaultComboBoxModel<>(new String[]{
                                 "Latest"
                         }))));
             }
             scrollPane1.setViewportView(tableLatest);
         }
-        add(scrollPane1, "cell 1 0 1 7");
+        add(scrollPane1, BorderLayout.CENTER);
 
-        //---- buttonLoad ----
-        buttonLoad.setText("load");
-        buttonLoad.addActionListener(e -> buttonLoadActionPerformed(e));
-        add(buttonLoad, "cell 0 1");
+        initComponentsI18n();
+        GuiI18nSettings.registerLanguageListener(this::initComponentsI18n);
+    }
 
-        //---- button3 ----
-        button3.setText("save");
-        button3.addActionListener(e -> buttonSaveActionPerformed(e));
-        add(button3, "cell 0 2");
-
-        //---- button4 ----
-        button4.setText("save as");
-        add(button4, "cell 0 3");
-
-        //---- buttonEstl ----
-        buttonEstl.setText("Export STL");
-        buttonEstl.addActionListener(e -> {
-            buttonEstlActionPerformed(e);
-            buttonEstlActionPerformed(e);
-        });
-        add(buttonEstl, "cell 0 4");
-
-        //---- buttonEobj ----
-        buttonEobj.setText("Export OBJ");
-        buttonEobj.addActionListener(e -> buttonEobjActionPerformed(e));
-        add(buttonEobj, "cell 0 5");
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        buttonNew.setText(GuiI18nSettings.getString(bundle, "LoadSave.buttonNew.text", "new"));
+        buttonLoad.setText(GuiI18nSettings.getString(bundle, "LoadSave.buttonLoad.text", "load"));
+        button3.setText(GuiI18nSettings.getString(bundle, "LoadSave.button3.text", "save"));
+        button4.setText(GuiI18nSettings.getString(bundle, "LoadSave.button4.text", "save as"));
+        buttonEstl.setText(GuiI18nSettings.getString(bundle, "LoadSave.buttonEstl.text", "Export STL"));
+        buttonEobj.setText(GuiI18nSettings.getString(bundle, "LoadSave.buttonEobj.text", "Export OBJ"));
     }
 
     public void setMain(Main main) {
         this.main = main;
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
     private JButton buttonNew;
     private JScrollPane scrollPane1;
     private JTable tableLatest;
@@ -243,5 +231,4 @@ public class LoadSave extends JPanel {
     private JButton button4;
     private JButton buttonEstl;
     private JButton buttonEobj;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

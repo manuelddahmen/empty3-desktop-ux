@@ -27,15 +27,10 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat May 18 10:59:33 CEST 2024
- */
-
 package one.empty3.apps.facedetectV0.facedetect;
 
 import com.google.common.util.concurrent.AtomicDouble;
 import one.empty3.apps.feature.app.replace.javax.imageio.ImageIO;
-import net.miginfocom.swing.MigLayout;
 import one.empty3.apps.morph.Main;
 import one.empty3.library.*;
 import one.empty3.library.objloader.E3Model;
@@ -236,7 +231,6 @@ public class EditPolygonsMappings extends JPanel implements Runnable {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         var panel1 = new JPanel();
@@ -259,22 +253,12 @@ public class EditPolygonsMappings extends JPanel implements Runnable {
             {
                 contentPanel.setMinimumSize(new Dimension(800, 600));
                 contentPanel.setPreferredSize(new Dimension(0, 0));
-                contentPanel.setLayout(new MigLayout(
-                    "fill,hidemode 3",
-                    // columns
-                    "[fill]",
-                    // rows
-                    "[fill]"));
+                contentPanel.setLayout(new BorderLayout());
 
                 //======== panel1 ========
                 {
                     panel1.setMinimumSize(new Dimension(800, 600));
-                    panel1.setLayout(new MigLayout(
-                        "fill,hidemode 3",
-                        // columns
-                        "[fill]",
-                        // rows
-                        "[fill]"));
+                    panel1.setLayout(new BorderLayout());
 
                     //======== splitPane1 ========
                     {
@@ -295,15 +279,7 @@ public class EditPolygonsMappings extends JPanel implements Runnable {
                                         panelPictureMouseClicked(e);
                                     }
                                 });
-                                panelPicture.setLayout(new MigLayout(
-                                    "fill,hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                    "[fill]",
-                                    // rows
-                                    "[]" +
-                                    "[]" +
-                                    "[]"));
+                                panelPicture.setLayout(new BorderLayout());
                             }
                             splitPane2.setLeftComponent(panelPicture);
 
@@ -329,15 +305,7 @@ public class EditPolygonsMappings extends JPanel implements Runnable {
                                         panelModelViewMouseClicked(e);
                                     }
                                 });
-                                panelModelView.setLayout(new MigLayout(
-                                    "fill,hidemode 3",
-                                    // columns
-                                    "[fill]" +
-                                    "[fill]",
-                                    // rows
-                                    "[]" +
-                                    "[]" +
-                                    "[]"));
+                                panelModelView.setLayout(new BorderLayout());
                             }
                             splitPane2.setRightComponent(panelModelView);
                         }
@@ -356,17 +324,15 @@ public class EditPolygonsMappings extends JPanel implements Runnable {
                         }
                         splitPane1.setBottomComponent(scrollPane1);
                     }
-                    panel1.add(splitPane1, "cell 0 0");
+                    panel1.add(splitPane1, BorderLayout.CENTER);
                 }
-                contentPanel.add(panel1, "cell 0 0");
+                contentPanel.add(panel1, BorderLayout.CENTER);
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
         }
         add(dialogPane, BorderLayout.CENTER);
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JSplitPane splitPane1;
@@ -375,7 +341,6 @@ public class EditPolygonsMappings extends JPanel implements Runnable {
     JPanel panelModelView;
     private JScrollPane scrollPane1;
     private JTextArea textAreaTextOutput;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 
     public void loadImage(File selectedFile) {
         this.image = ImageIO.read(selectedFile);

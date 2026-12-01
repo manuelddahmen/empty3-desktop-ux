@@ -27,20 +27,18 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Wed Dec 28 14:10:32 CET 2022
- */
-
 package one.empty3.apps.morph;
 
-import net.miginfocom.swing.MigLayout;
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.library.CopyRepresentableError;
 import one.empty3.library.Point3D;
 import one.empty3.library.StructureMatrix;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -50,10 +48,9 @@ import java.util.logging.Logger;
  * It extends the javax.swing.JPanel class.
  */
 public class PanelPoint3DUVGridIJ extends JPanel {
+    private static final String BUNDLE_NAME = "one.empty3.apps.gui.gui";
     private ImageControls imageControls;
     private DataPoint dataPoint;
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables  @formatter:off
-    // Generated using JFormDesigner non-commercial license
     private JLabel label1;
     private JTextField textFieldI;
     private JLabel label3;
@@ -71,7 +68,6 @@ public class PanelPoint3DUVGridIJ extends JPanel {
     private JCheckBox checkBoxMorphing;
     private JCheckBox checkBoxNoDeformation;
     private JComboBox<String> comboBoxShape;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables  @formatter:on
 
     public PanelPoint3DUVGridIJ() {
         initComponents();
@@ -90,7 +86,6 @@ public class PanelPoint3DUVGridIJ extends JPanel {
                 imageControls.getXgrid()).get(imageControls.getYgrid()));
         getDataPoint().i = imageControls.getXgrid();
         getDataPoint().j = imageControls.getYgrid();
-
     }
 
     public boolean getCheckboxMorphing() {
@@ -169,10 +164,6 @@ public class PanelPoint3DUVGridIJ extends JPanel {
 
     private void saveDataPoint() {
         if (dataPoint != null) {
-            /*
-            imageControls.getGrid().setElem(dataPoint.point, dataPoint.i, dataPoint.j);
-            imageControls.getGridUv().setElem(dataPoint.uv, dataPoint.i, dataPoint.j);
-        */
             imageControls.getGrid().getData2d().get(dataPoint.i).set(dataPoint.j, dataPoint.point);
             imageControls.getGridUv().getData2d().get(dataPoint.i).set(dataPoint.j, dataPoint.uv);
             try {
@@ -183,11 +174,7 @@ public class PanelPoint3DUVGridIJ extends JPanel {
                                             new Point3D((double) imageControls.getResX(),
                                                     (double) imageControls.getResY(), 0d)));
                 }
-            } catch (CopyRepresentableError e) {
-                throw new RuntimeException(e);
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            } catch (InstantiationException e) {
+            } catch (CopyRepresentableError | IllegalAccessException | InstantiationException e) {
                 throw new RuntimeException(e);
             }
         }
@@ -195,63 +182,47 @@ public class PanelPoint3DUVGridIJ extends JPanel {
 
     private void textFieldUPropertyChange(PropertyChangeEvent e) {
         try {
-            dataPoint.uv = new Point3D((double) Double.parseDouble(getTextFieldU().getText()),
+            dataPoint.uv = new Point3D(Double.parseDouble(getTextFieldU().getText()),
                     dataPoint.uv.getY(), dataPoint.uv.getZ());
             saveDataPoint();
         } catch (NumberFormatException ex) {
-
         }
     }
 
     private void textFieldVPropertyChange(PropertyChangeEvent e) {
         try {
             dataPoint.uv = new Point3D(dataPoint.uv.getX(),
-                    (double) Double.parseDouble(getTextFieldU().getText()), dataPoint.uv.getZ());
+                    Double.parseDouble(getTextFieldU().getText()), dataPoint.uv.getZ());
             saveDataPoint();
         } catch (NumberFormatException ex) {
-
         }
-
     }
 
     private void textFieldXPropertyChange(PropertyChangeEvent e) {
         try {
-            dataPoint.point = new Point3D((double) Double.parseDouble(getTextFieldX().getText()),
+            dataPoint.point = new Point3D(Double.parseDouble(getTextFieldX().getText()),
                     dataPoint.point.getY(), dataPoint.point.getZ());
             saveDataPoint();
         } catch (NumberFormatException ex) {
-
         }
-
     }
 
     private void textFieldYPropertyChange(PropertyChangeEvent e) {
         try {
             dataPoint.point = new Point3D(dataPoint.point.getX(),
-                    (double) Double.parseDouble(getTextFieldY().getText()), dataPoint.point.getZ());
+                    Double.parseDouble(getTextFieldY().getText()), dataPoint.point.getZ());
             saveDataPoint();
         } catch (NumberFormatException ex) {
-
         }
-
     }
 
     private void shape(ActionEvent event) {
-        switch (((JComboBox) (event.getSource())).getSelectedIndex()) {
-            case 0:
-                Logger.getAnonymousLogger().log(Level.INFO, "Model 1");
-                break;
-            case 1:
-                Logger.getAnonymousLogger().log(Level.INFO, "Model 2");
-                break;
-            case 2:
-                Logger.getAnonymousLogger().log(Level.INFO, "Model 3");
-                break;
-            case 3:
-                Logger.getAnonymousLogger().log(Level.INFO, "Model 3");
-                break;
+        switch (((JComboBox<?>) (event.getSource())).getSelectedIndex()) {
+            case 0 -> Logger.getAnonymousLogger().log(Level.INFO, "Model 1");
+            case 1 -> Logger.getAnonymousLogger().log(Level.INFO, "Model 2");
+            case 2, 3 -> Logger.getAnonymousLogger().log(Level.INFO, "Model 3");
         }
-        imageControls.setModelIndex((((JComboBox) (event.getSource())).getSelectedIndex()));
+        imageControls.setModelIndex((((JComboBox<?>) (event.getSource())).getSelectedIndex()));
     }
 
     private void comboBoxAction(ActionEvent e) {
@@ -260,37 +231,29 @@ public class PanelPoint3DUVGridIJ extends JPanel {
         StructureMatrix<Point3D>[] imageControlsArr = new StructureMatrix[]{
                 imageControls1.getGrid(), imageControls1.getGridUv(),
                 imageControls2.getGrid(), imageControls2.getGridUv()};
-        switch (((JComboBox) (e.getSource())).getSelectedIndex()) {
-            //Update
+        switch (((JComboBox<?>) (e.getSource())).getSelectedIndex()) {
             case 0:
                 saveDataPoint();
                 break;
-//            Delete row
             case 1:
                 for (StructureMatrix<Point3D> grid : imageControlsArr) {
-                    grid.delete(
-                            imageControls.getYgrid(), StructureMatrix.INSERT_ROW);
-                    grid.delete(
-                            imageControls.getYgrid(), StructureMatrix.INSERT_ROW);
+                    grid.delete(imageControls.getYgrid(), StructureMatrix.INSERT_ROW);
+                    grid.delete(imageControls.getYgrid(), StructureMatrix.INSERT_ROW);
                     imageControls1.setYgrid(imageControls.getYgrid() - 1);
                     imageControls2.setYgrid(imageControls.getYgrid() - 1);
                 }
                 break;
-//            Delete column
             case 2:
                 for (StructureMatrix<Point3D> grid : imageControlsArr) {
-                    grid.delete(
-                            imageControls.getXgrid(), StructureMatrix.INSERT_COL);
+                    grid.delete(imageControls.getXgrid(), StructureMatrix.INSERT_COL);
                 }
                 imageControls1.setXgrid(imageControls.getXgrid() - 1);
                 imageControls2.setXgrid(imageControls.getXgrid() - 1);
                 break;
             case 3:
-//            Insert col at
                 try {
                     for (StructureMatrix<Point3D> grid : imageControlsArr) {
-                        grid.insert(
-                                imageControls.getXgrid(), StructureMatrix.INSERT_COL, Point3D.O0);
+                        grid.insert(imageControls.getXgrid(), StructureMatrix.INSERT_COL, Point3D.O0);
                         int x = imageControls.getXgrid();
                         for (int y = 0; y < grid.getData2d().get(x).size(); y++) {
                             Point3D p1;
@@ -314,8 +277,6 @@ public class PanelPoint3DUVGridIJ extends JPanel {
                 }
                 break;
             case 4:
-//            Insert row at
-
                 try {
                     for (StructureMatrix<Point3D> grid : imageControlsArr) {
                         grid.insert(imageControls.getYgrid(), StructureMatrix.INSERT_ROW, Point3D.O0);
@@ -340,7 +301,6 @@ public class PanelPoint3DUVGridIJ extends JPanel {
                 } catch (IndexOutOfBoundsException ex) {
                     ex.printStackTrace();
                 }
-
                 break;
         }
         loadDataPoint();
@@ -372,135 +332,103 @@ public class PanelPoint3DUVGridIJ extends JPanel {
         return comboBoxShape;
     }
 
+    private static GridBagConstraints gbc(int x, int y, double weightx) {
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = x;
+        c.gridy = y;
+        c.weightx = weightx;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(2, 4, 2, 4);
+        return c;
+    }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents  @formatter:off
-        // Generated using JFormDesigner non-commercial license
         label1 = new JLabel();
-        textFieldI = new JTextField();
+        textFieldI = new JTextField(4);
         label3 = new JLabel();
-        textFieldU = new JTextField();
+        textFieldU = new JTextField(6);
         label5 = new JLabel();
-        textFieldX = new JTextField();
+        textFieldX = new JTextField(6);
         comboBox1 = new JComboBox<>();
         label2 = new JLabel();
-        textFieldJ = new JTextField();
+        textFieldJ = new JTextField(4);
         label4 = new JLabel();
-        textFieldV = new JTextField();
+        textFieldV = new JTextField(6);
         label7 = new JLabel();
-        textFieldY = new JTextField();
+        textFieldY = new JTextField(6);
         checkBoxUv = new JCheckBox();
         checkBoxMorphing = new JCheckBox();
         checkBoxNoDeformation = new JCheckBox();
         comboBoxShape = new JComboBox<>();
 
-        //======== this ========
-        setLayout(new MigLayout(
-            "hidemode 3",
-            // columns
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]",
-            // rows
-            "[]" +
-            "[]"));
+        setLayout(new GridBagLayout());
 
-        //---- label1 ----
-        label1.setText("i");
-        add(label1, "cell 0 0");
+        textFieldI.addPropertyChangeListener("changedI", this::textFieldIPropertyChange);
+        textFieldU.addPropertyChangeListener("changedU", this::textFieldUPropertyChange);
+        textFieldX.addPropertyChangeListener("changedX", this::textFieldXPropertyChange);
 
-        //---- textFieldI ----
-        textFieldI.addPropertyChangeListener("changedI", e -> textFieldIPropertyChange(e));
-        add(textFieldI, "cell 1 0");
-
-        //---- label3 ----
-        label3.setText("u");
-        add(label3, "cell 2 0");
-
-        //---- textFieldU ----
-        textFieldU.addPropertyChangeListener("changedU", e -> textFieldUPropertyChange(e));
-        add(textFieldU, "cell 3 0");
-
-        //---- label5 ----
-        label5.setText("x");
-        add(label5, "cell 4 0");
-
-        //---- textFieldX ----
-        textFieldX.addPropertyChangeListener("changedX", e -> textFieldXPropertyChange(e));
-        add(textFieldX, "cell 5 0");
-
-        //---- comboBox1 ----
-        comboBox1.setModel(new DefaultComboBoxModel<>(new String[] {
-            "Update",
-            "Delete row",
-            "Delete column",
-            "Insert column",
-            "Insert row"
+        comboBox1.setModel(new DefaultComboBoxModel<>(new String[]{
+                "Update",
+                "Delete row",
+                "Delete column",
+                "Insert column",
+                "Insert row"
         }));
-        comboBox1.addActionListener(e -> comboBoxAction(e));
-        add(comboBox1, "cell 7 0");
+        comboBox1.addActionListener(this::comboBoxAction);
 
-        //---- label2 ----
-        label2.setText("j");
-        add(label2, "cell 0 1");
+        textFieldJ.addPropertyChangeListener("changedJ", this::textFieldJPropertyChange);
+        textFieldV.addPropertyChangeListener("changedV", this::textFieldVPropertyChange);
+        textFieldY.addPropertyChangeListener("changedY", this::textFieldYPropertyChange);
 
-        //---- textFieldJ ----
-        textFieldJ.addPropertyChangeListener("changedJ", e -> textFieldJPropertyChange(e));
-        add(textFieldJ, "cell 1 1");
-
-        //---- label4 ----
-        label4.setText("v");
-        add(label4, "cell 2 1");
-
-        //---- textFieldV ----
-        textFieldV.addPropertyChangeListener("changedV", e -> textFieldVPropertyChange(e));
-        add(textFieldV, "cell 3 1");
-
-        //---- label7 ----
-        label7.setText("y");
-        add(label7, "cell 4 1");
-
-        //---- textFieldY ----
-        textFieldY.addPropertyChangeListener("changedY", e -> textFieldYPropertyChange(e));
-        add(textFieldY, "cell 5 1");
-
-        //---- checkBoxUv ----
-        checkBoxUv.setText("Text (u,v)");
-        add(checkBoxUv, "cell 7 1");
-
-        //---- checkBoxMorphing ----
-        checkBoxMorphing.setText("Morphing");
-        add(checkBoxMorphing, "cell 7 1");
-
-        //---- checkBoxNoDeformation ----
-        checkBoxNoDeformation.setText("Don't deform");
         checkBoxNoDeformation.setSelected(true);
-        checkBoxNoDeformation.addActionListener(e -> noDeformation(e));
-        add(checkBoxNoDeformation, "cell 7 1");
+        checkBoxNoDeformation.addActionListener(this::noDeformation);
 
-        //---- comboBoxShape ----
-        comboBoxShape.setModel(new DefaultComboBoxModel<>(new String[] {
-            "1",
-            "2",
-            "3",
-            "4"
+        comboBoxShape.setModel(new DefaultComboBoxModel<>(new String[]{
+                "1", "2", "3", "4"
         }));
-        comboBoxShape.addActionListener(e -> shape(e));
-        add(comboBoxShape, "cell 7 1");
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents  @formatter:on
+        comboBoxShape.addActionListener(this::shape);
+
+        add(label1, gbc(0, 0, 0.0));
+        add(textFieldI, gbc(1, 0, 1.0));
+        add(label3, gbc(2, 0, 0.0));
+        add(textFieldU, gbc(3, 0, 1.0));
+        add(label5, gbc(4, 0, 0.0));
+        add(textFieldX, gbc(5, 0, 1.0));
+        add(comboBox1, gbc(6, 0, 1.0));
+
+        add(label2, gbc(0, 1, 0.0));
+        add(textFieldJ, gbc(1, 1, 1.0));
+        add(label4, gbc(2, 1, 0.0));
+        add(textFieldV, gbc(3, 1, 1.0));
+        add(label7, gbc(4, 1, 0.0));
+        add(textFieldY, gbc(5, 1, 1.0));
+
+        JPanel optionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        optionsPanel.add(checkBoxUv);
+        optionsPanel.add(checkBoxMorphing);
+        optionsPanel.add(checkBoxNoDeformation);
+        optionsPanel.add(comboBoxShape);
+        add(optionsPanel, gbc(6, 1, 1.0));
+
+        GuiI18nSettings.registerLanguageListener(this::initComponentsI18n);
+        initComponentsI18n();
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        label1.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.label1.text", "i"));
+        label3.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.label3.text", "u"));
+        label5.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.label5.text", "x"));
+        label2.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.label2.text", "j"));
+        label4.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.label4.text", "v"));
+        label7.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.label7.text", "y"));
+        checkBoxUv.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.checkBoxUv.text", "Text (u,v)"));
+        checkBoxMorphing.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.checkBoxMorphing.text", "Morphing"));
+        checkBoxNoDeformation.setText(GuiI18nSettings.getString(bundle, "PanelPoint3DUVGridIJ.checkBoxNoDeformation.text", "Don't deform"));
     }
 
     class DataPoint {
         int i, j;
         Point3D point, uv;
-
     }
 }

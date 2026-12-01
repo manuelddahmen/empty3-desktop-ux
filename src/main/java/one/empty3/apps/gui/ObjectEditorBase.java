@@ -27,28 +27,19 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Mon Jul 01 11:05:51 CEST 2019
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-import one.empty3.apps.gui.RepresentableEditor;
 import one.empty3.library.*;
-import one.empty3.library.Point;
 import one.empty3.library1.tree.AlgebraicFormulaSyntaxException;
 import one.empty3.library1.tree.TreeNodeEvalException;
+import one.empty3.libs.Color;
 
 import javax.swing.*;
 import javax.swing.event.CaretEvent;
-
-import one.empty3.libs.*;
-import one.empty3.libs.Color;
-
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
+import java.util.ResourceBundle;
 import java.util.logging.Logger;
 
 /**
@@ -134,7 +125,6 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
     private void saveValues(Representable r, JTextField[] point3d, JTextField[] jTextFieldMatrix, JTextArea textAreaPoint3D,
                             JTextArea textAreaMatrix33,
                             JTextField[] jTextFieldsScale) {
-        //Rotation rotation = new Rotation(vU, getPosition(), a);
         Point3D centreRot = new Point3D();
         Matrix33 rot = new Matrix33();
         Point3D scale = new Point3D();
@@ -180,8 +170,6 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
 
     public Matrix33 loadMatrix(Matrix33 m, JTextField[] strings, JTextArea text) throws AlgebraicFormulaSyntaxException, TreeNodeEvalException {
         for (int i = 0; i < strings.length; i++) {
-            //AlgebraicTree treeI = new AlgebraicTree(strings[i].getText());
-            //treeI.construct();
             m.set(i / 3, i % 3, ((double) Double.parseDouble(strings[i].getText())));
 
             changeText(strings[i], "" + m.get(i / 3, i % 3));
@@ -191,7 +179,6 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
     }
 
     private void textAreaMatrix33CaretUpdate(CaretEvent e) {
-        //saveValues();
     }
 
     private void saveValues(Representable r) {
@@ -227,7 +214,6 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
     }
 
     private void button1ActionPerformed(ActionEvent e) {
-        // TODO add your code here
     }
 
     private void buttonOkActionPerformed(ActionEvent e) {
@@ -237,7 +223,6 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
 
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         this.dialogPane = new JPanel();
         this.contentPanel = new JPanel();
         this.layeredPane1 = new JLayeredPane();
@@ -281,28 +266,7 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
             //======== contentPanel ========
             {
                 this.contentPanel.setName("contentPanel"); //NON-NLS
-                this.contentPanel.setLayout(new MigLayout(
-                        "fillx,insets dialog,hidemode 3", //NON-NLS
-                        // columns
-                        "[fill]" + //NON-NLS
-                                "[fill]" + //NON-NLS
-                                "[fill]", //NON-NLS
-                        // rows
-                        "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]" + //NON-NLS
-                                "[]")); //NON-NLS
+                this.contentPanel.setLayout(new GridBagLayout());
 
                 //======== layeredPane1 ========
                 {
@@ -310,17 +274,18 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
                     this.layeredPane1.setAlignmentY(0.0F);
                     this.layeredPane1.setName("layeredPane1"); //NON-NLS
                 }
-                this.contentPanel.add(this.layeredPane1, "cell 0 0"); //NON-NLS
+                this.contentPanel.add(this.layeredPane1, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
                 //---- labelClass ----
-                this.labelClass.setText("Position"); //NON-NLS
                 this.labelClass.setForeground(Color.white);
                 this.labelClass.setBackground(new Color(Lumiere.getIntFromInts(51, 51, 255)));
                 this.labelClass.setOpaque(true);
                 this.labelClass.setFont(new Font("Tahoma", Font.BOLD, 12)); //NON-NLS
                 this.labelClass.setHorizontalAlignment(SwingConstants.CENTER);
                 this.labelClass.setName("labelClass"); //NON-NLS
-                this.contentPanel.add(this.labelClass, "cell 0 1 3 1"); //NON-NLS
+                this.contentPanel.add(this.labelClass, new GridBagConstraints(0, 1, 3, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 2, 2, 2), 0, 0));
 
                 //======== scrollPane2 ========
                 {
@@ -339,49 +304,53 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
                     }
                     this.scrollPane2.setViewportView(this.scrollPane1);
                 }
-                this.contentPanel.add(this.scrollPane2, "cell 0 2 3 1"); //NON-NLS
+                this.contentPanel.add(this.scrollPane2, new GridBagConstraints(0, 2, 3, 1, 1.0, 0.15,
+                        GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- label2 ----
+                //---- label2 & textFieldX ----
                 this.label2.setText("X"); //NON-NLS
                 this.label2.setLabelFor(this.textFieldX);
                 this.label2.setName("label2"); //NON-NLS
-                this.contentPanel.add(this.label2, "cell 0 3"); //NON-NLS
-
-                //---- textFieldX ----
                 this.textFieldX.setName("textFieldX"); //NON-NLS
                 this.textFieldX.addActionListener(e -> textFieldXYZActionPerformed(e));
-                this.contentPanel.add(this.textFieldX, "cell 0 3"); //NON-NLS
+                JPanel panelX = new JPanel(new BorderLayout(4, 0));
+                panelX.add(this.label2, BorderLayout.WEST);
+                panelX.add(this.textFieldX, BorderLayout.CENTER);
+                this.contentPanel.add(panelX, new GridBagConstraints(0, 3, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- label3 ----
+                //---- label3 & textFieldY ----
                 this.label3.setText("Y"); //NON-NLS
                 this.label3.setLabelFor(this.textFieldY);
                 this.label3.setName("label3"); //NON-NLS
-                this.contentPanel.add(this.label3, "cell 1 3"); //NON-NLS
-
-                //---- textFieldY ----
                 this.textFieldY.setName("textFieldY"); //NON-NLS
                 this.textFieldY.addActionListener(e -> textFieldXYZActionPerformed(e));
-                this.contentPanel.add(this.textFieldY, "cell 1 3"); //NON-NLS
+                JPanel panelY = new JPanel(new BorderLayout(4, 0));
+                panelY.add(this.label3, BorderLayout.WEST);
+                panelY.add(this.textFieldY, BorderLayout.CENTER);
+                this.contentPanel.add(panelY, new GridBagConstraints(1, 3, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- label4 ----
+                //---- label4 & textFieldZ ----
                 this.label4.setText("Z"); //NON-NLS
                 this.label4.setLabelFor(this.textFieldZ);
                 this.label4.setName("label4"); //NON-NLS
-                this.contentPanel.add(this.label4, "cell 2 3"); //NON-NLS
-
-                //---- textFieldZ ----
                 this.textFieldZ.setName("textFieldZ"); //NON-NLS
                 this.textFieldZ.addActionListener(e -> textFieldXYZActionPerformed(e));
-                this.contentPanel.add(this.textFieldZ, "cell 2 3"); //NON-NLS
+                JPanel panelZ = new JPanel(new BorderLayout(4, 0));
+                panelZ.add(this.label4, BorderLayout.WEST);
+                panelZ.add(this.textFieldZ, BorderLayout.CENTER);
+                this.contentPanel.add(panelZ, new GridBagConstraints(2, 3, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                 //---- label1 ----
-                this.label1.setText("Rotation"); //NON-NLS
                 this.label1.setBackground(new Color(Lumiere.getIntFromInts(0, 51, 255)));
                 this.label1.setOpaque(true);
                 this.label1.setForeground(Color.white);
                 this.label1.setHorizontalAlignment(SwingConstants.CENTER);
                 this.label1.setName("label1"); //NON-NLS
-                this.contentPanel.add(this.label1, "cell 0 4 3 1"); //NON-NLS
+                this.contentPanel.add(this.label1, new GridBagConstraints(0, 4, 3, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 2, 2, 2), 0, 0));
 
                 //======== scrollPane3 ========
                 {
@@ -393,90 +362,102 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
                     this.textAreaMatrix33.setName("textAreaMatrix33"); //NON-NLS
                     this.scrollPane3.setViewportView(this.textAreaMatrix33);
                 }
-                this.contentPanel.add(this.scrollPane3, "cell 0 5 3 3"); //NON-NLS
+                this.contentPanel.add(this.scrollPane3, new GridBagConstraints(0, 5, 3, 3, 1.0, 0.35,
+                        GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField00 ----
+                //---- textField00..22 ----
                 this.textField00.setName("textField00"); //NON-NLS
                 this.textField00.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField00, "cell 0 8"); //NON-NLS
+                this.contentPanel.add(this.textField00, new GridBagConstraints(0, 8, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField01 ----
                 this.textField01.setName("textField01"); //NON-NLS
                 this.textField01.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField01, "cell 1 8"); //NON-NLS
+                this.contentPanel.add(this.textField01, new GridBagConstraints(1, 8, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField02 ----
                 this.textField02.setName("textField02"); //NON-NLS
                 this.textField02.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField02, "cell 2 8"); //NON-NLS
+                this.contentPanel.add(this.textField02, new GridBagConstraints(2, 8, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField10 ----
                 this.textField10.setName("textField10"); //NON-NLS
                 this.textField10.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField10, "cell 0 9"); //NON-NLS
+                this.contentPanel.add(this.textField10, new GridBagConstraints(0, 9, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField11 ----
                 this.textField11.setName("textField11"); //NON-NLS
                 this.textField11.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField11, "cell 1 9"); //NON-NLS
+                this.contentPanel.add(this.textField11, new GridBagConstraints(1, 9, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField12 ----
                 this.textField12.setName("textField12"); //NON-NLS
                 this.textField12.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField12, "cell 2 9"); //NON-NLS
+                this.contentPanel.add(this.textField12, new GridBagConstraints(2, 9, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField20 ----
                 this.textField20.setName("textField20"); //NON-NLS
                 this.textField20.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField20, "cell 0 10"); //NON-NLS
+                this.contentPanel.add(this.textField20, new GridBagConstraints(0, 10, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField21 ----
                 this.textField21.setName("textField21"); //NON-NLS
                 this.textField21.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField21, "cell 1 10"); //NON-NLS
+                this.contentPanel.add(this.textField21, new GridBagConstraints(1, 10, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textField22 ----
                 this.textField22.setName("textField22"); //NON-NLS
                 this.textField22.addActionListener(e -> textFieldsMatrixActionPerformed(e));
-                this.contentPanel.add(this.textField22, "cell 2 10"); //NON-NLS
+                this.contentPanel.add(this.textField22, new GridBagConstraints(2, 10, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                 //---- label5 ----
-                this.label5.setText("Scale"); //NON-NLS
                 this.label5.setBackground(new Color(Lumiere.getIntFromInts(0, 51, 255)));
                 this.label5.setOpaque(true);
                 this.label5.setForeground(Color.white);
                 this.label5.setHorizontalAlignment(SwingConstants.CENTER);
                 this.label5.setName("label5"); //NON-NLS
-                this.contentPanel.add(this.label5, "cell 0 11 3 1"); //NON-NLS
+                this.contentPanel.add(this.label5, new GridBagConstraints(0, 11, 3, 1, 1.0, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 2, 2, 2), 0, 0));
 
-                //---- textFieldScaleX ----
+                //---- textFieldScaleX/Y/Z ----
                 this.textFieldScaleX.setName("textFieldScaleX"); //NON-NLS
-                this.contentPanel.add(this.textFieldScaleX, "cell 0 12"); //NON-NLS
+                this.contentPanel.add(this.textFieldScaleX, new GridBagConstraints(0, 12, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textFieldScaleY ----
                 this.textFieldScaleY.setName("textFieldScaleY"); //NON-NLS
-                this.contentPanel.add(this.textFieldScaleY, "cell 1 12"); //NON-NLS
+                this.contentPanel.add(this.textFieldScaleY, new GridBagConstraints(1, 12, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
-                //---- textFieldScaleZ ----
                 this.textFieldScaleZ.setName("textFieldScaleZ"); //NON-NLS
-                this.contentPanel.add(this.textFieldScaleZ, "cell 2 12"); //NON-NLS
+                this.contentPanel.add(this.textFieldScaleZ, new GridBagConstraints(2, 12, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
                 //---- button1 ----
-                this.button1.setText("Ok"); //NON-NLS
                 this.button1.setName("button1"); //NON-NLS
                 this.button1.addActionListener(e -> {
                     button1ActionPerformed(e);
                     buttonOkActionPerformed(e);
                 });
-                this.contentPanel.add(this.button1, "cell 0 13"); //NON-NLS
+                this.contentPanel.add(this.button1, new GridBagConstraints(0, 13, 1, 1, 0.33, 0.0,
+                        GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 2, 2, 2), 0, 0));
             }
             this.dialogPane.add(this.contentPanel, BorderLayout.CENTER);
         }
         add(this.dialogPane, BorderLayout.CENTER);
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+
+        initComponentsI18n();
+        GuiI18nSettings.registerLanguageListener(this::initComponentsI18n);
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        this.labelClass.setText(GuiI18nSettings.getString(bundle, "ObjectEditorBase.labelClass.text", "Position"));
+        this.label1.setText(GuiI18nSettings.getString(bundle, "ObjectEditorBase.label1.text", "Rotation"));
+        this.label5.setText(GuiI18nSettings.getString(bundle, "ObjectEditorBase.label5.text", "Scale"));
+        this.button1.setText(GuiI18nSettings.getString(bundle, "ObjectEditorBase.button1.text", "Ok"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLayeredPane layeredPane1;
@@ -507,5 +488,4 @@ public class ObjectEditorBase extends JPanel implements RepresentableEditor {
     private JTextField textFieldScaleY;
     private JTextField textFieldScaleZ;
     private JButton button1;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

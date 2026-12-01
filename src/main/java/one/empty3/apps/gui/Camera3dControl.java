@@ -29,8 +29,6 @@
 
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
-import one.empty3.apps.gui.RepresentableClassList;
 import one.empty3.library.Camera;
 import one.empty3.library.Matrix33;
 import one.empty3.library.Point3D;
@@ -47,38 +45,40 @@ import java.util.ResourceBundle;
  * Created by manue on 04-07-19.
  */
 public class Camera3dControl extends JDialog {
+    private static final String BUNDLE_NAME = "one.empty3.apps.gui.gui";
 
     Camera camera;
+
     public Camera3dControl(Camera c) {
         super();
         initComponents();
-        this.camera  = c;
-        if(camera==null)
+        this.camera = c;
+        if (camera == null)
             camera = new Camera();
         initValues();
         setVisible(true);
     }
 
     public void initValues() {
-            // TODO init fields
-            RepresentableClassList.setObjectFieldsCamera(
-                    camera,
-                    new JTextField[]{
-                            textFieldE0, textFieldE1, textFieldE2,
-                            textFieldL0, textFieldL1, textFieldL2,
-                            textFieldV0, textFieldV1, textFieldV2,
-                            textFieldMX0, textFieldMX1, textFieldMX2,
-                            textFieldMY0, textFieldMY1, textFieldMY2,
-                            textFieldMZ0, textFieldMZ1, textFieldMZ2,
-                            textFieldAX, textFieldAY,
-                            textFieldR
-                    }
-            );
+        RepresentableClassList.setObjectFieldsCamera(
+                camera,
+                new JTextField[]{
+                        textFieldE0, textFieldE1, textFieldE2,
+                        textFieldL0, textFieldL1, textFieldL2,
+                        textFieldV0, textFieldV1, textFieldV2,
+                        textFieldMX0, textFieldMX1, textFieldMX2,
+                        textFieldMY0, textFieldMY1, textFieldMY2,
+                        textFieldMZ0, textFieldMZ1, textFieldMZ2,
+                        textFieldAX, textFieldAY,
+                        textFieldR
+                }
+        );
     }
-    public double getD(JTextField f)
-    {
+
+    public double getD(JTextField f) {
         return Double.parseDouble(f.getText());
     }
+
     private void okButtonActionPerformed(ActionEvent e) {
         try {
             Camera camera = new Camera();
@@ -90,31 +90,22 @@ public class Camera3dControl extends JDialog {
                     getD(textFieldMZ0), getD(textFieldMZ1), getD(textFieldMZ2)
             }));
             camera.angleXY(getD(textFieldAX), getD(textFieldAY));
-            if(radioButtonCOMPMAT.isSelected())
-            {
-                if(textFieldV0.getText().equals("")||textFieldV1.getText().equals("")||textFieldV2.getText().equals(""))
-                {
+            if (radioButtonCOMPMAT.isSelected()) {
+                if (textFieldV0.getText().equals("") || textFieldV1.getText().equals("") || textFieldV2.getText().equals("")) {
                     camera.calculerMatrice(new Point3D(getD(textFieldMY0), getD(textFieldMY1), getD(textFieldMY2)));
-                }
-                else
-                {
+                } else {
                     camera.calculerMatrice(new Point3D(getD(textFieldV0), getD(textFieldV1), getD(textFieldV2)));
                 }
-            }
-            else
-            {
+            } else {
                 camera.calculerMatrice(new Point3D(getD(textFieldMY0), getD(textFieldMY1), getD(textFieldMY2)));
             }
-       } catch (Exception ex)
-        {
+        } catch (Exception ex) {
             ex.printStackTrace();
         }
         this.dispose();
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        ResourceBundle bundle = ResourceBundle.getBundle("one.empty3.apps.gui.gui");
         dialogPane = new JPanel();
         contentPanel = new JPanel();
         label1 = new JLabel();
@@ -161,140 +152,100 @@ public class Camera3dControl extends JDialog {
         //======== dialogPane ========
         {
             dialogPane.setLayout(new BorderLayout());
+            dialogPane.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
             //======== contentPanel ========
             {
-                contentPanel.setLayout(new MigLayout(
-                    "fill,insets dialog",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]" +
-                    "[]"));
+                contentPanel.setLayout(new GridBagLayout());
 
                 //---- label1 ----
-                label1.setText("Eye");
-                contentPanel.add(label1, "cell 0 0");
-                contentPanel.add(textFieldE0, "cell 1 0");
-                contentPanel.add(textFieldE1, "cell 2 0");
-                contentPanel.add(textFieldE2, "cell 3 0");
-
+                addRow(contentPanel, 0, label1, textFieldE0, textFieldE1, textFieldE2);
                 //---- label2 ----
-                label2.setText("LookAt");
-                contentPanel.add(label2, "cell 0 1");
-                contentPanel.add(textFieldL0, "cell 1 1");
-                contentPanel.add(textFieldL1, "cell 2 1");
-                contentPanel.add(textFieldL2, "cell 3 1");
-
+                addRow(contentPanel, 1, label2, textFieldL0, textFieldL1, textFieldL2);
                 //---- label3 ----
-                label3.setText("Vertical (Y)");
-                contentPanel.add(label3, "cell 0 2");
-                contentPanel.add(textFieldV0, "cell 1 2");
-                contentPanel.add(textFieldV1, "cell 2 2");
-                contentPanel.add(textFieldV2, "cell 3 2");
-
+                addRow(contentPanel, 2, label3, textFieldV0, textFieldV1, textFieldV2);
                 //---- label4 ----
-                label4.setText("X Y angles");
-                contentPanel.add(label4, "cell 0 3");
-                contentPanel.add(textFieldAX, "cell 1 3");
-                contentPanel.add(textFieldAY, "cell 2 3");
-
+                addRow(contentPanel, 3, label4, textFieldAX, textFieldAY, null);
                 //---- label5 ----
-                label5.setText("ratio moveTo");
-                contentPanel.add(label5, "cell 0 4");
-                contentPanel.add(textFieldR, "cell 1 4");
-
+                addRow(contentPanel, 4, label5, textFieldR, null, null);
                 //---- label6 ----
-                label6.setText("Camera Matrix X");
-                contentPanel.add(label6, "cell 0 5");
-                contentPanel.add(textFieldMX0, "cell 1 5");
-                contentPanel.add(textFieldMX1, "cell 2 5");
-                contentPanel.add(textFieldMX2, "cell 3 5");
-
+                addRow(contentPanel, 5, label6, textFieldMX0, textFieldMX1, textFieldMX2);
                 //---- label10 ----
-                label10.setText(bundle.getString("Camera3dControl.label10.text"));
-                contentPanel.add(label10, "cell 0 6");
-                contentPanel.add(textFieldMY0, "cell 1 6");
-                contentPanel.add(textFieldMY1, "cell 2 6");
-                contentPanel.add(textFieldMY2, "cell 3 6");
-
+                addRow(contentPanel, 6, label10, textFieldMY0, textFieldMY1, textFieldMY2);
                 //---- label9 ----
-                label9.setText("Z");
-                contentPanel.add(label9, "cell 0 7");
-                contentPanel.add(textFieldMZ0, "cell 1 7");
-                contentPanel.add(textFieldMZ1, "cell 2 7");
-                contentPanel.add(textFieldMZ2, "cell 3 7");
+                addRow(contentPanel, 7, label9, textFieldMZ0, textFieldMZ1, textFieldMZ2);
 
-                //---- label8 ----
-                label8.setText(bundle.getString("Camera3dControl.label8.text"));
-                contentPanel.add(label8, "cell 0 8");
-
-                //---- radioButtonDEFMAT ----
-                radioButtonDEFMAT.setText(bundle.getString("Camera3dControl.radioButtonDEFMAT.text"));
+                //---- row 8 ----
                 radioButtonDEFMAT.setSelected(true);
-                contentPanel.add(radioButtonDEFMAT, "cell 1 8");
-
-                //---- label11 ----
-                label11.setText(bundle.getString("Camera3dControl.label11.text"));
-                contentPanel.add(label11, "cell 2 8");
-
-                //---- radioButtonCOMPMAT ----
-                radioButtonCOMPMAT.setText(bundle.getString("Camera3dControl.radioButtonCOMPMAT.text"));
-                contentPanel.add(radioButtonCOMPMAT, "cell 3 8");
+                addRow(contentPanel, 8, label8, radioButtonDEFMAT, label11, radioButtonCOMPMAT);
             }
             dialogPane.add(contentPanel, BorderLayout.CENTER);
 
             //======== buttonBar ========
             {
-                buttonBar.setLayout(new MigLayout(
-                    "insets dialog,alignx right",
-                    // columns
-                    "[button,fill]" +
-                    "[button,fill]",
-                    // rows
-                    null));
+                buttonBar.setLayout(new FlowLayout(FlowLayout.RIGHT));
 
                 //---- okButton ----
-                okButton.setText(bundle.getString("Camera3dControl.okButton.text"));
-                okButton.addActionListener(e -> {
-			okButtonActionPerformed(e);
-			okButtonActionPerformed(e);
-			okButtonActionPerformed(e);
-			okButtonActionPerformed(e);
-		});
-                buttonBar.add(okButton, "cell 0 0");
+                okButton.addActionListener(e -> okButtonActionPerformed(e));
+                buttonBar.add(okButton);
 
                 //---- helpButton ----
-                helpButton.setText(bundle.getString("Camera3dControl.helpButton.text"));
-                buttonBar.add(helpButton, "cell 1 0");
+                buttonBar.add(helpButton);
             }
             dialogPane.add(buttonBar, BorderLayout.SOUTH);
         }
         contentPane.add(dialogPane, BorderLayout.CENTER);
-        pack();
-        setLocationRelativeTo(getOwner());
 
         //---- buttonGroup1 ----
         ButtonGroup buttonGroup1 = new ButtonGroup();
         buttonGroup1.add(radioButtonDEFMAT);
         buttonGroup1.add(radioButtonCOMPMAT);
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
+        pack();
+        setLocationRelativeTo(getOwner());
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
+    private void addRow(JPanel panel, int row, JComponent c0, JComponent c1, JComponent c2, JComponent c3) {
+        if (c0 != null) {
+            panel.add(c0, new GridBagConstraints(0, row, 1, 1, 0.0, 0.0,
+                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(3, 3, 3, 3), 0, 0));
+        }
+        if (c1 != null) {
+            panel.add(c1, new GridBagConstraints(1, row, 1, 1, 1.0, 0.0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(3, 3, 3, 3), 0, 0));
+        }
+        if (c2 != null) {
+            panel.add(c2, new GridBagConstraints(2, row, 1, 1, 1.0, 0.0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(3, 3, 3, 3), 0, 0));
+        }
+        if (c3 != null) {
+            panel.add(c3, new GridBagConstraints(3, row, 1, 1, 1.0, 0.0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(3, 3, 3, 3), 0, 0));
+        }
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "Camera3dControl.this.title", "Camera 3D Control"));
+        label1.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label1.text", "Eye"));
+        label2.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label2.text", "LookAt"));
+        label3.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label3.text", "Vertical (Y)"));
+        label4.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label4.text", "X Y angles"));
+        label5.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label5.text", "ratio moveTo"));
+        label6.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label6.text", "Camera Matrix X"));
+        label10.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label10.text", "Y"));
+        label9.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label9.text", "Z"));
+        label8.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label8.text", "Define Matrix"));
+        radioButtonDEFMAT.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.radioButtonDEFMAT.text", "Default"));
+        label11.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.label11.text", "Compute Matrix"));
+        radioButtonCOMPMAT.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.radioButtonCOMPMAT.text", "Compute"));
+        okButton.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.okButton.text", "OK"));
+        helpButton.setText(GuiI18nSettings.getString(bundle, "Camera3dControl.helpButton.text", "Help"));
+    }
+
     private JPanel dialogPane;
     private JPanel contentPanel;
     private JLabel label1;
@@ -333,5 +284,4 @@ public class Camera3dControl extends JDialog {
     private JPanel buttonBar;
     private JButton okButton;
     private JButton helpButton;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 }

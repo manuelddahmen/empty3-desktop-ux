@@ -27,19 +27,15 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Fri Aug 20 16:53:54 CEST 2021
- */
-
 package one.empty3.apps.feature.gui;
 
 import com.github.sarxos.webcam.Webcam;
-import net.miginfocom.swing.MigLayout;
 import one.empty3.apps.feature.ClassSchemaBuilder;
 import one.empty3.apps.feature.ThreadEffectDisplay;
 import one.empty3.apps.feature.app.replace.javax.imageio.ImageIO;
 import one.empty3.apps.feature.gui.LastFrameMotion;
 import one.empty3.apps.feature.motion.DiffMotion;
+import one.empty3.apps.gui.GuiI18nSettings;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.*;
@@ -47,10 +43,13 @@ import javax.swing.*;
 import one.empty3.library.Point;
 import one.empty3.libs.*;
 
+import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -58,10 +57,10 @@ import java.util.logging.Logger;
  * @author Manuel Dahmen
  */
 public class LiveEffect extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.jvm.Bundle";
     public ThreadEffectDisplay threadEffectDisplay;
     public Dimension[] viewSizes;
     private ClassSchemaBuilder main;
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
     private JComboBox comboBoxDimenisions;
     private JScrollPane scrollPane2;
     private JComboBox<String> comboBoxMotion;
@@ -69,7 +68,6 @@ public class LiveEffect extends JFrame {
     private JScrollPane scrollPane1;
     private JPanel panel1;
 
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
     private void comboBoxDimenisionsActionPerformed(ActionEvent e) {
         Dimension selectedItem = threadEffectDisplay.webcam.getViewSizes()[comboBoxDimenisions.getSelectedIndex()];
         comboBoxDimenisions.actionPerformed(e);
@@ -81,7 +79,6 @@ public class LiveEffect extends JFrame {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
         comboBoxDimenisions = new JComboBox();
         scrollPane2 = new JScrollPane();
         comboBoxMotion = new JComboBox<>();
@@ -90,53 +87,35 @@ public class LiveEffect extends JFrame {
         panel1 = new JPanel();
 
         //======== this ========
-        setTitle("Effect viewer");
         setMinimumSize(new Dimension(640, 480));
         var contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-                "fill",
-                // columns
-                "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]" +
-                        "[fill]",
-                // rows
-                "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]"));
+        contentPane.setLayout(new BorderLayout());
+
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
 
         //---- comboBoxDimenisions ----
         comboBoxDimenisions.setDoubleBuffered(true);
         comboBoxDimenisions.addActionListener(e -> comboBoxDimenisionsActionPerformed(e));
-        contentPane.add(comboBoxDimenisions, "cell 0 0 5 1");
+        topBar.add(comboBoxDimenisions);
 
         //======== scrollPane2 ========
         {
             scrollPane2.setDoubleBuffered(true);
 
             //---- comboBoxMotion ----
-            comboBoxMotion.setModel(new DefaultComboBoxModel<>(new String[]{
-                    "Aucun mouvement, aucun effet",
-                    "Aucun mouvement, effet",
-                    "Mouvement diff, aucun effet",
-                    "Mouvement diff, effet"
-            }));
             comboBoxMotion.setDoubleBuffered(true);
             comboBoxMotion.addItemListener(e -> {
-                comboBoxMotionItemStateChanged(e);
                 comboBoxMotionItemStateChanged(e);
             });
             scrollPane2.setViewportView(comboBoxMotion);
         }
-        contentPane.add(scrollPane2, "cell 0 0 5 1");
+        topBar.add(scrollPane2);
 
         //---- buttonStop1 ----
-        buttonStop1.setText("STOP");
         buttonStop1.addActionListener(e -> stop(e));
-        contentPane.add(buttonStop1, "cell 0 0 5 1");
+        topBar.add(buttonStop1);
+
+        contentPane.add(topBar, BorderLayout.NORTH);
 
         //======== scrollPane1 ========
         {
@@ -151,22 +130,33 @@ public class LiveEffect extends JFrame {
                         panel1ComponentResized(e);
                     }
                 });
-                panel1.setLayout(new MigLayout(
-                        "fill,hidemode 3",
-                        // columns
-                        "[fill]" +
-                                "[fill]",
-                        // rows
-                        "[]" +
-                                "[]" +
-                                "[]"));
+                panel1.setLayout(new BorderLayout());
             }
             scrollPane1.setViewportView(panel1);
         }
-        contentPane.add(scrollPane1, "cell 0 1 5 4,dock center");
+        contentPane.add(scrollPane1, BorderLayout.CENTER);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "LiveEffect.this.title", "Effect viewer"));
+        buttonStop1.setText(GuiI18nSettings.getString(bundle, "LiveEffect.buttonStop1.text", "STOP"));
+        int selectedIndex = comboBoxMotion.getSelectedIndex();
+        comboBoxMotion.setModel(new DefaultComboBoxModel<>(new String[]{
+                GuiI18nSettings.getString(bundle, "LiveEffect.motion.0", "No motion, no effect"),
+                GuiI18nSettings.getString(bundle, "LiveEffect.motion.1", "No motion, effect"),
+                GuiI18nSettings.getString(bundle, "LiveEffect.motion.2", "Diff motion, no effect"),
+                GuiI18nSettings.getString(bundle, "LiveEffect.motion.3", "Diff motion, effect")
+        }));
+        if (selectedIndex >= 0 && selectedIndex < comboBoxMotion.getItemCount()) {
+            comboBoxMotion.setSelectedIndex(selectedIndex);
+        }
     }
 
     public void setFileIn(@NotNull File fileOut) {
@@ -220,10 +210,15 @@ public class LiveEffect extends JFrame {
     }
 
     private void panel1ComponentResized(ComponentEvent e) {
-        main.setMaxRes(Math.max(getWidth(), getHeight()));
+        if (main != null) {
+            main.setMaxRes(Math.max(getWidth(), getHeight()));
+        }
     }
 
     private void comboBoxMotionItemStateChanged(ItemEvent e) {
+        if (threadEffectDisplay == null) {
+            return;
+        }
         switch (comboBoxMotion.getSelectedIndex()) {
             case 0:
                 //Aucun mouvement, effet

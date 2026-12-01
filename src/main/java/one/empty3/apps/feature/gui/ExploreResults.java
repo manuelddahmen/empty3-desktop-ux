@@ -27,29 +27,32 @@
  *
  */
 
-package one.empty3.apps.feature.gui;/*package one.empty3.apps.feature.gui;
+package one.empty3.apps.feature.gui;
 
+import one.empty3.apps.gui.GuiI18nSettings;
 import one.empty3.library.Point;
 import one.empty3.libs.*;
-import java.awt.Dimension;
+
+import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
-import net.miginfocom.swing.MigLayout;
 
 import java.io.File;
+import java.util.ResourceBundle;
 
 public class ExploreResults extends JFrame {
+    private static final String BUNDLE_NAME = "one.empty3.library.core.testing.jvm.Bundle";
     File directory;
 
     public ExploreResults(File directory) {
         this.directory = directory;
+        initComponents();
     }
 
     private void tree2MouseClicked(MouseEvent e) {
     }
+
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        // Generated using JFormDesigner non-commercial license
         scrollPane3 = new JScrollPane();
         tree2 = new JTree();
         panel2 = new JPanel();
@@ -69,22 +72,10 @@ public class ExploreResults extends JFrame {
 
         //======== this ========
         Container contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-            "fill,hidemode 3",
-            // columns
-            "[fill]" +
-            "[fill]" +
-            "[fill]" +
-            "[fill]",
-            // rows
-            "[]" +
-            "[]" +
-            "[]" +
-            "[]"));
+        contentPane.setLayout(new GridBagLayout());
 
         //======== scrollPane3 ========
         {
-
             //---- tree2 ----
             tree2.addMouseListener(new MouseAdapter() {
                 @Override
@@ -94,100 +85,84 @@ public class ExploreResults extends JFrame {
             });
             scrollPane3.setViewportView(tree2);
         }
-        contentPane.add(scrollPane3, "cell 0 0");
+        contentPane.add(scrollPane3, new GridBagConstraints(0, 0, 1, 1, 1.0, 1.0,
+                GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(4, 4, 4, 4), 0, 0));
 
         //======== panel2 ========
         {
-            panel2.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]" +
-                "[]"));
+            panel2.setLayout(new GridBagLayout());
 
             //---- label2 ----
-            label2.setText("text");
-            panel2.add(label2, "cell 0 0");
-            panel2.add(comboBox1, "cell 1 0");
+            panel2.add(label2, new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0,
+                    GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
+            panel2.add(comboBox1, new GridBagConstraints(1, 0, 1, 1, 1.0, 0.0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
             //---- button6 ----
-            button6.setText("add");
-            panel2.add(button6, "cell 2 0");
+            panel2.add(button6, new GridBagConstraints(2, 0, 1, 1, 0.0, 0.0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
 
             //======== scrollPane2 ========
             {
                 scrollPane2.setViewportView(table1);
             }
-            panel2.add(scrollPane2, "cell 0 1 2 1");
+            panel2.add(scrollPane2, new GridBagConstraints(0, 1, 2, 1, 1.0, 1.0,
+                    GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(2, 2, 2, 2), 0, 0));
 
             //======== panel3 ========
             {
-                panel3.setLayout(new MigLayout(
-                    "hidemode 3",
-                    // columns
-                    "[fill]" +
-                    "[fill]" +
-                    "[fill]",
-                    // rows
-                    "[]" +
-                    "[]" +
-                    "[]"));
-
-                //---- button8 ----
-                button8.setText("edit");
-                panel3.add(button8, "cell 1 0");
-
-                //---- button7 ----
-                button7.setText("delete");
-                panel3.add(button7, "cell 1 1");
+                panel3.setLayout(new GridLayout(2, 1, 2, 2));
+                panel3.add(button8);
+                panel3.add(button7);
             }
-            panel2.add(panel3, "cell 2 1");
+            panel2.add(panel3, new GridBagConstraints(2, 1, 1, 1, 0.0, 0.0,
+                    GridBagConstraints.NORTH, GridBagConstraints.HORIZONTAL, new Insets(2, 2, 2, 2), 0, 0));
         }
-        contentPane.add(panel2, "cell 1 0");
+        contentPane.add(panel2, new GridBagConstraints(1, 0, 1, 1, 1.0, 1.0,
+                GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(4, 4, 4, 4), 0, 0));
 
         //======== panel1 ========
         {
-            panel1.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                "[fill]",
-                // rows
-                "[]" +
-                "[]" +
-                "[]"));
+            panel1.setLayout(new BorderLayout());
         }
-        contentPane.add(panel1, "cell 3 0");
+        contentPane.add(panel1, new GridBagConstraints(3, 0, 1, 1, 1.0, 1.0,
+                GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(4, 4, 4, 4), 0, 0));
 
         //---- button9 ----
-        button9.setText("Apply");
-        contentPane.add(button9, "cell 1 1");
+        contentPane.add(button9, new GridBagConstraints(1, 1, 1, 1, 0.0, 0.0,
+                GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(4, 4, 4, 4), 0, 0));
 
-        //---- button1 ----
-        button1.setText("<<<");
-        contentPane.add(button1, "cell 3 1");
+        JPanel navButtonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 2));
+        navButtonsPanel.add(button1);
+        navButtonsPanel.add(button2);
+        navButtonsPanel.add(button3);
+        contentPane.add(navButtonsPanel, new GridBagConstraints(3, 1, 1, 1, 0.0, 0.0,
+                GridBagConstraints.EAST, GridBagConstraints.NONE, new Insets(4, 4, 4, 4), 0, 0));
 
-        //---- button2 ----
-        button2.setText("^^^");
-        contentPane.add(button2, "cell 3 1");
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
 
-        //---- button3 ----
-        button3.setText(">>>");
-        contentPane.add(button3, "cell 3 1");
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
 
-        tree2.setModel(new FileSystemViewModel(directory));
-
+        if (directory != null) {
+            tree2.setModel(new FileSystemViewModel(directory));
+        }
     }
 
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
-    // Generated using JFormDesigner non-commercial license
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle(BUNDLE_NAME);
+        setTitle(GuiI18nSettings.getString(bundle, "ExploreResults.this.title", "Explore Results"));
+        label2.setText(GuiI18nSettings.getString(bundle, "ExploreResults.label2.text", "Filter"));
+        button6.setText(GuiI18nSettings.getString(bundle, "ExploreResults.button6.text", "Add"));
+        button8.setText(GuiI18nSettings.getString(bundle, "ExploreResults.button8.text", "Edit"));
+        button7.setText(GuiI18nSettings.getString(bundle, "ExploreResults.button7.text", "Delete"));
+        button9.setText(GuiI18nSettings.getString(bundle, "ExploreResults.button9.text", "Apply"));
+        button1.setText("<<<");
+        button2.setText("^^^");
+        button3.setText(">>>");
+    }
+
     private JScrollPane scrollPane3;
     private JTree tree2;
     private JPanel panel2;
@@ -204,11 +179,9 @@ public class ExploreResults extends JFrame {
     private JButton button1;
     private JButton button2;
     private JButton button3;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 
-    public static void main(String [] args) {
+    public static void main(String[] args) {
         ExploreResults results = new ExploreResults(new File("."));
         results.setVisible(true);
     }
 }
-*/

@@ -27,25 +27,18 @@
  *
  */
 
-/*
- * Created by JFormDesigner on Sat Jun 19 17:27:32 CEST 2021
- */
-
 package one.empty3.apps.gui;
 
-import net.miginfocom.swing.MigLayout;
 import one.empty3.library.*;
 import one.empty3.library.core.export.STLExport;
 import one.empty3.library.core.nurbs.CourbeParametriquePolynomialeBezier;
 import one.empty3.library.core.nurbs.FctXY;
-
-import javax.imageio.ImageIO;
-import javax.swing.*;
-
 import one.empty3.library.core.testing.jvm.Resolution;
 import one.empty3.libs.Color;
 import one.empty3.libs.Image;
 
+import javax.imageio.ImageIO;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
@@ -55,6 +48,7 @@ import java.awt.event.MouseMotionAdapter;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -79,9 +73,6 @@ public class ModelingInterface extends JFrame {
     private Scene scene;
     private int pc;
 
-
-    // JFormDesigner - Variables declaration - DO NOT MODIFY  //GEN-BEGIN:variables
-    // Generated using JFormDesigner non-commercial license
     private JMenuBar menuBar3;
     private JSplitPane splitPane1;
     private JScrollPane scrollPane1;
@@ -114,7 +105,6 @@ public class ModelingInterface extends JFrame {
     private JMenuItem menuItem15;
     private JPanel panel4;
     private JLabel label1;
-    // JFormDesigner - End of variables declaration  //GEN-END:variables
 
 
     public ModelingInterface() {
@@ -133,10 +123,10 @@ public class ModelingInterface extends JFrame {
         tubulaire4 = new Tubulaire4map();
         tubulaire4.declareProperties();
         tubulaire4.getSoulCurve().setElem(new CourbeParametriquePolynomialeBezier());
-        ((CourbeParametriquePolynomialeBezier)(tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0.25, 0., 10.), 0);
-        ((CourbeParametriquePolynomialeBezier)(tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0., 0., 2.5), 1);
-        ((CourbeParametriquePolynomialeBezier)(tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0., 0., -2.5), 2);
-        ((CourbeParametriquePolynomialeBezier)(tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0., 0.25, -10.), 3);
+        ((CourbeParametriquePolynomialeBezier) (tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0.25, 0., 10.), 0);
+        ((CourbeParametriquePolynomialeBezier) (tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0., 0., 2.5), 1);
+        ((CourbeParametriquePolynomialeBezier) (tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0., 0., -2.5), 2);
+        ((CourbeParametriquePolynomialeBezier) (tubulaire4.getSoulCurve().getElem())).getCoefficients().setElem(new Point3D(0., 0.25, -10.), 3);
         tubulaire4.getDiameterFunction().setElem(new FctXY());
         tubulaire4.getDiameterFunction().getElem().setFormulaX("20.0");
         try {
@@ -211,11 +201,6 @@ public class ModelingInterface extends JFrame {
     }
 
     private void panel4MouseDragged(MouseEvent e) {
-        /*p2 = new Point((int)(e.getLocationOnScreen().getX()-panel4.getLocation().getX()-this.getLocation().getX()),
-                (int)(e.getLocationOnScreen().getY()-panel4.getLocation().getY()-this.getLocation().getY()));
-        */
-        //p2 = e.getPoint();
-        //draw(p1, p2);
     }
 
     private void draw(java.awt.Point p1, Point p2) {
@@ -334,8 +319,6 @@ public class ModelingInterface extends JFrame {
     }
 
     private void initComponents() {
-        // JFormDesigner - Component initialization - DO NOT MODIFY  //GEN-BEGIN:initComponents
-        // Generated using JFormDesigner non-commercial license
         menuBar3 = new JMenuBar();
         splitPane1 = new JSplitPane();
         scrollPane1 = new JScrollPane();
@@ -371,18 +354,7 @@ public class ModelingInterface extends JFrame {
 
         //======== this ========
         Container contentPane = getContentPane();
-        contentPane.setLayout(new MigLayout(
-                "hidemode 3",
-                // columns
-                "[fill]" +
-                        "[fill]",
-                // rows
-                "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]" +
-                        "[]"));
+        contentPane.setLayout(new BorderLayout(4, 4));
         setJMenuBar(menuBar3);
 
         //======== splitPane1 ========
@@ -392,47 +364,28 @@ public class ModelingInterface extends JFrame {
 
             //======== scrollPane1 ========
             {
-
                 //======== panel2 ========
                 {
-                    panel2.setLayout(new MigLayout(
-                            "fill,hidemode 3",
-                            // columns
-                            "[fill]" +
-                                    "[fill]",
-                            // rows
-                            "[]" +
-                                    "[]" +
-                                    "[]"));
+                    panel2.setLayout(new BorderLayout());
 
                     //======== menuBar1 ========
                     {
-
                         //---- menuItem16 ----
-                        menuItem16.setText("Save model");
                         menuItem16.addActionListener(e -> menuItemExportModelActionPerformed(e));
                         menuBar1.add(menuItem16);
 
                         //---- menuItem1 ----
-                        menuItem1.setText("Refresh");
                         menuItem1.addActionListener(e -> menuItemRefresh3DActionPerformed(e));
                         menuBar1.add(menuItem1);
                     }
-                    panel2.add(menuBar1, "cell 0 0 2 1");
+                    panel2.add(menuBar1, BorderLayout.NORTH);
 
                     //======== panel3 ========
                     {
-                        panel3.setLayout(new MigLayout(
-                                "hidemode 3",
-                                // columns
-                                "[fill]" +
-                                        "[fill]",
-                                // rows
-                                "[]" +
-                                        "[]" +
-                                        "[]"));
+                        panel3.setLayout(new BorderLayout());
+                        panel3.setPreferredSize(new Dimension(400, 400));
                     }
-                    panel2.add(panel3, "cell 0 1 2 2,dock center");
+                    panel2.add(panel3, BorderLayout.CENTER);
                 }
                 scrollPane1.setViewportView(panel2);
             }
@@ -440,46 +393,30 @@ public class ModelingInterface extends JFrame {
 
             //======== scrollPane2 ========
             {
-
                 //======== panel1 ========
                 {
-                    panel1.setLayout(new MigLayout(
-                            "fill,hidemode 3",
-                            // columns
-                            "[fill]" +
-                                    "[fill]",
-                            // rows
-                            "[]" +
-                                    "[]" +
-                                    "[]"));
+                    panel1.setLayout(new BorderLayout());
 
                     //======== menuBar2 ========
                     {
-
                         //---- menuItem2 ----
-                        menuItem2.setText("Update View");
                         menuItem2.setHorizontalAlignment(SwingConstants.LEFT);
                         menuItem2.addActionListener(e -> menuItemUpdateViewActionPerformed(e));
                         menuBar2.add(menuItem2);
 
                         //======== menu1 ========
                         {
-                            menu1.setText("Draw");
                             menu1.setHorizontalAlignment(SwingConstants.LEFT);
 
                             //---- menuItem6 ----
-                            menuItem6.setText("Line");
                             menu1.add(menuItem6);
 
                             //---- menuItem5 ----
-                            menuItem5.setText("Rectangle");
                             menuItem5.addActionListener(e -> menuItemDrawRectangleActionPerformed(e));
                             menu1.add(menuItem5);
 
                             //======== menu2 ========
                             {
-                                menu2.setText("Gradient");
-
                                 //---- menuItem10pc ----
                                 menuItem10pc.setText("10%");
                                 menuItem10pc.addActionListener(e -> menuItemGradPCActionPerformed(e));
@@ -513,13 +450,11 @@ public class ModelingInterface extends JFrame {
                             menu1.add(menu2);
 
                             //---- menuItem7 ----
-                            menuItem7.setText("Text");
                             menu1.add(menuItem7);
                         }
                         menuBar2.add(menu1);
 
                         //---- menuItem3 ----
-                        menuItem3.setText("Color");
                         menuItem3.setHorizontalAlignment(SwingConstants.LEFT);
                         menuItem3.addActionListener(e -> {
                             menuItemChooseColorActionPerformed(e);
@@ -529,11 +464,9 @@ public class ModelingInterface extends JFrame {
 
                         //======== menu3 ========
                         {
-                            menu3.setText("Gradient");
                             menu3.setHorizontalAlignment(SwingConstants.LEFT);
 
                             //---- menuItem13 ----
-                            menuItem13.setText("Radius");
                             menu3.add(menuItem13);
 
                             //---- textField1 ----
@@ -541,7 +474,6 @@ public class ModelingInterface extends JFrame {
                             menu3.add(textField1);
 
                             //---- menuItem14 ----
-                            menuItem14.setText("Intensity");
                             menu3.add(menuItem14);
 
                             //---- textField2 ----
@@ -549,12 +481,11 @@ public class ModelingInterface extends JFrame {
                             menu3.add(textField2);
 
                             //---- menuItem15 ----
-                            menuItem15.setText("Apply");
                             menu3.add(menuItem15);
                         }
                         menuBar2.add(menu3);
                     }
-                    panel1.add(menuBar2, "cell 0 0 2 1");
+                    panel1.add(menuBar2, BorderLayout.NORTH);
 
                     //======== panel4 ========
                     {
@@ -581,29 +512,43 @@ public class ModelingInterface extends JFrame {
                                 panel4MouseReleased(e);
                             }
                         });
-                        panel4.setLayout(new MigLayout(
-                                "hidemode 3",
-                                // columns
-                                "[fill]" +
-                                        "[fill]",
-                                // rows
-                                "[]" +
-                                        "[]" +
-                                        "[]"));
+                        panel4.setLayout(new BorderLayout());
+                        panel4.setPreferredSize(new Dimension(400, 400));
                     }
-                    panel1.add(panel4, "cell 0 1 2 2,dock center");
+                    panel1.add(panel4, BorderLayout.CENTER);
                 }
                 scrollPane2.setViewportView(panel1);
             }
             splitPane1.setRightComponent(scrollPane2);
         }
-        contentPane.add(splitPane1, "cell 0 1 2 4,dock center");
+        contentPane.add(splitPane1, BorderLayout.CENTER);
 
         //---- label1 ----
-        label1.setText("text");
-        contentPane.add(label1, "cell 0 5 2 1");
+        contentPane.add(label1, BorderLayout.SOUTH);
+
+        initComponentsI18n();
+        GuiI18nSettings.attachSettingsMenu(this, this::initComponentsI18n);
+
         pack();
         setLocationRelativeTo(getOwner());
-        // JFormDesigner - End of component initialization  //GEN-END:initComponents
+    }
+
+    private void initComponentsI18n() {
+        ResourceBundle bundle = GuiI18nSettings.getBundle("one.empty3.apps.gui.gui");
+        setTitle(GuiI18nSettings.getString(bundle, "ModelingInterface.this.title", "Modeling Interface"));
+        menuItem16.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem16.text", "Save model"));
+        menuItem1.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem1.text", "Refresh"));
+        menuItem2.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem2.text", "Update View"));
+        menu1.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menu1.text", "Draw"));
+        menuItem6.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem6.text", "Line"));
+        menuItem5.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem5.text", "Rectangle"));
+        menu2.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menu2.text", "Gradient"));
+        menuItem7.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem7.text", "Text"));
+        menuItem3.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem3.text", "Color"));
+        menu3.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menu3.text", "Gradient"));
+        menuItem13.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem13.text", "Radius"));
+        menuItem14.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem14.text", "Intensity"));
+        menuItem15.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.menuItem15.text", "Apply"));
+        label1.setText(GuiI18nSettings.getString(bundle, "ModelingInterface.label1.text", "text"));
     }
 }
