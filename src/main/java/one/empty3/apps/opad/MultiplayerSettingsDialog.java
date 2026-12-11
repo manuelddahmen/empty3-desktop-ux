@@ -80,7 +80,7 @@ public class MultiplayerSettingsDialog extends JDialog {
                         });
                     } else {
                         try {
-                            Thread.sleep(attempt * 2000); // Exponential backoff: 2s, 4s, 6s...
+                            Thread.sleep(attempt * 2000L); // Exponential backoff: 2s, 4s, 6s...
                         } catch (InterruptedException ie) {
                             Thread.currentThread().interrupt();
                             return;

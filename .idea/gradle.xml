@@ -11,6 +11,7 @@
             <option value="$PROJECT_DIR$" />
           </set>
         </option>
+        <option name="myGradleHome" value="D:\gradle-9.7.1" />
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="externalProjectPath" value="$PROJECT_DIR$/submodule_test_objet" />
@@ -20,6 +21,7 @@
             <option value="$PROJECT_DIR$/submodule_test_objet" />
           </set>
         </option>
+        <option name="myGradleHome" value="D:\gradle-9.7.1" />
       </GradleProjectSettings>
     </option>
   </component>

@@ -22,13 +22,12 @@
  *
  *
  *
- *  * Created by Manuel D Dahmen 2026
- *
- *
  */
 
-package one.empty3.feature.Myfacedetect;
+package one.empty3.apps.feature.myfacedetect;
 
+import one.empty3.apps.feature.myfacedetect.IMyDetector;
+import one.empty3.feature.Myfacedetect.Face;
 import one.empty3.feature.PixM;
 import one.empty3.library.Point2D;
 
