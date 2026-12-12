@@ -32,6 +32,7 @@ import one.empty3.apps.facedetect.jvm.DistanceProxLinear43
 import one.empty3.apps.facedetect.jvm.DistanceProxLinear5
 import one.empty3.apps.facedetect.jvm.DistanceProxLinear6
 import one.empty3.apps.testobject.Resolution
+import one.empty3.library.Axis
 import one.empty3.library.Camera
 import one.empty3.library.Point3D
 import one.empty3.library.Scene
@@ -91,6 +92,8 @@ class RunZBuffer(
     private lateinit var textureMorphMove: TextureMorphMove2
     private var initialized: Boolean = false
     lateinit var mActivity: MainActivity
+    var customCamera: Camera? = settings?.get("camera") as? Camera
+    var customScene: Scene? = settings?.get("scene") as? Scene
 
     init {
         try {
@@ -266,6 +269,17 @@ class RunZBuffer(
         zBuffer.setDisplayType(ZBufferImpl.DISPLAY_ALL)
         zBuffer.idzpp()
         val scene = Scene()
+        val sourceScene = customScene
+        if (sourceScene != null) {
+            sourceScene.lumieres()?.forEach { scene.lumieres().add(it) }
+            if (sourceScene.lumiereActive() != null) {
+                scene.setLumiereActive(sourceScene.lumiereActive())
+            }
+            if (sourceScene.cadre != null) {
+                scene.cadre = sourceScene.cadre
+            }
+            sourceScene.colors?.data1d?.forEach { scene.colors.add(it) }
+        }
         scene.add(model)
         model!!.texture(textureMorphMove)
         if (image1 != null)
@@ -282,7 +296,17 @@ class RunZBuffer(
                 editData!!.dimPictureBox!!.height.toInt()
             )
         if (model != null) {
-            val camera = createCamera(scene, model!!, zBuffer)
+            val camera = if (customCamera != null) {
+                val eye = Point3D(customCamera!!.getEye())
+                val lookat = Point3D(customCamera!!.getLookat())
+                val up = customCamera!!.getVerticale()?.let { Point3D(it) } ?: Point3D.Y
+                val cam = Camera(eye, lookat, up)
+                val angleY = customCamera!!.getAngleY() ?: (Math.PI / 3)
+                cam.angleXY(zBuffer.la(), zBuffer.ha(), angleY, Axis.Y)
+                cam
+            } else {
+                createCamera(scene, model!!, zBuffer)
+            }
             scene.cameraActive(camera)
             zBuffer.scene(scene)
             zBuffer.camera(camera)

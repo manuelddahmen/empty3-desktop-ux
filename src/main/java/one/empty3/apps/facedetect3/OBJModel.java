@@ -52,6 +52,9 @@ public class OBJModel extends E3Model {
     private volatile boolean needsRender = true;
     private Runnable repaintCallback;
 
+    private volatile Camera camera;
+    private volatile Scene scene;
+
     public void setRepaintCallback(Runnable repaintCallback) {
         this.repaintCallback = repaintCallback;
     }
@@ -59,30 +62,35 @@ public class OBJModel extends E3Model {
     public void zoomIn() {
         zoomFactor *= 1.2;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
     }
 
     public void zoomOut() {
         zoomFactor /= 1.2;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
     }
 
     public void rotateX(double angle) {
         rotX += angle;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
     }
 
     public void rotateY(double angle) {
         rotY += angle;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
     }
 
     public void rotateZ(double angle) {
         rotZ += angle;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
     }
 
@@ -92,6 +100,7 @@ public class OBJModel extends E3Model {
         transY += distance * percentY;
         transZ += distance * percentZ;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
     }
 
@@ -104,7 +113,14 @@ public class OBJModel extends E3Model {
         transY = 0.0;
         transZ = 0.0;
         needsRender = true;
+        updateCamera();
         triggerRepaint();
+    }
+
+    private void updateCamera() {
+        int w = zBuffer != null && zBuffer.la() > 0 ? zBuffer.la() : 800;
+        int h = zBuffer != null && zBuffer.ha() > 0 ? zBuffer.ha() : 600;
+        this.camera = createCamera(w, h);
     }
 
     private void triggerRepaint() {
@@ -160,51 +176,93 @@ public class OBJModel extends E3Model {
         super(new BufferedReader(new StringReader(new String(bytes))), true, file.getAbsolutePath());
     }
 
+    public Camera createCamera(int width, int height) {
+        Point3D center = new Point3D(
+                (leftpoint + rightpoint) / 2,
+                (toppoint + bottompoint) / 2,
+                (nearpoint + farpoint) / 2);
+
+        double distance = Math.max(
+                Math.max(rightpoint - leftpoint, toppoint - bottompoint),
+                farpoint - nearpoint);
+
+        // Camera calculations with rotation, zoom, translation
+        Point3D defaultOffset = new Point3D(0.0, 0.0, -distance * 2 / zoomFactor);
+        Point3D rotatedOffset = rotate(defaultOffset, rotX, rotY, rotZ);
+        Point3D rotatedUp = rotate(Point3D.Y, rotX, rotY, rotZ);
+
+        Point3D translation = new Point3D(transX, transY, transZ);
+        Point3D target = center.plus(translation);
+        Point3D eye = target.plus(rotatedOffset);
+
+        Camera cam = new Camera(eye, target, rotatedUp);
+        if (width > 0 && height > 0) {
+            cam.angleXY(width, height, Math.PI / 3, Axis.Y);
+        }
+        return cam;
+    }
+
+    public Scene createScene(boolean includeAxes) {
+        Scene s = new Scene();
+        s.add(this);
+        if (includeAxes) {
+            Point3D center = new Point3D(
+                    (leftpoint + rightpoint) / 2,
+                    (toppoint + bottompoint) / 2,
+                    (nearpoint + farpoint) / 2);
+
+            double distance = Math.max(
+                    Math.max(rightpoint - leftpoint, toppoint - bottompoint),
+                    farpoint - nearpoint);
+
+            // Add axes (Red = X, Green = Y, Blue = Z)
+            double axisLength = distance / 2;
+            Point3D xAxisEnd = center.plus(new Point3D(axisLength, 0.0, 0.0));
+            Point3D yAxisEnd = center.plus(new Point3D(0.0, axisLength, 0.0));
+            Point3D zAxisEnd = center.plus(new Point3D(0.0, 0.0, axisLength));
+
+            s.add(new LineSegment(center, xAxisEnd,
+                    new ColorTexture(new one.empty3.libs.Color(java.awt.Color.RED.getRGB()))));
+            s.add(new LineSegment(center, yAxisEnd,
+                    new ColorTexture(new one.empty3.libs.Color(java.awt.Color.GREEN.getRGB()))));
+            s.add(new LineSegment(center, zAxisEnd,
+                    new ColorTexture(new one.empty3.libs.Color(java.awt.Color.BLUE.getRGB()))));
+        }
+        return s;
+    }
+
+    public Camera getCamera() {
+        if (camera == null) {
+            updateCamera();
+        }
+        return camera;
+    }
+
+    public Scene getScene() {
+        if (scene == null) {
+            scene = createScene(false);
+        }
+        return scene;
+    }
+
     public void draw(java.awt.Graphics g, int width, int height, int displayType) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
         if (needsRender && !isRendering) {
             needsRender = false;
             isRendering = true;
             new Thread(() -> {
                 zBuffer = new ZBufferImpl(width, height);
-                Scene scene = new Scene();
-                scene.add(this);
+                Scene renderScene = createScene(true);
                 zBuffer.setDisplayType(displayType);
-                Point3D center = new Point3D(
-                        (leftpoint + rightpoint) / 2,
-                        (toppoint + bottompoint) / 2,
-                        (nearpoint + farpoint) / 2);
+                Camera renderCamera = createCamera(width, height);
+                renderScene.cameraActive(renderCamera);
+                this.scene = renderScene;
+                this.camera = renderCamera;
 
-                double distance = Math.max(
-                        Math.max(rightpoint - leftpoint, toppoint - bottompoint),
-                        farpoint - nearpoint);
-
-                // Add axes (Red = X, Green = Y, Blue = Z)
-                double axisLength = distance / 2;
-                Point3D xAxisEnd = center.plus(new Point3D(axisLength, 0.0, 0.0));
-                Point3D yAxisEnd = center.plus(new Point3D(0.0, axisLength, 0.0));
-                Point3D zAxisEnd = center.plus(new Point3D(0.0, 0.0, axisLength));
-
-                scene.add(new LineSegment(center, xAxisEnd,
-                        new ColorTexture(new one.empty3.libs.Color(java.awt.Color.RED.getRGB()))));
-                scene.add(new LineSegment(center, yAxisEnd,
-                        new ColorTexture(new one.empty3.libs.Color(java.awt.Color.GREEN.getRGB()))));
-                scene.add(new LineSegment(center, zAxisEnd,
-                        new ColorTexture(new one.empty3.libs.Color(java.awt.Color.BLUE.getRGB()))));
-
-                // Camera calculations with rotation, zoom, translation
-                Point3D defaultOffset = new Point3D(0.0, 0.0, -distance * 2 / zoomFactor);
-                Point3D rotatedOffset = rotate(defaultOffset, rotX, rotY, rotZ);
-                Point3D rotatedUp = rotate(Point3D.Y, rotX, rotY, rotZ);
-
-                Point3D translation = new Point3D(transX, transY, transZ);
-                Point3D target = center.plus(translation);
-                Point3D eye = target.plus(rotatedOffset);
-
-                Camera camera = new Camera(eye, target, rotatedUp);
-                camera.angleXY(width, height, Math.PI / 3, Axis.Y);
-
-                zBuffer.scene(scene);
-                zBuffer.camera(camera);
+                zBuffer.scene(renderScene);
+                zBuffer.camera(renderCamera);
                 zBuffer.draw();
                 renderedImage = zBuffer.image().getBi();
                 isRendering = false;

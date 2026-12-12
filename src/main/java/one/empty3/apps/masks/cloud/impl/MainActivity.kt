@@ -20,6 +20,8 @@
 package one.empty3.apps.masks.cloud.impl
 
 import java.nio.charset.Charset
+import one.empty3.library.Camera
+import one.empty3.library.Scene
 import one.empty3.library.objloader.E3Model
 import one.empty3.libs.Image
 import java.awt.image.BufferedImage
@@ -91,12 +93,15 @@ public open class MainActivity {
     var processImage: Image? = null
     var filename: String? = null
 
+    @JvmOverloads
     fun renderImages1_1(
         image1Bytes: ByteArray?, model: ByteArray?, modelPath: ByteArray?, image3Bytes: ByteArray?,
         text1: ByteArray?, text2: ByteArray?, text3: ByteArray?,
         algorithm: Int, hdTextures: Boolean, isBezier: Boolean,
         settings: Map<String, *>?,
-        userId: String? = "default"
+        userId: String? = "default",
+        customCamera: Camera? = null,
+        customScene: Scene? = null
     ): ByteArray? {
         try {
 
@@ -213,7 +218,12 @@ public open class MainActivity {
                     isBezier,
                     service, settings
                 )
-
+            if (customCamera != null) {
+                runZBuffer.customCamera = customCamera
+            }
+            if (customScene != null) {
+                runZBuffer.customScene = customScene
+            }
 
             Log.severe( "process image with RunZBuffer")
             //val render = Thread({

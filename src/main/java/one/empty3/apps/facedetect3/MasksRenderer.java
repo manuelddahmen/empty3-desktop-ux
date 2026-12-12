@@ -30,7 +30,9 @@
 package one.empty3.apps.facedetect3;
 
 import com.google.gson.Gson;
+import one.empty3.library.Camera;
 import one.empty3.library.Point3D;
+import one.empty3.library.Scene;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -178,8 +180,12 @@ public class MasksRenderer {
                     return renderRemote(image1Bytes, modelBytes, modelPathBytes, image3Bytes, text1Bytes, text2Bytes,
                             text3Bytes);
                 } else {
+                    OBJModel activeObjModel = modelView.getObjModel();
+                    if (activeObjModel == null && text2View != null) {
+                        activeObjModel = text2View.getObjModel();
+                    }
                     return renderLocal(image1Bytes, modelBytes, modelPathBytes, image3Bytes, text1Bytes, text2Bytes,
-                            text3Bytes);
+                            text3Bytes, activeObjModel);
                 }
             }
 
@@ -207,11 +213,18 @@ public class MasksRenderer {
     }
 
     private byte[] renderLocal(byte[] image1Bytes, byte[] modelBytes, byte[] modelPathBytes, byte[] image3Bytes,
-            byte[] text1Bytes, byte[] text2Bytes, byte[] text3Bytes) throws Exception {
+            byte[] text1Bytes, byte[] text2Bytes, byte[] text3Bytes, OBJModel objModel) throws Exception {
         one.empty3.apps.masks.cloud.impl.MainActivity renderer = new one.empty3.apps.masks.cloud.impl.MainActivity();
         Map<String, Object> settings = new HashMap<>();
         settings.put("userId", "default");
         settings.put("useMaxRes", "false");
+
+        Camera camera = null;
+        Scene scene = null;
+        if (objModel != null) {
+            camera = objModel.getCamera();
+            scene = objModel.getScene();
+        }
 
         return renderer.renderImages1_1(
                 image1Bytes,
@@ -225,7 +238,9 @@ public class MasksRenderer {
                 hdTextures,
                 isBezier,
                 settings,
-                "default");
+                "default",
+                camera,
+                scene);
     }
 
     private byte[] renderRemote(byte[] image1Bytes, byte[] modelBytes, byte[] modelPathBytes, byte[] image3Bytes,
